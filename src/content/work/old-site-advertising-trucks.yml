@@ -1,0 +1,11 @@
+service: "advertising-trucks"
+date: 2025-01-01
+draft: false
+images:
+  - image: "@assets/uploads/advertising-trucks-01.webp"
+  - image: "@assets/uploads/advertising-trucks-02.webp"
+  - image: "@assets/uploads/advertising-trucks-03.webp"
+  - image: "@assets/uploads/advertising-trucks-04.webp"
+  - image: "@assets/uploads/advertising-trucks-05.webp"
+  - image: "@assets/uploads/advertising-trucks-06.webp"
+  - image: "@assets/uploads/advertising-trucks-07.webp"

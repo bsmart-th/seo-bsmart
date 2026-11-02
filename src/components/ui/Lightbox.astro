@@ -1,0 +1,66 @@
+---
+// Full-size photo viewer. Any link with data-lightbox="<group>" opens here; arrows move within the group.
+import Icon from './Icon.astro';
+---
+<dialog class="lightbox" aria-label="ดูรูปขนาดใหญ่">
+  <img alt="" />
+  <p class="caption"></p>
+  <button class="nav prev" aria-label="รูปก่อนหน้า"><Icon name="arrow-left" size={44} /></button>
+  <button class="nav next" aria-label="รูปถัดไป"><Icon name="arrow-right" size={44} /></button>
+  <button class="close" aria-label="ปิด"><Icon name="close" size={28} /></button>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
+  const img = dialog.querySelector('img')!;
+  const caption = dialog.querySelector('.caption')!;
+  let group: HTMLAnchorElement[] = [];
+  let index = 0;
+
+  const show = (i: number) => {
+    index = (i + group.length) % group.length;
+    const link = group[index];
+    const thumb = link.querySelector('img');
+    img.src = link.href;
+    img.alt = thumb?.alt ?? '';
+    caption.textContent = `${thumb?.alt ?? ''}  (${index + 1}/${group.length})`;
+  };
+
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-lightbox]');
+    if (!link) return;
+    event.preventDefault();
+    group = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${link.dataset.lightbox}"]`)];
+    show(group.indexOf(link));
+    dialog.showModal();
+  });
+
+  dialog.querySelector('.prev')!.addEventListener('click', () => show(index - 1));
+  dialog.querySelector('.next')!.addEventListener('click', () => show(index + 1));
+  dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(index - 1);
+    if (event.key === 'ArrowRight') show(index + 1);
+  });
+</script>
+
+<style>
+  .lightbox {
+    width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 56px 72px;
+    border: 0; background: rgba(8, 7, 7, .94); color: #fff;
+  }
+  .lightbox[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .lightbox::backdrop { background: rgba(0, 0, 0, .6); }
+  .lightbox img { max-width: 100%; max-height: calc(100vh - 150px); object-fit: contain; }
+  .caption { margin: 14px 0 0; font-size: 15px; color: var(--soft); text-align: center; }
+  button { position: absolute; border: 0; background: none; color: #fff; cursor: pointer; padding: 8px; }
+  button:hover { color: var(--orange); }
+  .prev { left: 12px; top: 50%; transform: translateY(-50%); }
+  .next { right: 12px; top: 50%; transform: translateY(-50%); }
+  .close { right: 16px; top: 14px; }
+  @media (max-width: 600px) {
+    .lightbox { padding: 56px 12px; }
+    .prev, .next { top: auto; bottom: 14px; transform: none; }
+  }
+</style>

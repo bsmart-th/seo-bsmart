@@ -1,0 +1,5 @@
+name: "UV Printing"
+model: ""
+detail: "พิมพ์ลงวัสดุแผ่นเรียบโดยตรง"
+image: "@assets/uploads/machine-uv.webp"
+order: 7

@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import ContactButtons from '../../components/ui/ContactButtons.astro';
+import ServiceCard from '../../components/shared/ServiceCard.astro';
+import CtaProcess from '../../components/shared/CtaProcess.astro';
+import { breadcrumbList } from '../../lib/schema';
+import { getServicesByCategory, categoryUrl } from '../../lib/services';
+
+const groups = await getServicesByCategory();
+const crumbs = [
+  { name: 'หน้าแรก', href: '/' },
+  { name: 'บริการ', href: '/services/' },
+];
+---
+<BaseLayout
+  title="บริการผลิตป้ายและงานพิมพ์ครบวงจร พิษณุโลก | บี-สมาร์ท"
+  description="รวมบริการของบี-สมาร์ท พิษณุโลก ทั้งสื่อสิ่งพิมพ์ ป้ายโฆษณา ป้ายไฟ ป้ายหน้าร้าน งานตัวอักษร บริการติดตั้งและออกแบบ ส่งรายละเอียดทาง LINE เพื่อประเมินราคา"
+  schema={[breadcrumbList(crumbs)]}
+>
+  <PageHeader
+    title="บริการผลิตป้ายและงานพิมพ์ครบวงจร พิษณุโลก"
+    summary="เลือกดูบริการตามหมวด แต่ละบริการมีตัวอย่างผลงาน รายละเอียด และสิ่งที่ควรเตรียมก่อนสั่งทำ"
+    breadcrumbs={crumbs}
+  >
+    <ContactButtons lineVariant="white" />
+  </PageHeader>
+
+  {groups.map(({ category, services }, i) => (
+    <section class:list={['group', i % 2 ? 'light' : 'paper']} id={category.id}>
+      <div class="wrap">
+        <div class="head">
+          <div>
+            <p class="eyebrow">{category.data.tagline}</p>
+            <h2 class="display">{category.data.name}</h2>
+          </div>
+          <a href={categoryUrl(category.id)}>ดูหมวด{category.data.name}</a>
+        </div>
+        <div class="grid">
+          {services.map((service) => <ServiceCard service={service} />)}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <CtaProcess />
+</BaseLayout>
+
+<style>
+  .group { padding: 72px 0; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+  .eyebrow { color: var(--muted); }
+  h2 { font-size: clamp(32px, 3.4vw, 46px); }
+  .head a { font-family: var(--font-display); font-stretch: 85%; font-size: 18px; color: var(--orange-text); white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  @media (max-width: 1080px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+    .head { flex-direction: column; align-items: flex-start; }
+  }
+</style>

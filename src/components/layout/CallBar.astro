@@ -1,0 +1,22 @@
+---
+// Sticky call / LINE bar, shown on phones only.
+import Button from '../ui/Button.astro';
+import { getSite, telHref } from '../../lib/settings';
+
+const site = await getSite();
+---
+<div class="callbar">
+  <Button href={telHref(site.mobile)} icon="phone">โทรเลย</Button>
+  <Button href={site.line} variant="ink" icon="line" external>แอด LINE</Button>
+</div>
+
+<style>
+  .callbar { display: none; }
+  @media (max-width: 600px) {
+    .callbar {
+      display: grid; grid-template-columns: 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, .25);
+    }
+    .callbar :global(.btn) { padding: 20px 10px; font-size: 19px; }
+  }
+</style>

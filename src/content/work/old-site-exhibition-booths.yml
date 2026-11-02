@@ -1,0 +1,11 @@
+service: "exhibition-booths"
+date: 2025-01-01
+draft: false
+images:
+  - image: "@assets/uploads/exhibition-booths-01.webp"
+  - image: "@assets/uploads/exhibition-booths-02.webp"
+  - image: "@assets/uploads/exhibition-booths-03.webp"
+  - image: "@assets/uploads/exhibition-booths-04.webp"
+  - image: "@assets/uploads/exhibition-booths-05.webp"
+  - image: "@assets/uploads/exhibition-booths-06.webp"
+  - image: "@assets/uploads/exhibition-booths-07.webp"

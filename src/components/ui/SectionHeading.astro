@@ -1,0 +1,20 @@
+---
+// Eyebrow label + big condensed heading. The heading text goes in the slot (may contain <br>).
+interface Props {
+  eyebrow?: string;
+  as?: 'h1' | 'h2' | 'h3';
+  size?: 'md' | 'lg';
+  class?: string;
+}
+
+const { eyebrow, as: Tag = 'h2', size = 'md', class: className } = Astro.props;
+---
+<div class:list={['section-heading', `is-${size}`, className]}>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <Tag class="display"><slot /></Tag>
+</div>
+
+<style>
+  .is-md .display { font-size: clamp(32px, 3.6vw, 50px); }
+  .is-lg .display { font-size: clamp(36px, 4.2vw, 58px); }
+</style>

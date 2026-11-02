@@ -1,0 +1,51 @@
+---
+// Closing call-to-action with the ordering steps. Ends every page.
+import { Image } from 'astro:assets';
+import ContactButtons from '../ui/ContactButtons.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import { getHome, getSite } from '../../lib/settings';
+
+const [home, site] = await Promise.all([getHome(), getSite()]);
+---
+<section class="cta" id="process">
+  <Image class="bg" src={home.ctaImage} alt="" widths={[800, 1400]} sizes="100vw" />
+  <div class="wrap">
+    <div class="head indent">
+      <SectionHeading eyebrow="เริ่มงานกับเรา">มีงานป้ายหรืองานพิมพ์ในใจ?<br />ส่งรายละเอียดมา เราประเมินราคาให้</SectionHeading>
+      <ContactButtons lineVariant="white" />
+    </div>
+    <div class="indent">
+      <ol class="steps" style={`--steps:${site.process.length}`}>
+        {site.process.map((step, i) => (
+          <li>
+            <b>{String(i + 1).padStart(2, '0')}<em>.</em></b>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta { position: relative; color: #fff; padding: 130px 0 90px; background: #111; }
+  .cta > :global(.bg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cta::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(12, 11, 11, .72) 0%, rgba(12, 11, 11, .86) 60%, var(--black) 100%); }
+  .wrap { position: relative; z-index: 2; }
+  .head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 40px; }
+  .head :global(.display) { font-size: clamp(28px, 3.8vw, 54px); }
+  .steps { display: grid; grid-template-columns: repeat(var(--steps), 1fr); gap: 28px; list-style: none; margin: 70px 0 0; padding: 0; }
+  b { display: block; font-family: var(--font-number); font-weight: 400; font-size: clamp(56px, 6vw, 84px); line-height: 1; color: rgba(255, 255, 255, .72); }
+  em { font-style: normal; color: var(--orange); }
+  h3 { margin: 14px 0 6px; font-family: var(--font-display); font-stretch: 80%; font-weight: 500; font-size: 24px; line-height: 1.3; }
+  p { margin: 0; font-size: 15.5px; line-height: 1.65; color: #D6D0CA; }
+
+  @media (max-width: 900px) {
+    .head { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; gap: 22px; }
+    li { display: grid; grid-template-columns: 76px 1fr; column-gap: 14px; }
+    b { grid-row: span 2; font-size: 56px; }
+    h3 { margin-top: 2px; }
+  }
+</style>

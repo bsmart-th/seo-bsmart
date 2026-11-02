@@ -1,0 +1,31 @@
+---
+// Photo grid of the production machines (about page).
+import { Image } from 'astro:assets';
+import SectionHeading from '../ui/SectionHeading.astro';
+import { getMachines } from '../../lib/machines';
+
+const machines = await getMachines();
+---
+<section class="machines light" id="machines">
+  <div class="wrap">
+    <SectionHeading eyebrow="เครื่องจักรของเรา">ระบบการพิมพ์และเครื่องจักร<br />ในโรงงานของบี-สมาร์ท</SectionHeading>
+    <ul class="grid">
+      {machines.map(({ data }) => (
+        <li>
+          <Image src={data.image} alt={`เครื่อง ${data.name} ${data.model} ของบี-สมาร์ท`} widths={[300, 500]} sizes="(max-width: 600px) 50vw, 280px" />
+          <h3>{data.name}</h3>
+          <p>{data.detail}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .machines { padding: 100px 0; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 20px; list-style: none; margin: 44px 0 0; padding: 0; }
+  li :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; background: #ddd; }
+  h3 { margin: 14px 0 2px; font-family: "Oswald", sans-serif; font-weight: 500; font-size: 21px; text-transform: uppercase; }
+  p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+</style>

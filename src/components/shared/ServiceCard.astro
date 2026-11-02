@@ -1,0 +1,38 @@
+---
+// Card linking to one service page: first portfolio photo, name and summary.
+import { Image } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import { serviceUrl, type Service } from '../../lib/services';
+import { getServiceCover } from '../../lib/work';
+
+interface Props {
+  service: Service;
+  /** Heading level inside the card */
+  as?: 'h2' | 'h3';
+}
+
+const { service, as: Tag = 'h3' } = Astro.props;
+const image = await getServiceCover(service);
+---
+<a class="service-card" href={serviceUrl(service.id)}>
+  <div class="thumb">
+    <Image src={image} alt={`ผลงาน${service.data.name} บี-สมาร์ท พิษณุโลก`} widths={[360, 560]} sizes="(max-width: 600px) 100vw, (max-width: 1080px) 50vw, 380px" />
+  </div>
+  <div class="text">
+    <Tag class="name">{service.data.name}</Tag>
+    <p>{service.data.summary}</p>
+    <span class="more">ดูรายละเอียด <Icon name="arrow" size={18} /></span>
+  </div>
+</a>
+
+<style>
+  .service-card { display: flex; flex-direction: column; height: 100%; background: #fff; color: var(--ink); text-decoration: none; border: 1px solid #E4DED7; transition: border-color .2s, transform .2s; }
+  .service-card:hover { border-color: var(--orange); transform: translateY(-3px); }
+  .thumb { aspect-ratio: 4 / 3; overflow: hidden; background: #ddd; }
+  .thumb :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+  .service-card:hover .thumb :global(img) { transform: scale(1.05); }
+  .text { display: flex; flex-direction: column; flex: 1; padding: 20px 22px 22px; }
+  .name { margin: 0 0 6px; font-family: var(--font-display); font-stretch: 80%; font-weight: 600; font-size: 24px; line-height: 1.3; }
+  p { margin: 0 0 14px; font-size: 15.5px; line-height: 1.65; color: var(--muted); }
+  .more { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-stretch: 85%; color: var(--orange-text); }
+</style>

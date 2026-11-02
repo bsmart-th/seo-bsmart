@@ -1,0 +1,5 @@
+name: "Graphtec Cutter"
+model: ""
+detail: "ตัดสติกเกอร์และฉลากตามรูปทรง"
+image: "@assets/uploads/machine-graphtec.webp"
+order: 8

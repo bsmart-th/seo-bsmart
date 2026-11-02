@@ -1,0 +1,11 @@
+service: "labels-stickers"
+date: 2025-01-01
+draft: false
+images:
+  - image: "@assets/uploads/labels-stickers-01.webp"
+  - image: "@assets/uploads/labels-stickers-02.webp"
+  - image: "@assets/uploads/labels-stickers-03.webp"
+  - image: "@assets/uploads/labels-stickers-04.webp"
+  - image: "@assets/uploads/labels-stickers-05.webp"
+  - image: "@assets/uploads/labels-stickers-06.webp"
+  - image: "@assets/uploads/labels-stickers-07.webp"

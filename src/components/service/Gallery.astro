@@ -1,0 +1,56 @@
+---
+// Portfolio grid. Every photo opens in the lightbox.
+// With `feature`, the first photo is large and the count is trimmed (5 or 9) so the grid has no gaps;
+// `moreHref` then links to the rest on the portfolio page.
+import { Image, getImage } from 'astro:assets';
+import type { WorkImage } from '../../lib/work';
+
+interface Props {
+  images: WorkImage[];
+  /** Used for alt text when a photo has none */
+  name: string;
+  /** Lightbox group id */
+  group: string;
+  feature?: boolean;
+  moreHref?: string;
+}
+
+const { images, name, group, feature = false, moreHref } = Astro.props;
+const shown = !feature ? images : images.length >= 9 ? images.slice(0, 9) : images.length >= 5 ? images.slice(0, 5) : images;
+const hasBig = feature && shown.length >= 5;
+const items = await Promise.all(
+  shown.map(async ({ image, alt }, i) => ({
+    image,
+    full: (await getImage({ src: image, format: 'webp' })).src,
+    alt: alt || `${name} ผลงานบี-สมาร์ท พิษณุโลก ภาพที่ ${i + 1}`,
+    big: hasBig && i === 0,
+  })),
+);
+const hidden = images.length - shown.length;
+---
+<div class:list={['gallery', { few: feature && !hasBig }]} style={feature && !hasBig ? `--cols:${Math.max(shown.length, 2)}` : undefined}>
+  {items.map((item) => (
+    <a href={item.full} data-lightbox={group} class:list={{ big: item.big }}>
+      <Image
+        src={item.image}
+        alt={item.alt}
+        widths={item.big ? [600, 900, 1200] : [300, 480]}
+        sizes={item.big ? '(max-width: 900px) 100vw, 600px' : '(max-width: 600px) 50vw, 300px'}
+      />
+    </a>
+  ))}
+</div>
+{hidden > 0 && moreHref && <a class="more" href={moreHref}>ดูผลงาน{name}ทั้งหมด {images.length} ภาพ →</a>}
+
+<style>
+  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .few { grid-template-columns: repeat(var(--cols), minmax(0, 300px)); }
+  a:not(.more) { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: #ddd; }
+  .big { grid-column: span 2; grid-row: span 2; }
+  .gallery :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+  .gallery a:hover :global(img) { transform: scale(1.05); }
+  .more { display: inline-block; margin-top: 14px; font-family: var(--font-display); font-stretch: 85%; font-size: 18px; color: var(--orange-text); }
+  @media (max-width: 600px) {
+    .gallery, .few { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>

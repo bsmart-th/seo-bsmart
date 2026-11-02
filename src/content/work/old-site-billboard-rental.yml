@@ -1,0 +1,6 @@
+service: "billboard-rental"
+date: 2025-01-01
+draft: false
+images:
+  - image: "@assets/uploads/billboard-rental-01.webp"
+  - image: "@assets/uploads/billboard-rental-02.webp"

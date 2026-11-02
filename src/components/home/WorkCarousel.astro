@@ -1,0 +1,76 @@
+---
+// Horizontal strip of featured work, each card links to its service page.
+import { Image } from 'astro:assets';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import { getHome } from '../../lib/settings';
+import { getServices, serviceUrl } from '../../lib/services';
+
+const [{ featuredWork }, services] = await Promise.all([getHome(), getServices()]);
+const names = new Map(services.map((s) => [s.id, s.data.name]));
+const cards = featuredWork
+  .filter((w) => names.has(w.service.id))
+  .map((w) => ({ service: w.service.id, image: w.image, name: names.get(w.service.id)! }));
+---
+<section class="work dark" id="work">
+  <div class="wrap">
+    <div class="head indent">
+      <div>
+        <SectionHeading eyebrow="ผลงานของเรา" size="lg">ผลงานจริง<br />จากหน้างานจริง</SectionHeading>
+        <p>ตัวอย่างป้ายและงานพิมพ์ที่เราออกแบบ ผลิต และติดตั้งให้ลูกค้า ทั้งร้านค้า บริษัท และหน่วยงานต่างๆ</p>
+      </div>
+      <div class="controls">
+        <button class="arrow" data-step="-1" aria-label="ผลงานก่อนหน้า"><Icon name="arrow-left" size={56} /></button>
+        <button class="arrow" data-step="1" aria-label="ผลงานถัดไป"><Icon name="arrow-right" size={56} /></button>
+        <Button href="/work/" variant="white">ดูผลงานทั้งหมด</Button>
+      </div>
+    </div>
+  </div>
+  <div class="track">
+    {cards.map((card) => (
+      <a class="card" href={serviceUrl(card.service)}>
+        <Image src={card.image} alt={`ผลงาน${card.name} บี-สมาร์ท พิษณุโลก`} widths={[480, 720]} sizes="(max-width: 900px) 86vw, 40vw" />
+        <span class="label"><b>{card.name}</b><small>ดูบริการ <Icon name="arrow" size={18} /></small></span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<script>
+  const track = document.querySelector<HTMLElement>('.work .track')!;
+  document.querySelectorAll<HTMLButtonElement>('.work .arrow').forEach((button) =>
+    button.addEventListener('click', () => {
+      const card = track.querySelector<HTMLElement>('.card');
+      track.scrollBy({ left: Number(button.dataset.step) * (card?.offsetWidth ?? 400), behavior: 'smooth' });
+    }),
+  );
+</script>
+
+<style>
+  .work { padding: 110px 0 0; }
+  .head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 40px; }
+  .head p { max-width: 560px; margin: 16px 0 0; color: var(--soft); }
+  .controls { display: flex; align-items: center; gap: 22px; }
+  .arrow { width: 56px; height: 40px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+  .arrow:hover { color: var(--orange); }
+  .arrow :global(svg) { width: 100%; height: 100%; }
+  .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; margin-top: 80px; scrollbar-width: none; }
+  .track::-webkit-scrollbar { display: none; }
+  .card { position: relative; flex: 0 0 40%; height: 340px; overflow: hidden; scroll-snap-align: start; text-decoration: none; color: #fff; }
+  .card :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .7s; }
+  .card:hover :global(img) { transform: scale(1.06); }
+  .label { position: absolute; left: 40%; right: 0; bottom: 0; padding: 22px 28px; background: rgba(20, 18, 18, .55); backdrop-filter: blur(8px); }
+  .label b { display: block; font-family: var(--font-display); font-stretch: 80%; font-weight: 500; font-size: 24px; line-height: 1.3; }
+  .label small { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-stretch: 85%; font-size: 16px; color: var(--orange); }
+
+  @media (max-width: 900px) {
+    .head { grid-template-columns: 1fr; }
+    .track { margin-top: 40px; }
+    .card { flex-basis: 86%; height: 300px; }
+    .label { left: 0; }
+  }
+  @media (max-width: 600px) {
+    .arrow { display: none; }
+  }
+</style>

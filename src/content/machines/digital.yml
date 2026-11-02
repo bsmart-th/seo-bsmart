@@ -1,0 +1,5 @@
+name: "Digital Printing"
+model: "Xerox C1000i"
+detail: "Xerox C1000i สำหรับงานพิมพ์ดิจิทัล"
+image: "@assets/uploads/machine-digital.webp"
+order: 2

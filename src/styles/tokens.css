@@ -1,0 +1,32 @@
+/* Design tokens: brand colours, fonts and layout sizes. */
+:root {
+  --orange: #F6921E; /* sampled from the B-smart logo */
+  --orange-deep: #E07C0A;
+  --orange-text: #A55700; /* orange for small text on white/paper (passes WCAG AA contrast) */
+  --orange-soft: #FFF3E4;
+  --ink: #1F1C1C;
+  --black: #0C0B0B;
+  --char: #171515;
+  --soft: #E9E4DE;
+  --muted: #6F6862;
+  --paper: #F6F3EF;
+  --line-green: #06C755;
+
+  /* Oswald covers Latin text; Thai falls through to Noto Sans Thai, narrowed with font-stretch. */
+  --font-display: "Oswald", "Noto Sans Thai", system-ui, sans-serif;
+  --font-body: "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-number: "Oswald", "Noto Sans Thai", sans-serif;
+
+  --wrap: 1200px;
+  --wide: 1376px;
+  --header-h: 84px;
+  --indent: 96px;
+}
+
+@media (max-width: 1080px) {
+  :root { --indent: 0px; }
+}
+
+@media (max-width: 900px) {
+  :root { --header-h: 68px; }
+}

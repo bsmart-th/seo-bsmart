@@ -1,0 +1,34 @@
+---
+import { getMachines, machineLabel } from '../../lib/machines';
+
+// The list is rendered twice so the scrolling loop has no gap; the copy is hidden from screen readers.
+const names = (await getMachines()).map(machineLabel);
+---
+<section class="machines" aria-labelledby="machines-title">
+  <h2 class="display" id="machines-title">ระบบการพิมพ์และเครื่องจักรของเรา</h2>
+  <div class="marquee">
+    <div class="track">
+      {names.map((n) => <span>{n}</span>)}
+      {names.map((n) => <span aria-hidden="true">{n}</span>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .machines { background: #fff; color: var(--ink); padding: 0 0 80px; }
+  h2 { text-align: center; font-size: clamp(28px, 3vw, 44px); font-weight: 500; }
+  .marquee { overflow: hidden; margin-top: 34px; background: var(--orange); }
+  .track { display: flex; width: max-content; animation: marquee 45s linear infinite; }
+  .marquee:hover .track { animation-play-state: paused; }
+  span {
+    display: inline-flex; align-items: center; gap: 30px; padding: 22px 0 22px 30px; white-space: nowrap; text-transform: uppercase;
+    font-family: "Oswald", sans-serif; font-weight: 500; font-size: clamp(26px, 3vw, 42px);
+  }
+  span::after { content: ""; width: 12px; height: 12px; background: var(--ink); transform: rotate(45deg); }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track { flex-wrap: wrap; width: auto; justify-content: center; }
+    span[aria-hidden] { display: none; }
+  }
+</style>

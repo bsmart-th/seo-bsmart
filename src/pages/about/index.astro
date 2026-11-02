@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import ContactButtons from '../../components/ui/ContactButtons.astro';
+import AboutBlock from '../../components/home/AboutBlock.astro';
+import Stats from '../../components/home/Stats.astro';
+import WhyTiles from '../../components/home/WhyTiles.astro';
+import AboutVideo from '../../components/about/AboutVideo.astro';
+import MachineGrid from '../../components/about/MachineGrid.astro';
+import CtaProcess from '../../components/shared/CtaProcess.astro';
+import { breadcrumbList } from '../../lib/schema';
+import { getHome, getSite } from '../../lib/settings';
+
+const [home, site] = await Promise.all([getHome(), getSite()]);
+const crumbs = [
+  { name: 'หน้าแรก', href: '/' },
+  { name: 'เกี่ยวกับเรา', href: '/about/' },
+];
+---
+<BaseLayout
+  title="เกี่ยวกับบี-สมาร์ท โรงพิมพ์และผู้ผลิตป้ายโฆษณาในพิษณุโลก | บี-สมาร์ท"
+  description="บี-สมาร์ท ผู้ผลิตสื่อสิ่งพิมพ์ ป้ายโฆษณา และงานป้ายโครงสร้างครบวงจรในพิษณุโลก ประสบการณ์มากกว่า 20 ปี มีเครื่องจักร 8 ระบบและทีมติดตั้งของเราเอง"
+  schema={[breadcrumbList(crumbs)]}
+>
+  <PageHeader title="เกี่ยวกับบี-สมาร์ท" eyebrow={site.tagline} summary={site.description} breadcrumbs={crumbs} image={home.aboutImage}>
+    <ContactButtons lineVariant="white" />
+  </PageHeader>
+  <AboutBlock showButton={false} />
+  <AboutVideo />
+  <Stats />
+  <MachineGrid />
+  <WhyTiles />
+  <CtaProcess />
+</BaseLayout>

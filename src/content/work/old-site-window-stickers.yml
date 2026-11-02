@@ -1,0 +1,9 @@
+service: "window-stickers"
+date: 2025-01-01
+draft: false
+images:
+  - image: "@assets/uploads/window-stickers-01.webp"
+  - image: "@assets/uploads/window-stickers-02.webp"
+  - image: "@assets/uploads/window-stickers-03.webp"
+  - image: "@assets/uploads/window-stickers-04.webp"
+  - image: "@assets/uploads/window-stickers-05.webp"

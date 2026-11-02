@@ -1,0 +1,9 @@
+service: "standees"
+date: 2024-07-01
+draft: false
+images:
+  - image: "@assets/uploads/standees-01.webp"
+  - image: "@assets/uploads/standees-02.webp"
+  - image: "@assets/uploads/standees-03.webp"
+  - image: "@assets/uploads/standees-04.webp"
+  - image: "@assets/uploads/standees-05.webp"

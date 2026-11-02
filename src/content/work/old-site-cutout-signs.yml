@@ -1,0 +1,9 @@
+service: "cutout-signs"
+date: 2025-01-01
+draft: false
+images:
+  - image: "@assets/uploads/cutout-signs-01.webp"
+  - image: "@assets/uploads/cutout-signs-02.webp"
+  - image: "@assets/uploads/cutout-signs-03.webp"
+  - image: "@assets/uploads/cutout-signs-04.webp"
+  - image: "@assets/uploads/cutout-signs-05.webp"

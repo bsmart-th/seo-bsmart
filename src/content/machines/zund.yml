@@ -1,0 +1,5 @@
+name: "Flatbed Cutter"
+model: "ZUND"
+detail: "ZUND เครื่องตัดวัสดุแผ่นเรียบ"
+image: "@assets/uploads/machine-zund.webp"
+order: 3

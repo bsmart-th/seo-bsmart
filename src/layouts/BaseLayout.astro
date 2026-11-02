@@ -1,0 +1,66 @@
+---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import SeoHead from '../components/layout/SeoHead.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import CallBar from '../components/layout/CallBar.astro';
+import IconSprite from '../components/ui/IconSprite.astro';
+import { GTM_ID, LIVE_HOST } from '../lib/constants';
+import { localBusiness } from '../lib/schema';
+import { getSite } from '../lib/settings';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  noindex?: boolean;
+  /** Extra JSON-LD for this page (breadcrumbs, service…). LocalBusiness is always included. */
+  schema?: object[];
+}
+
+const { title, description, image, schema = [] } = Astro.props;
+// PUBLIC_NOINDEX=true builds a staging copy that search engines must not index.
+const noindex = Astro.props.noindex || import.meta.env.PUBLIC_NOINDEX === 'true';
+const gtmId = import.meta.env.PROD && !noindex ? GTM_ID : '';
+// GTM only runs on the real domain, so local previews and test hosts don't send analytics hits.
+const liveHost = LIVE_HOST;
+const site = await getSite();
+const logoUrl = new URL('/apple-touch-icon.png', Astro.site).href;
+---
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SeoHead
+      title={title}
+      description={description}
+      image={image}
+      noindex={noindex}
+      schema={[localBusiness(site, logoUrl), ...schema]}
+    />
+    <link rel="preload" href="/fonts/noto-sans-thai-thai.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+    {gtmId && (
+      <script is:inline define:vars={{ gtmId, liveHost }}>
+        if (location.hostname === liveHost) (function (w, d, s, l, i) {
+          w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+          var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+          j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+        })(window, document, 'script', 'dataLayer', gtmId);
+      </script>
+    )}
+  </head>
+  <body>
+    <IconSprite />
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <CallBar />
+  </body>
+</html>

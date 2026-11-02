@@ -1,0 +1,5 @@
+service: "shop-decoration"
+date: 2024-04-01
+draft: false
+images:
+  - image: "@assets/uploads/shop-decoration-01.webp"

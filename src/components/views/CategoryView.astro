@@ -1,0 +1,46 @@
+---
+// Page template for a service category: /services/<category>/
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../ui/PageHeader.astro';
+import ContactButtons from '../ui/ContactButtons.astro';
+import ServiceCard from '../shared/ServiceCard.astro';
+import CtaProcess from '../shared/CtaProcess.astro';
+import { breadcrumbList } from '../../lib/schema';
+import { categoryUrl, type Category, type Service } from '../../lib/services';
+
+interface Props {
+  category: Category;
+  services: Service[];
+}
+
+const { category, services } = Astro.props;
+const { data } = category;
+const crumbs = [
+  { name: 'หน้าแรก', href: '/' },
+  { name: 'บริการ', href: '/services/' },
+  { name: data.name, href: categoryUrl(category.id) },
+];
+---
+<BaseLayout title={data.title} description={data.description} schema={[breadcrumbList(crumbs)]}>
+  <PageHeader title={data.h1} eyebrow={data.tagline} summary={data.description} breadcrumbs={crumbs} image={data.cover}>
+    <ContactButtons lineVariant="white" />
+  </PageHeader>
+
+  <section class="list paper">
+    <div class="wrap">
+      <h2 class="sr-only">บริการในหมวด{data.name}</h2>
+      <div class="grid">
+        {services.map((service) => <ServiceCard service={service} />)}
+      </div>
+    </div>
+  </section>
+
+  <CtaProcess />
+</BaseLayout>
+
+<style>
+  .list { padding: 72px 0 96px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  @media (max-width: 1080px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+</style>

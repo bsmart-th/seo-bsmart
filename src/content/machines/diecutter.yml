@@ -1,0 +1,5 @@
+name: "Die Cutter"
+model: "JWEL"
+detail: "JWEL เครื่องไดคัทขึ้นรูปงานพิมพ์"
+image: "@assets/uploads/machine-diecutter.webp"
+order: 5

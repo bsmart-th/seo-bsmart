@@ -1,0 +1,51 @@
+---
+// YouTube video from the admin (home settings → aboutVideo). Shows only a thumbnail until clicked,
+// so YouTube's player loads only for people who press play.
+import SectionHeading from '../ui/SectionHeading.astro';
+import { getHome } from '../../lib/settings';
+
+const { aboutVideo } = await getHome();
+const id = aboutVideo.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/)?.[1];
+---
+{id && (
+  <section class="video dark">
+    <div class="wrap">
+      <SectionHeading eyebrow="วิดีโอ">ทำความรู้จักบี-สมาร์ท</SectionHeading>
+      <button class="player" data-id={id} aria-label="เล่นวิดีโอแนะนำบี-สมาร์ท">
+        <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" width="480" height="360" loading="lazy" />
+        <span class="play" aria-hidden="true"></span>
+      </button>
+    </div>
+  </section>
+)}
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.video .player').forEach((button) =>
+    button.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${button.dataset.id}?autoplay=1&rel=0`;
+      frame.title = 'วิดีโอแนะนำบี-สมาร์ท';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      button.replaceWith(frame);
+    }),
+  );
+</script>
+
+<style>
+  .video { padding: 90px 0; }
+  .player, .video :global(iframe) {
+    display: block; position: relative; width: 100%; max-width: 960px; aspect-ratio: 16 / 9; margin-top: 36px;
+    border: 0; padding: 0; background: #000; cursor: pointer; overflow: hidden;
+  }
+  .player img { width: 100%; height: 100%; object-fit: cover; opacity: .85; transition: opacity .2s; }
+  .player:hover img { opacity: 1; }
+  .play {
+    position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; transform: translate(-50%, -50%);
+    border-radius: 50%; background: var(--orange);
+  }
+  .play::after {
+    content: ""; position: absolute; left: 34px; top: 26px;
+    border-style: solid; border-width: 16px 0 16px 26px; border-color: transparent transparent transparent var(--ink);
+  }
+</style>

@@ -1,0 +1,5 @@
+name: "CNC"
+model: ""
+detail: "ตัดและแกะวัสดุตามแบบ"
+image: "@assets/uploads/machine-cnc.webp"
+order: 4

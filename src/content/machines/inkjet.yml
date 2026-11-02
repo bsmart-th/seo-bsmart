@@ -1,0 +1,5 @@
+name: "Inkjet Printing"
+model: ""
+detail: "พิมพ์งานหน้ากว้าง ป้ายไวนิล และสติกเกอร์"
+image: "@assets/uploads/machine-inkjet.webp"
+order: 1

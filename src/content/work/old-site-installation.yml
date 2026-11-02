@@ -1,0 +1,9 @@
+service: "installation"
+date: 2024-07-01
+draft: false
+images:
+  - image: "@assets/uploads/installation-01.webp"
+  - image: "@assets/uploads/installation-02.webp"
+  - image: "@assets/uploads/installation-03.webp"
+  - image: "@assets/uploads/installation-04.webp"
+  - image: "@assets/uploads/installation-05.webp"

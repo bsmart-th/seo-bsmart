@@ -1,0 +1,35 @@
+---
+// One route for both kinds of page under /services/:
+//   /services/<category>/  → CategoryView
+//   /services/<service>/   → ServiceView
+import type { GetStaticPaths } from 'astro';
+import CategoryView from '../../components/views/CategoryView.astro';
+import ServiceView from '../../components/views/ServiceView.astro';
+import { getServices, getServicesByCategory } from '../../lib/services';
+
+export const getStaticPaths = (async () => {
+  const groups = await getServicesByCategory();
+  const services = await getServices();
+  const slugs = new Set<string>();
+  const ensureUnique = (slug: string) => {
+    if (slugs.has(slug)) throw new Error(`Duplicate URL /services/${slug}/ — a category and a service share a slug`);
+    slugs.add(slug);
+    return slug;
+  };
+  return [
+    ...groups.map((group) => ({
+      params: { slug: ensureUnique(group.category.id) },
+      props: { kind: 'category' as const, ...group },
+    })),
+    ...services.map((service) => ({
+      params: { slug: ensureUnique(service.id) },
+      props: { kind: 'service' as const, service },
+    })),
+  ];
+}) satisfies GetStaticPaths;
+
+const props = Astro.props;
+---
+{props.kind === 'category'
+  ? <CategoryView category={props.category} services={props.services} />
+  : <ServiceView service={props.service} />}

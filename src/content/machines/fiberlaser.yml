@@ -1,0 +1,5 @@
+name: "Fiber Laser"
+model: ""
+detail: "ตัดแผ่นโลหะเป็นตัวอักษรและลวดลาย"
+image: "@assets/uploads/machine-fiberlaser.webp"
+order: 6

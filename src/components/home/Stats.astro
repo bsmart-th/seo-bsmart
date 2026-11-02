@@ -1,0 +1,26 @@
+---
+import { getHome } from '../../lib/settings';
+
+const { stats } = await getHome();
+---
+<section class="stats dark" aria-label="บี-สมาร์ทในตัวเลข">
+  <div class="wrap grid">
+    {stats.map((s) => (
+      <div>
+        <strong>{s.value}{s.suffix && <em>{s.suffix}</em>}</strong>
+        <span>{s.label}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .stats { padding: 90px 0 30px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: center; }
+  strong { display: block; font-family: var(--font-number); font-weight: 400; font-size: clamp(64px, 8vw, 112px); line-height: 1; }
+  em { font-style: normal; color: var(--orange); }
+  span { display: block; margin-top: 12px; font-size: 19px; color: var(--soft); }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: repeat(2, 1fr); row-gap: 44px; }
+  }
+</style>

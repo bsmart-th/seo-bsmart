@@ -1,0 +1,88 @@
+---
+import Icon from '../ui/Icon.astro';
+import { getFooterNav } from '../../lib/navigation';
+import { getSite, addressLines, telHref } from '../../lib/settings';
+
+const [footerNav, site] = await Promise.all([getFooterNav(), getSite()]);
+const noindex = import.meta.env.PUBLIC_NOINDEX === 'true';
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="cols indent">
+      {footerNav.map((col) => (
+        <div>
+          <p class="col-title">{col.title}</p>
+          <ul>{col.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+        </div>
+      ))}
+      <div>
+        <p class="col-title">ติดต่อเรา</p>
+        <address>
+          {addressLines(site).map((line) => <>{line}<br /></>)}
+          โทรศัพท์ <a href={telHref(site.phone)}>{site.phone}</a><br />
+          มือถือ <a href={telHref(site.mobile)}>{site.mobile}</a>
+        </address>
+        <div class="socials">
+          <a href={site.line} target="_blank" rel="noopener"><Icon name="line" size={18} />LINE</a>
+          <a href={site.facebook} target="_blank" rel="noopener"><Icon name="facebook" size={18} />Facebook</a>
+          <a href={site.mapUrl} target="_blank" rel="noopener"><Icon name="pin" size={18} />แผนที่</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="giant">
+    <!-- Decorative wordmark drawn with CSS, so it stays out of the text and contrast checks -->
+    <div class="word" data-word="B-smart" aria-hidden="true"></div>
+    <p class="slogan">{site.tagline}</p>
+  </div>
+
+  <div class="wrap">
+    <div class="bottom indent">
+      <span>© {new Date().getFullYear()} {site.name} สงวนลิขสิทธิ์</span>
+      {noindex && <span class="staging">เว็บทดสอบ (ไม่ให้ Google เก็บ)</span>}
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--black); color: #fff; padding: 70px 0 34px; overflow: hidden; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr) 1.4fr; gap: 32px; }
+  .col-title { margin: 0 0 14px; font-weight: 400; font-size: 20px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li a {
+    font-family: var(--font-display); font-stretch: 80%; font-size: 18px; line-height: 2.1;
+    color: #DDD7D1; text-decoration: none;
+  }
+  li a:hover, address a:hover { color: var(--orange); }
+  address { font-style: normal; color: #DDD7D1; line-height: 1.8; }
+  address a { text-decoration: none; }
+  .socials { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .socials a {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, .3);
+    font-family: var(--font-display); font-stretch: 85%; font-size: 16px; text-decoration: none;
+  }
+  .socials a:hover { border-color: var(--orange); color: var(--orange); }
+  .giant { position: relative; margin-top: 70px; }
+  .word {
+    margin: 0; text-align: center; white-space: nowrap; user-select: none;
+    font-family: "Noto Sans Thai", sans-serif; font-weight: 800; font-size: clamp(64px, 21vw, 300px);
+    line-height: .9; letter-spacing: -.03em; color: #6A4113;
+  }
+  .word::before { content: attr(data-word); }
+  .slogan {
+    position: absolute; left: 7%; top: 52%; transform: translateY(-50%); margin: 0;
+    font-family: var(--font-display); font-stretch: 75%; font-weight: 600; font-size: clamp(26px, 4vw, 58px);
+    text-shadow: 0 2px 24px rgba(0, 0, 0, .35);
+  }
+  .bottom { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 34px; font-size: 14px; color: #A9A29B; }
+  .staging { color: var(--orange); }
+
+  @media (max-width: 900px) {
+    .cols { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .site-footer { padding-bottom: 96px; }
+    .cols { grid-template-columns: 1fr; }
+  }
+</style>

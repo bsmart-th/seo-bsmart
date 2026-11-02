@@ -1,0 +1,11 @@
+service: "company-signs"
+date: 2025-01-01
+draft: false
+images:
+  - image: "@assets/uploads/company-signs-01.webp"
+  - image: "@assets/uploads/company-signs-02.webp"
+  - image: "@assets/uploads/company-signs-03.webp"
+  - image: "@assets/uploads/company-signs-04.webp"
+  - image: "@assets/uploads/company-signs-05.webp"
+  - image: "@assets/uploads/company-signs-06.webp"
+  - image: "@assets/uploads/company-signs-07.webp"

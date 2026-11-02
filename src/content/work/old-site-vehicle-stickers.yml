@@ -1,0 +1,9 @@
+service: "vehicle-stickers"
+date: 2025-01-01
+draft: false
+images:
+  - image: "@assets/uploads/vehicle-stickers-01.webp"
+  - image: "@assets/uploads/vehicle-stickers-02.webp"
+  - image: "@assets/uploads/vehicle-stickers-03.webp"
+  - image: "@assets/uploads/vehicle-stickers-04.webp"
+  - image: "@assets/uploads/vehicle-stickers-05.webp"

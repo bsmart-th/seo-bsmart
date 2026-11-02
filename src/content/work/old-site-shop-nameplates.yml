@@ -1,0 +1,9 @@
+service: "shop-nameplates"
+date: 2025-01-01
+draft: false
+images:
+  - image: "@assets/uploads/shop-nameplates-01.webp"
+  - image: "@assets/uploads/shop-nameplates-02.webp"
+  - image: "@assets/uploads/shop-nameplates-03.webp"
+  - image: "@assets/uploads/shop-nameplates-04.webp"
+  - image: "@assets/uploads/shop-nameplates-05.webp"

@@ -1,0 +1,337 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@0.246.1/schema/sveltia-cms.json
+# Admin for b-smartprint.com (Sveltia CMS). Fields here must match src/content.config.ts.
+# Setup: docs/admin-setup.md · Editor guide: docs/admin-guide.md
+
+backend:
+  name: github
+  repo: bsmart-th/SEO-bsmart
+  branch: main
+  # base_url: https://sveltia-cms-auth.ACCOUNT.workers.dev # TODO: login service, see docs/admin-setup.md
+
+site_url: https://b-smartprint.com
+display_url: https://b-smartprint.com
+
+# Uploaded images go to src/assets/uploads and are written as "@assets/uploads/<file>",
+# so Astro still resizes them for every screen size.
+media_folder: /src/assets/uploads
+public_folder: '@assets/uploads'
+
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 2000
+          height: 2000
+
+collections:
+  - name: work
+    label: ผลงาน
+    label_singular: ผลงาน
+    description: รูปผลงานแต่ละงาน งานที่ติ๊ก "ร่าง" จะยังไม่แสดงบนเว็บ งานที่ส่งมาจาก ERP จะเข้ามาเป็นร่างเสมอ
+    folder: /src/content/work
+    extension: yml
+    format: yaml
+    create: true
+    delete: true
+    slug: '{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}'
+    identifier_field: title
+    summary: '{{date}} · {{title}} {{service}}'
+    sortable_fields: [date, title]
+    fields:
+      - name: title
+        label: ชื่องาน
+        hint: ไม่ต้องใส่ชื่อลูกค้า เช่น ป้ายกล่องไฟหน้าร้านกาแฟ
+        widget: string
+        required: false
+      - name: service
+        label: บริการ
+        hint: รูปจะไปแสดงในหน้าบริการนี้และในหน้าผลงาน
+        widget: relation
+        collection: services
+        value_field: '{{slug}}'
+        search_fields: [name]
+        display_fields: [name]
+        required: false
+      - name: date
+        label: วันที่ทำงานเสร็จ
+        widget: datetime
+        type: date
+      - name: draft
+        label: ร่าง (ยังไม่แสดงบนเว็บ)
+        widget: boolean
+        default: false
+      - name: images
+        label: รูป
+        widget: list
+        min: 1
+        fields:
+          - name: image
+            label: รูป
+            widget: image
+          - name: alt
+            label: คำอธิบายรูป
+            hint: บอกว่าในรูปคืออะไร ช่วยเรื่อง SEO
+            widget: string
+            required: false
+
+  - name: services
+    label: บริการ
+    label_singular: บริการ
+    description: แก้เนื้อหาหน้าบริการ การเพิ่มหรือลบบริการให้ผู้ดูแลเว็บทำ เพราะต้องตั้ง URL ใหม่
+    folder: /src/content/services
+    extension: md
+    format: frontmatter
+    create: false
+    delete: false
+    identifier_field: name
+    summary: '{{name}}'
+    sortable_fields: [name, order]
+    fields:
+      - name: name
+        label: ชื่อบริการ
+        widget: string
+      - name: category
+        label: หมวด
+        widget: relation
+        collection: categories
+        value_field: '{{slug}}'
+        search_fields: [name]
+        display_fields: [name]
+      - name: order
+        label: ลำดับในหมวด
+        widget: number
+        value_type: int
+      - name: h1
+        label: หัวข้อหลักของหน้า (H1)
+        widget: string
+      - name: title
+        label: Title (ชื่อที่แสดงในผลค้นหา Google)
+        hint: ไม่เกินประมาณ 60 ตัวอักษร
+        widget: string
+      - name: description
+        label: Description (คำอธิบายใต้ชื่อในผลค้นหา)
+        hint: ประมาณ 90–160 ตัวอักษร ห้ามเกิน 180
+        widget: text
+      - name: summary
+        label: สรุปสั้น (ใต้หัวข้อและบนการ์ดบริการ)
+        widget: text
+      - name: highlights
+        label: เหมาะกับงานแบบไหน
+        widget: list
+        min: 3
+        max: 6
+        field:
+          name: item
+          label: ข้อ
+          widget: string
+      - name: faq
+        label: คำถามที่พบบ่อย
+        widget: list
+        required: false
+        fields:
+          - name: q
+            label: คำถาม
+            widget: string
+          - name: a
+            label: คำตอบ
+            widget: text
+      - name: body
+        label: เนื้อหา
+        hint: ห้ามใส่ราคา ระยะเวลาผลิต หรือชื่อลูกค้า ถ้าร้านยังไม่ได้ยืนยัน
+        widget: markdown
+
+  - name: categories
+    label: หมวดบริการ
+    label_singular: หมวดบริการ
+    folder: /src/content/categories
+    extension: yml
+    format: yaml
+    create: false
+    delete: false
+    identifier_field: name
+    summary: '{{name}}'
+    sortable_fields: [order]
+    fields:
+      - name: name
+        label: ชื่อหมวด
+        widget: string
+      - name: order
+        label: ลำดับ
+        widget: number
+        value_type: int
+      - name: h1
+        label: หัวข้อหลักของหน้า (H1)
+        widget: string
+      - name: title
+        label: Title (ชื่อที่แสดงในผลค้นหา Google)
+        widget: string
+      - name: tagline
+        label: คำโปรย
+        widget: string
+      - name: description
+        label: Description
+        widget: text
+      - name: cover
+        label: รูปปก
+        widget: image
+
+  - name: machines
+    label: เครื่องจักร
+    label_singular: เครื่องจักร
+    folder: /src/content/machines
+    extension: yml
+    format: yaml
+    create: true
+    delete: true
+    identifier_field: name
+    summary: '{{name}} {{model}}'
+    sortable_fields: [order, name]
+    fields:
+      - name: name
+        label: ชื่อเครื่อง (ภาษาอังกฤษ)
+        hint: เช่น UV Printing
+        widget: string
+      - name: model
+        label: ยี่ห้อหรือรุ่น
+        widget: string
+        required: false
+      - name: detail
+        label: ใช้ทำอะไร
+        widget: string
+      - name: image
+        label: รูป
+        widget: image
+      - name: order
+        label: ลำดับ
+        widget: number
+        value_type: int
+
+  - name: settings
+    label: ตั้งค่าเว็บ
+    files:
+      - name: home
+        label: หน้าแรก
+        file: /src/content/settings/home.yml
+        fields:
+          - name: heroVideo
+            label: วิดีโอพื้นหลังหน้าแรก (ไม่ใส่ก็ได้)
+            hint: ไฟล์ MP4 ตัดให้เหลือ 10–20 วินาที ขนาดไม่เกิน 15 MB (แนะนำไม่เกิน 8 MB) ถ้าใหญ่กว่านี้เว็บจะไม่อัปเดต บนมือถือจะแสดงรูปแรกด้านล่างแทนวิดีโอ ถ้าไม่ใส่วิดีโอ หน้าแรกจะใช้สไลด์รูปแทน
+            widget: file
+            required: false
+          - name: heroSlides
+            label: สไลด์รูปหน้าแรก
+            hint: ถ้ามีวิดีโอ จะใช้เฉพาะรูปแรกเป็นภาพปก (แสดงตอนวิดีโอกำลังโหลด และบนมือถือ)
+            widget: list
+            min: 1
+            fields:
+              - name: image
+                label: รูป
+                widget: image
+              - name: position
+                label: จุดโฟกัสของรูป
+                hint: แนวนอน แนวตั้ง เช่น 50% 40% (ค่ากลางคือ 50% 50%)
+                widget: string
+                default: 50% 50%
+          - name: stats
+            label: ตัวเลขเด่น
+            widget: list
+            fields:
+              - name: value
+                label: ตัวเลข
+                widget: string
+              - name: suffix
+                label: ต่อท้าย เช่น +
+                widget: string
+                required: false
+              - name: label
+                label: คำอธิบาย
+                widget: string
+          - name: featuredWork
+            label: ผลงานเด่น (แถบเลื่อนหน้าแรก)
+            widget: list
+            fields:
+              - name: service
+                label: บริการ
+                widget: relation
+                collection: services
+                value_field: '{{slug}}'
+                search_fields: [name]
+                display_fields: [name]
+              - name: image
+                label: รูป
+                widget: image
+          - name: whyTiles
+            label: ทำไมต้องบี-สมาร์ท (การ์ด 6 ช่อง)
+            widget: list
+            fields:
+              - name: icon
+                label: ไอคอน
+                widget: select
+                options:
+                  - { label: ชั้นซ้อน (ครบวงจร), value: layers }
+                  - { label: เครื่องพิมพ์, value: printer }
+                  - { label: เหรียญรางวัล, value: award }
+                  - { label: ประแจ (ติดตั้ง), value: wrench }
+                  - { label: แชต (ปรึกษา), value: chat }
+                  - { label: ตรารับรอง (คุณภาพ), value: badge }
+                  - { label: เครื่องหมายถูก, value: check }
+                  - { label: โทรศัพท์, value: phone }
+                  - { label: หมุดแผนที่, value: pin }
+              - name: line1
+                label: ข้อความบรรทัดแรก
+                widget: string
+              - name: line2
+                label: ข้อความบรรทัดสอง
+                widget: string
+                required: false
+              - name: image
+                label: รูปพื้นหลัง
+                widget: image
+          - name: aboutImage
+            label: รูปส่วนเกี่ยวกับเรา
+            widget: image
+          - name: aboutVideo
+            label: ลิงก์ YouTube (แสดงในหน้าเกี่ยวกับเรา)
+            hint: วางลิงก์ YouTube ได้เลย ถ้าไม่ใส่ ส่วนวิดีโอจะไม่แสดง
+            widget: string
+            required: false
+          - name: ctaImage
+            label: รูปพื้นหลังส่วนท้ายหน้า
+            widget: image
+
+      - name: site
+        label: ข้อมูลร้าน
+        file: /src/content/settings/site.yml
+        fields:
+          - { name: name, label: ชื่อร้าน (อังกฤษ), widget: string }
+          - { name: nameTh, label: ชื่อร้าน (ไทย), widget: string }
+          - { name: tagline, label: สโลแกน, widget: string }
+          - { name: taglineEn, label: สโลแกนภาษาอังกฤษ, widget: string }
+          - { name: description, label: คำอธิบายร้าน, widget: text }
+          - name: mobile
+            label: เบอร์มือถือ
+            hint: เช่น 080-419-4562
+            widget: string
+          - { name: phone, label: เบอร์โทรศัพท์, widget: string }
+          - { name: line, label: ลิงก์ LINE OA, widget: string }
+          - { name: facebook, label: ลิงก์ Facebook, widget: string }
+          - { name: mapUrl, label: ลิงก์ Google Maps, widget: string }
+          - name: address
+            label: ที่อยู่
+            widget: object
+            fields:
+              - { name: street, label: เลขที่และถนน, widget: string }
+              - { name: subdistrict, label: ตำบล, widget: string }
+              - { name: district, label: อำเภอ, widget: string }
+              - { name: province, label: จังหวัด, widget: string }
+              - { name: postalCode, label: รหัสไปรษณีย์, widget: string }
+          - name: process
+            label: ขั้นตอนสั่งงาน
+            widget: list
+            fields:
+              - { name: title, label: ขั้นตอน, widget: string }
+              - { name: text, label: รายละเอียด, widget: string }

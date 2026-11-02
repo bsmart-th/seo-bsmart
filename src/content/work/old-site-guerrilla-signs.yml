@@ -1,0 +1,10 @@
+service: "guerrilla-signs"
+date: 2025-01-01
+draft: false
+images:
+  - image: "@assets/uploads/guerrilla-signs-01.webp"
+  - image: "@assets/uploads/guerrilla-signs-02.webp"
+  - image: "@assets/uploads/guerrilla-signs-03.webp"
+  - image: "@assets/uploads/guerrilla-signs-04.webp"
+  - image: "@assets/uploads/guerrilla-signs-05.webp"
+  - image: "@assets/uploads/guerrilla-signs-06.webp"

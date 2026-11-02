@@ -1,0 +1,10 @@
+service: "laser-cut-signs"
+date: 2024-07-01
+draft: false
+images:
+  - image: "@assets/uploads/laser-cut-signs-01.webp"
+  - image: "@assets/uploads/laser-cut-signs-02.webp"
+  - image: "@assets/uploads/laser-cut-signs-03.webp"
+  - image: "@assets/uploads/laser-cut-signs-04.webp"
+  - image: "@assets/uploads/laser-cut-signs-05.webp"
+  - image: "@assets/uploads/laser-cut-signs-06.webp"

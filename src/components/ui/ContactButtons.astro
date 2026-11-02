@@ -1,0 +1,18 @@
+---
+// The "call / add LINE" button pair used in the hero, page headers and CTAs.
+import type { HTMLAttributes } from 'astro/types';
+import Button from './Button.astro';
+import { getSite, telHref } from '../../lib/settings';
+
+interface Props extends HTMLAttributes<'div'> {
+  /** Style of the LINE button: dark on light backgrounds, white on dark ones */
+  lineVariant?: 'ink' | 'white';
+}
+
+const { lineVariant = 'ink', class: className, ...attrs } = Astro.props;
+const site = await getSite();
+---
+<div {...attrs} class:list={['btn-row', className]}>
+  <Button href={telHref(site.mobile)} icon="phone">โทร {site.mobile}</Button>
+  <Button href={site.line} variant={lineVariant} icon="line" external>แอด LINE</Button>
+</div>

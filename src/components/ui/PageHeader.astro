@@ -1,0 +1,45 @@
+---
+// Dark header band for inner pages: breadcrumbs, H1, summary and optional buttons / background photo.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Breadcrumbs, { type Crumb } from './Breadcrumbs.astro';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  eyebrowHref?: string;
+  summary?: string;
+  breadcrumbs: Crumb[];
+  image?: ImageMetadata;
+}
+
+const { title, eyebrow, eyebrowHref, summary, breadcrumbs, image } = Astro.props;
+---
+<header class:list={['page-header', { 'has-image': image }]}>
+  {image && <Image class="bg" src={image} alt="" widths={[800, 1400]} sizes="100vw" loading="eager" />}
+  <div class="wrap inner">
+    <Breadcrumbs items={breadcrumbs} />
+    {eyebrow && (
+      <p class="eyebrow">{eyebrowHref ? <a href={eyebrowHref}>{eyebrow}</a> : eyebrow}</p>
+    )}
+    <h1 class="display">{title}</h1>
+    {summary && <p class="summary">{summary}</p>}
+    {Astro.slots.has('default') && <div class="actions"><slot /></div>}
+  </div>
+</header>
+
+<style>
+  .page-header { position: relative; overflow: hidden; background: var(--black); color: #fff; padding: 56px 0 72px; }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .32; }
+  .has-image::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(12, 11, 11, .92) 0%, rgba(12, 11, 11, .6) 100%);
+  }
+  .inner { position: relative; z-index: 1; }
+  .eyebrow { margin-top: 44px; }
+  .eyebrow a { text-decoration: none; }
+  .eyebrow a:hover { color: var(--orange); }
+  h1 { font-size: clamp(36px, 4.6vw, 62px); max-width: 900px; }
+  .summary { max-width: 720px; margin: 18px 0 0; font-size: 18.5px; color: var(--soft); }
+  .actions { margin-top: 30px; }
+</style>

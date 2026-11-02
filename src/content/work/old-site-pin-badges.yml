@@ -1,0 +1,9 @@
+service: "pin-badges"
+date: 2024-07-01
+draft: false
+images:
+  - image: "@assets/uploads/pin-badges-01.webp"
+  - image: "@assets/uploads/pin-badges-02.webp"
+  - image: "@assets/uploads/pin-badges-03.webp"
+  - image: "@assets/uploads/pin-badges-04.webp"
+  - image: "@assets/uploads/pin-badges-05.webp"

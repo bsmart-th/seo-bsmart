@@ -1,0 +1,38 @@
+---
+interface Props {
+  items: { q: string; a: string }[];
+  title?: string;
+}
+
+const { items, title = 'คำถามที่พบบ่อย' } = Astro.props;
+---
+<section class="faq light">
+  <div class="wrap narrow">
+    <h2 class="display">{title}</h2>
+    {items.map((item, i) => (
+      <details open={i === 0}>
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .faq { padding: 30px 0 100px; }
+  .narrow { max-width: 880px; }
+  h2 { font-size: clamp(30px, 3vw, 42px); margin-bottom: 24px; }
+  details { border-top: 1px solid #E4DED7; }
+  details:last-of-type { border-bottom: 1px solid #E4DED7; }
+  summary {
+    position: relative; list-style: none; cursor: pointer; padding: 20px 44px 20px 0;
+    font-family: var(--font-display); font-stretch: 85%; font-weight: 500; font-size: 21px; line-height: 1.45;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: "+"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    font-family: var(--font-number); font-size: 30px; color: var(--orange-deep);
+  }
+  details[open] summary::after { content: "–"; }
+  p { margin: 0 0 22px; color: #3d3836; }
+</style>

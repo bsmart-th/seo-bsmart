@@ -1,0 +1,97 @@
+---
+// Page template for one service: /services/<slug>/
+import { getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../ui/PageHeader.astro';
+import ContactButtons from '../ui/ContactButtons.astro';
+import Icon from '../ui/Icon.astro';
+import Lightbox from '../ui/Lightbox.astro';
+import Gallery from '../service/Gallery.astro';
+import QuoteCard from '../service/QuoteCard.astro';
+import Faq from '../service/Faq.astro';
+import RelatedServices from '../service/RelatedServices.astro';
+import CtaProcess from '../shared/CtaProcess.astro';
+import { breadcrumbList, serviceSchema } from '../../lib/schema';
+import { getCategory, categoryUrl, serviceUrl, type Service } from '../../lib/services';
+import { getWorkImages } from '../../lib/work';
+
+interface Props {
+  service: Service;
+}
+
+const { service } = Astro.props;
+const { data } = service;
+const [{ Content }, category, images] = await Promise.all([
+  render(service),
+  getCategory(data.category.id),
+  getWorkImages(service.id),
+]);
+
+const crumbs = [
+  { name: 'หน้าแรก', href: '/' },
+  { name: 'บริการ', href: '/services/' },
+  { name: category.data.name, href: categoryUrl(category.id) },
+  { name: data.name, href: serviceUrl(service.id) },
+];
+
+const shareImage = images[0] ? (await getImage({ src: images[0].image, width: 1200, format: 'jpeg' })).src : undefined;
+const schema = [
+  breadcrumbList(crumbs),
+  serviceSchema({ name: data.name, description: data.description, path: serviceUrl(service.id), image: shareImage }),
+];
+---
+<BaseLayout title={data.title} description={data.description} image={shareImage} schema={schema}>
+  <PageHeader
+    title={data.h1}
+    eyebrow={category.data.name}
+    eyebrowHref={categoryUrl(category.id)}
+    summary={data.summary}
+    breadcrumbs={crumbs}
+  >
+    <ContactButtons lineVariant="white" />
+  </PageHeader>
+
+  {images.length > 0 && (
+    <section class="photos light" aria-label={`ผลงาน${data.name}`}>
+      <div class="wrap">
+        <Gallery images={images} name={data.name} group={service.id} feature moreHref={`/work/#${service.id}`} />
+      </div>
+    </section>
+  )}
+
+  <section class="details light">
+    <div class="wrap layout">
+      <article>
+        <div class="fit">
+          <h2>{data.name} เหมาะกับงานแบบไหน</h2>
+          <ul>{data.highlights.map((h) => <li><Icon name="check" size={18} />{h}</li>)}</ul>
+        </div>
+        <div class="prose"><Content /></div>
+      </article>
+      <aside><QuoteCard name={data.name} /></aside>
+    </div>
+  </section>
+
+  {data.faq.length > 0 && <Faq items={data.faq} />}
+  <RelatedServices current={service} />
+  <CtaProcess />
+  <Lightbox />
+</BaseLayout>
+
+<style>
+  .photos { padding: 56px 0 0; }
+  .details { padding: 64px 0 80px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 64px; align-items: start; }
+  .fit { margin-bottom: 36px; padding: 26px 28px; border: 1px solid #E4DED7; }
+  .fit h2 { margin: 0 0 12px; font-family: var(--font-display); font-stretch: 80%; font-weight: 600; font-size: 24px; }
+  .fit ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+  .fit li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.6; }
+  .fit :global(svg) { flex: none; margin-top: 4px; color: var(--orange-deep); }
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: 1fr; gap: 40px; }
+  }
+  @media (max-width: 600px) {
+    .fit ul { grid-template-columns: 1fr; }
+  }
+</style>

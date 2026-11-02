@@ -1,0 +1,6 @@
+service: "neon-signs"
+date: 2025-01-01
+draft: false
+images:
+  - image: "@assets/uploads/neon-signs-01.webp"
+  - image: "@assets/uploads/neon-signs-02.webp"

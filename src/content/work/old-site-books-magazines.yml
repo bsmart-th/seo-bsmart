@@ -1,0 +1,6 @@
+service: "books-magazines"
+date: 2025-01-01
+draft: false
+images:
+  - image: "@assets/uploads/books-magazines-01.webp"
+  - image: "@assets/uploads/books-magazines-02.webp"

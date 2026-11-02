@@ -1,0 +1,38 @@
+---
+// Everything search engines and social apps read: title, description, canonical, Open Graph, JSON-LD.
+import { getSite } from '../../lib/settings';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Absolute or root-relative URL of the share image (1200×630 works best) */
+  image?: string;
+  noindex?: boolean;
+  /** schema.org objects to embed as JSON-LD */
+  schema?: object[];
+}
+
+const { title, description, image = '/og-default.jpg', noindex = false, schema = [] } = Astro.props;
+const site = await getSite();
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(image, Astro.site).href;
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="th_TH" />
+<meta property="og:site_name" content={`${site.name} ${site.nameTh}`} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="theme-color" content="#0C0B0B" />
+
+{schema.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />)}
