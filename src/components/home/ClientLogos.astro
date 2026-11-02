@@ -1,0 +1,58 @@
+---
+// Client logos on the orange band. Hidden until the admin has at least one logo.
+import { Image } from 'astro:assets';
+import { getHome } from '../../lib/settings';
+
+// A short list stays still. A longer one is repeated until one copy is wider than a large screen, then
+// rendered twice so the scrolling loop has no gap; everything after the first copy is hidden from screen readers.
+const MIN_TO_SCROLL = 6;
+const PER_COPY = 12;
+const SECONDS_PER_LOGO = 4;
+
+const { clients } = await getHome();
+const scrolls = clients.length >= MIN_TO_SCROLL;
+const copy = scrolls ? Array.from({ length: Math.ceil(PER_COPY / clients.length) }, () => clients).flat() : clients;
+const items = scrolls ? [...copy, ...copy] : copy;
+---
+{clients.length > 0 && (
+  <section class="clients" aria-labelledby="clients-title">
+    <h2 class="display" id="clients-title">ลูกค้าที่ไว้วางใจเรา</h2>
+    <div class:list={['band', { scrolls }]} style={`--duration: ${copy.length * SECONDS_PER_LOGO}s`}>
+      <ul class="track" role="list">
+        {items.map((client, i) => {
+          const repeat = i >= clients.length;
+          return (
+            <li aria-hidden={repeat ? 'true' : undefined}>
+              <Image src={client.logo} alt={repeat ? '' : client.name} height={64} densities={[1, 2]} />
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .clients { background: #fff; color: var(--ink); padding: 0 0 80px; }
+  h2 { text-align: center; font-size: clamp(28px, 3vw, 44px); font-weight: 500; }
+  .band { overflow: hidden; margin-top: 34px; background: var(--orange); }
+  .track { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin: 0; padding: 22px; list-style: none; }
+  /* Margins instead of gap, so both copies are exactly the same width and the loop does not jump */
+  .scrolls .track { flex-wrap: nowrap; justify-content: flex-start; gap: 0; width: max-content; padding-inline: 0; animation: marquee var(--duration) linear infinite; }
+  .scrolls li { margin-left: 22px; }
+  .band:hover .track { animation-play-state: paused; }
+  li { display: grid; place-items: center; flex: none; width: 200px; height: 104px; padding: 18px 24px; background: #fff; border-radius: 6px; }
+  img { width: auto; height: auto; max-width: 100%; max-height: 64px; object-fit: contain; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  @media (max-width: 600px) {
+    li { width: 150px; height: 80px; padding: 14px 18px; }
+    img { max-height: 48px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scrolls .track { flex-wrap: wrap; justify-content: center; gap: 22px; width: auto; padding-inline: 22px; animation: none; }
+    .scrolls li { margin-left: 0; }
+    li[aria-hidden] { display: none; }
+  }
+</style>

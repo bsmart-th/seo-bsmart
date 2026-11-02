@@ -104,6 +104,8 @@ const home = defineCollection({
       whyTiles: z.array(
         z.object({ icon: z.enum(ICONS), line1: z.string(), line2: z.string().default(''), image: image() }),
       ),
+      /** Client logos for the orange band; the section is hidden while this is empty */
+      clients: z.array(z.object({ name: z.string(), logo: image() })).default([]),
       aboutImage: image(),
       /** Optional YouTube link shown on the about page */
       aboutVideo: z.string().default(''),

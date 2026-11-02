@@ -291,6 +291,19 @@ collections:
               - name: image
                 label: รูปพื้นหลัง
                 widget: image
+          - name: clients
+            label: โลโก้ลูกค้า (แถบสีส้มหน้าแรก)
+            hint: ใส่เฉพาะลูกค้าที่อนุญาตให้แสดงโลโก้แล้ว ไฟล์ PNG พื้นใสหรือ SVG ดีที่สุด ลากเพื่อเรียงลำดับได้ ถ้ายังไม่มีโลโก้ ส่วนนี้จะไม่แสดง ถ้ามีตั้งแต่ 6 โลโก้ขึ้นไป แถบจะเลื่อนเอง
+            widget: list
+            required: false
+            fields:
+              - name: name
+                label: ชื่อลูกค้า
+                hint: ไม่แสดงบนหน้าเว็บ ใช้เป็นคำอธิบายรูปให้ Google และโปรแกรมอ่านหน้าจอ
+                widget: string
+              - name: logo
+                label: โลโก้
+                widget: image
           - name: aboutImage
             label: รูปส่วนเกี่ยวกับเรา
             widget: image
