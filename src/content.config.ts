@@ -60,6 +60,10 @@ const blog = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/blog' }),
   schema: ({ image }) =>
     z.object({
+      /** "case" = a job done for a client, "guide" = know-how; labels in src/lib/blog.ts */
+      type: z.enum(['guide', 'case']).default('guide'),
+      /** A client job is only published once the client has agreed to show their shop and photos */
+      clientConsent: z.boolean().default(false),
       /** H1 and <title> (" | บี-สมาร์ท" is added) — keep it under ~55 characters */
       title: z.string().max(70),
       /** Meta description and the summary on post cards — roughly 90–160 characters */
@@ -69,6 +73,8 @@ const blog = defineCollection({
       updated: optional(z.coerce.date()),
       cover: image(),
       coverAlt: optional(z.string()),
+      /** Which part of the cover stays in view when it is cropped to 16:9, as CSS object-position */
+      coverPosition: z.preprocess((value) => value || '50% 50%', z.string()),
       /** Services the post is about: linked at the end of the post, and the post is listed on those service pages */
       services: z.preprocess((value) => (value === '' || value == null ? [] : value), z.array(reference('services')).max(3)),
       draft: z.boolean().default(false),
@@ -108,7 +114,26 @@ const site = defineCollection({
       province: z.string(),
       postalCode: z.string(),
     }),
-    process: z.array(z.object({ title: z.string(), text: z.string() })).min(1),
+    /** Ordering steps: "text" is the one-liner at the end of every page, "detail" the longer text on /how-to-order/ */
+    process: z.array(z.object({ title: z.string(), text: z.string(), detail: z.string().default('') })).min(1),
+  }),
+});
+
+// The /how-to-order/ page; its steps come from site.yml "process"
+const orderPage = defineCollection({
+  loader: glob({ pattern: 'how-to-order.md', base: './src/content/settings' }),
+  schema: z.object({
+    /** <title> — keep it under ~60 characters */
+    title: z.string().max(70),
+    /** Meta description — roughly 90–160 characters */
+    description: z.string().min(60).max(180),
+    h1: z.string(),
+    summary: z.string(),
+    /** "What to prepare" cards, one per kind of job */
+    prepare: z
+      .array(z.object({ title: z.string(), category: optional(reference('categories')), items: z.array(z.string()).min(1) }))
+      .default([]),
+    faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
   }),
 });
 
@@ -133,4 +158,4 @@ const home = defineCollection({
     }),
 });
 
-export const collections = { categories, services, work, blog, machines, site, home };
+export const collections = { categories, services, work, blog, machines, site, home, orderPage };

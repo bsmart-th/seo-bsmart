@@ -96,6 +96,19 @@ collections:
     summary: '{{date}} · {{title}}'
     sortable_fields: [date, title]
     fields:
+      - name: type
+        label: ประเภท
+        hint: ผลงานลูกค้า = เล่างานที่ทำให้ลูกค้า (ใส่ชื่อร้านได้เมื่อลูกค้าอนุญาต) · ความรู้ = แนะนำการเลือกป้าย วัสดุ การเตรียมไฟล์ ฯลฯ
+        widget: select
+        options:
+          - { label: ความรู้, value: guide }
+          - { label: ผลงานลูกค้า, value: case }
+        default: guide
+      - name: clientConsent
+        label: ลูกค้าอนุญาตให้ลงชื่อร้าน รูป และวิดีโอแล้ว
+        hint: บทความประเภทผลงานลูกค้าจะขึ้นเว็บเมื่อติ๊กช่องนี้เท่านั้น
+        widget: boolean
+        default: false
       - name: title
         label: หัวข้อ
         hint: ไม่เกินประมาณ 55 ตัวอักษร ใส่คำที่ลูกค้าค้นหา เช่น "ป้ายหน้าร้าน" และ "พิษณุโลก" ถ้าเข้ากับเรื่อง
@@ -111,6 +124,7 @@ collections:
         hint: บทความใหม่จะขึ้นก่อน
         widget: datetime
         type: date
+        default: '{{now}}'
       - name: updated
         label: วันที่แก้ไขล่าสุด
         hint: ใส่เมื่อแก้เนื้อหาสำคัญของบทความเก่า ไม่ใส่ก็ได้
@@ -125,6 +139,12 @@ collections:
         label: คำอธิบายรูปปก
         hint: บอกว่าในรูปคืออะไร ช่วยเรื่อง SEO
         widget: string
+        required: false
+      - name: coverPosition
+        label: จุดโฟกัสรูปปก
+        hint: รูปปกถูกตัดเป็นแนวนอน ถ้าส่วนสำคัญหลุดกรอบ ให้แก้ค่าแนวตั้ง เช่น 50% 20% เลื่อนให้เห็นด้านบนมากขึ้น 50% 80% เห็นด้านล่างมากขึ้น
+        widget: string
+        default: 50% 50%
         required: false
       - name: services
         label: บริการที่เกี่ยวข้อง
@@ -143,7 +163,7 @@ collections:
         default: false
       - name: body
         label: เนื้อหา
-        hint: ใช้หัวข้อย่อย (H2) แบ่งเนื้อหา · ห้ามใส่ราคา ระยะเวลาผลิต หรือชื่อลูกค้า ถ้าร้านยังไม่ได้ยืนยัน
+        hint: ใช้หัวข้อย่อย (H2) แบ่งเนื้อหา · ใส่วิดีโอด้วยปุ่ม + แล้วเลือก "วิดีโอ YouTube" หรือ "ไฟล์วิดีโอ (MP4)" · ห้ามใส่ราคาหรือระยะเวลาผลิต ถ้าร้านยังไม่ได้ยืนยัน
         widget: markdown
 
   - name: services
@@ -412,7 +432,61 @@ collections:
               - { name: postalCode, label: รหัสไปรษณีย์, widget: string }
           - name: process
             label: ขั้นตอนสั่งงาน
+            hint: แสดงท้ายทุกหน้า และในหน้าขั้นตอนสั่งงาน (/how-to-order/)
             widget: list
             fields:
               - { name: title, label: ขั้นตอน, widget: string }
-              - { name: text, label: รายละเอียด, widget: string }
+              - { name: text, label: รายละเอียดสั้น (ท้ายทุกหน้า), widget: string }
+              - name: detail
+                label: รายละเอียดเต็ม (หน้าขั้นตอนสั่งงาน)
+                hint: ไม่ใส่ก็ได้ ถ้าว่างจะใช้รายละเอียดสั้นแทน
+                widget: text
+                required: false
+      - name: how-to-order
+        label: หน้าขั้นตอนสั่งงาน
+        file: /src/content/settings/how-to-order.md
+        format: frontmatter
+        fields:
+          - name: title
+            label: Title (ชื่อที่แสดงในผลค้นหา Google)
+            hint: ไม่เกินประมาณ 60 ตัวอักษร
+            widget: string
+            pattern: ['^.{1,70}$', 'ยาวได้ไม่เกิน 70 ตัวอักษร']
+          - name: description
+            label: Description (คำอธิบายใต้ชื่อในผลค้นหา)
+            hint: ประมาณ 90–160 ตัวอักษร (ขั้นต่ำ 60 ไม่เกิน 180)
+            widget: text
+            pattern: ['^[\s\S]{60,180}$', 'ต้องยาว 60–180 ตัวอักษร']
+          - { name: h1, label: หัวข้อใหญ่, widget: string }
+          - { name: summary, label: ข้อความใต้หัวข้อ, widget: text }
+          - name: prepare
+            label: สิ่งที่ควรเตรียม (การ์ดแยกตามประเภทงาน)
+            hint: ขั้นตอนสั่งงานแก้ได้ที่ ตั้งค่าเว็บ → ข้อมูลร้าน → ขั้นตอนสั่งงาน
+            widget: list
+            required: false
+            fields:
+              - { name: title, label: ประเภทงาน, widget: string }
+              - name: category
+                label: ลิงก์ไปหมวดบริการ
+                widget: relation
+                collection: categories
+                value_field: '{{slug}}'
+                search_fields: [name]
+                display_fields: [name]
+                required: false
+              - name: items
+                label: สิ่งที่ควรเตรียม
+                widget: list
+                min: 1
+                field: { name: item, label: ข้อ, widget: string }
+          - name: faq
+            label: คำถามที่พบบ่อย
+            widget: list
+            required: false
+            fields:
+              - { name: q, label: คำถาม, widget: string }
+              - { name: a, label: คำตอบ, widget: text }
+          - name: body
+            label: เนื้อหาเพิ่มเติม (การเตรียมไฟล์ การรับงาน ฯลฯ)
+            hint: ห้ามใส่ราคา ระยะเวลาผลิต มัดจำ หรือเงื่อนไขที่ร้านยังไม่ได้ยืนยัน
+            widget: markdown

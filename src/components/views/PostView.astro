@@ -7,9 +7,10 @@ import PageHeader from '../ui/PageHeader.astro';
 import ServiceCard from '../shared/ServiceCard.astro';
 import QuoteCard from '../service/QuoteCard.astro';
 import RelatedPosts from '../blog/RelatedPosts.astro';
+import PostVideos from '../blog/PostVideos.astro';
 import CtaProcess from '../shared/CtaProcess.astro';
 import { blogPosting, breadcrumbList } from '../../lib/schema';
-import { formatThaiDate, getPublishedPosts, postUrl, type Post } from '../../lib/blog';
+import { POST_TYPE_LABEL, formatThaiDate, getPublishedPosts, isLive, postUrl, type Post } from '../../lib/blog';
 import { getSite } from '../../lib/settings';
 
 interface Props {
@@ -44,6 +45,13 @@ const schema = [
   }),
 ];
 const dated = data.updated ? `${formatThaiDate(data.date)} · อัปเดต ${formatThaiDate(data.updated)}` : formatThaiDate(data.date);
+const eyebrow = `${POST_TYPE_LABEL[data.type]} · ${dated}`;
+// Only reachable in `npm run dev`: say why the post isn't on the real site yet
+const pending = isLive(post)
+  ? ''
+  : data.draft
+    ? 'ยังไม่เผยแพร่: ติ๊ก "ร่าง" อยู่ เอาติ๊กออกในหลังบ้านเมื่อพร้อม'
+    : 'ยังไม่เผยแพร่: รอลูกค้าอนุญาต ติ๊ก "ลูกค้าอนุญาตให้ลงชื่อร้าน รูป และวิดีโอแล้ว" ในหลังบ้านเมื่อได้รับอนุญาต';
 ---
 <BaseLayout
   title={`${data.title} | บี-สมาร์ท`}
@@ -52,7 +60,8 @@ const dated = data.updated ? `${formatThaiDate(data.date)} · อัปเดต
   schema={schema}
   article={{ published: data.date, modified: data.updated }}
 >
-  <PageHeader title={data.title} eyebrow={dated} summary={data.description} breadcrumbs={crumbs} />
+  {pending && <p class="pending">{pending} (หน้านี้เห็นเฉพาะตอนรัน npm run dev ในเครื่อง)</p>}
+  <PageHeader title={data.title} eyebrow={eyebrow} summary={data.description} breadcrumbs={crumbs} />
 
   <section class="post light">
     <div class="wrap layout">
@@ -64,6 +73,7 @@ const dated = data.updated ? `${formatThaiDate(data.date)} · อัปเดต
           widths={[600, 900, 1200]}
           sizes="(max-width: 1080px) 100vw, 760px"
           loading="eager"
+          style={`object-position: ${data.coverPosition}`}
         />
         <div class="prose"><Content /></div>
       </article>
@@ -82,9 +92,11 @@ const dated = data.updated ? `${formatThaiDate(data.date)} · อัปเดต
 
   <RelatedPosts title="บทความอื่น" posts={others} />
   <CtaProcess />
+  <PostVideos />
 </BaseLayout>
 
 <style>
+  .pending { margin: 0; padding: 12px 20px; background: var(--orange); color: var(--ink); text-align: center; font-weight: 600; }
   .post { padding: 56px 0 80px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 64px; align-items: start; }
   article { max-width: 760px; }

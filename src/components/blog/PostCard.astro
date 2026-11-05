@@ -1,24 +1,31 @@
 ---
-// Card linking to one blog post: cover, date, title and summary.
+// Card linking to one blog post: cover photo (a video badge when the post has one), type, date, title and summary.
 import { Image } from 'astro:assets';
 import Icon from '../ui/Icon.astro';
-import { formatThaiDate, postUrl, type Post } from '../../lib/blog';
+import { POST_TYPE_LABEL, formatThaiDate, isLive, postHasVideo, postUrl, type Post } from '../../lib/blog';
 
 interface Props {
   post: Post;
   /** Heading level inside the card */
   as?: 'h2' | 'h3';
+  /** Hidden until its tab is chosen on the blog index */
+  hidden?: boolean;
 }
 
-const { post, as: Tag = 'h3' } = Astro.props;
+const { post, as: Tag = 'h3', hidden = false } = Astro.props;
 const { data } = post;
 ---
-<a class="post-card" href={postUrl(post.id)}>
+<a class="post-card" href={postUrl(post.id)} data-type={data.type} hidden={hidden}>
   <div class="thumb">
-    <Image src={data.cover} alt={data.coverAlt ?? ''} widths={[360, 560, 760]} sizes="(max-width: 600px) 100vw, (max-width: 1080px) 50vw, 380px" />
+    <Image src={data.cover} alt={data.coverAlt ?? ''} widths={[360, 560, 760]} sizes="(max-width: 600px) 100vw, (max-width: 1080px) 50vw, 380px" style={`object-position: ${data.coverPosition}`} />
+    {postHasVideo(post) && <span class="badge"><span class="tri" aria-hidden="true"></span>วิดีโอ</span>}
   </div>
   <div class="text">
-    <time datetime={data.date.toISOString().slice(0, 10)}>{formatThaiDate(data.date)}</time>
+    <p class="meta">
+      <span class:list={['type', data.type]}>{POST_TYPE_LABEL[data.type]}</span>
+      {!isLive(post) && <span class="type pending">ยังไม่เผยแพร่</span>}
+      <time datetime={data.date.toISOString().slice(0, 10)}>{formatThaiDate(data.date)}</time>
+    </p>
     <Tag class="name">{data.title}</Tag>
     <p>{data.description}</p>
     <span class="more">อ่านต่อ <Icon name="arrow" size={18} /></span>
@@ -28,11 +35,19 @@ const { data } = post;
 <style>
   .post-card { display: flex; flex-direction: column; height: 100%; background: #fff; color: var(--ink); text-decoration: none; border: 1px solid #E4DED7; transition: border-color .2s, transform .2s; }
   .post-card:hover { border-color: var(--orange); transform: translateY(-3px); }
-  .thumb { aspect-ratio: 16 / 9; overflow: hidden; background: #ddd; }
+  .thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #ddd; }
   .thumb :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
   .post-card:hover .thumb :global(img) { transform: scale(1.05); }
+  .badge {
+    position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 11px; background: rgb(12 11 11 / .82); color: #fff; font-size: 14px; line-height: 1;
+  }
+  .tri { width: 0; height: 0; border-left: 9px solid var(--orange); border-block: 6px solid transparent; }
   .text { display: flex; flex-direction: column; flex: 1; padding: 20px 22px 22px; }
-  time { margin-bottom: 6px; font-size: 14px; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+  .type { padding: 2px 9px; border: 1px solid #CFC7BF; color: var(--ink); }
+  .type.case { border-color: var(--orange); background: var(--orange-soft); }
+  .type.pending { border-color: var(--ink); background: var(--ink); color: #fff; }
   .name { margin: 0 0 8px; font-family: var(--font-display); font-stretch: 80%; font-weight: 600; font-size: 23px; line-height: 1.35; }
   p { margin: 0 0 14px; font-size: 15.5px; line-height: 1.65; color: var(--muted); }
   .more { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-stretch: 85%; color: var(--orange-text); }

@@ -1,0 +1,39 @@
+---
+// Looks and behaviour for the videos remark-video.ts puts in a post. Renders nothing itself.
+// A YouTube video shows its thumbnail first and only loads the player when clicked, so the page stays fast.
+---
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('.post-video .yt').forEach((link) =>
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtube}?autoplay=1&rel=0`;
+      frame.title = link.querySelector('img')?.alt ?? 'วิดีโอ YouTube';
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      frame.allowFullscreen = true;
+      link.replaceWith(frame);
+    }),
+  );
+</script>
+
+<style is:global>
+  .prose .post-video { margin: 1.8em 0; }
+  .prose .post-video video,
+  .prose .post-video .yt,
+  .prose .post-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #0C0B0B; }
+  .prose .post-video.short video,
+  .prose .post-video.short .yt,
+  .prose .post-video.short iframe { aspect-ratio: 9 / 16; max-width: 360px; }
+  .prose .post-video .yt { position: relative; overflow: hidden; }
+  .prose .post-video .yt img { width: 100%; height: 100%; max-height: none; margin: 0; object-fit: cover; }
+  .prose .post-video .play {
+    position: absolute; inset: 50% auto auto 50%; width: 72px; height: 50px; translate: -50% -50%;
+    border-radius: 12px; background: rgb(12 11 11 / .78); transition: background .2s;
+  }
+  .prose .post-video .play::after {
+    content: ""; position: absolute; inset: 50% auto auto 54%; translate: -50% -50%;
+    border-left: 18px solid #fff; border-block: 11px solid transparent;
+  }
+  .prose .post-video .yt:hover .play { background: #FF0000; }
+  .prose .post-video figcaption { margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+</style>

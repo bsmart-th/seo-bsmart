@@ -11,18 +11,22 @@ const videoUrls = import.meta.glob<string>('/src/assets/uploads/*.{mp4,webm}', {
 /** Largest video allowed on the site. A bigger file fails the build instead of slowing the live site down. */
 export const MAX_VIDEO_BYTES = 15 * 1024 * 1024;
 
-/** Public URL for a video value from the content files. */
-export function videoUrl(value: string): string {
-  if (!value.startsWith('@assets/')) return value; // already a public path, e.g. "/videos/hero.mp4"
-  const file = value.replace('@assets/', '/src/assets/');
-  const url = videoUrls[file];
-  if (!url) throw new Error(`ไม่พบไฟล์วิดีโอ ${value}`);
-  const size = statSync(`.${file}`).size;
+/** Fails the build when a video ("@assets/uploads/clip.mp4") is bigger than MAX_VIDEO_BYTES. */
+export function checkVideoSize(value: string): void {
+  const size = statSync(value.replace('@assets/', './src/assets/')).size;
   if (size > MAX_VIDEO_BYTES) {
     throw new Error(
       `วิดีโอ ${value} ใหญ่ ${(size / 1048576).toFixed(1)} MB เกินขีดจำกัด ${MAX_VIDEO_BYTES / 1048576} MB ` +
         'ให้ตัดเหลือ 10–20 วินาทีก่อนอัป (ดู docs/admin-setup.md หัวข้อวิดีโอ)',
     );
   }
+}
+
+/** Public URL for a video value from the content files. */
+export function videoUrl(value: string): string {
+  if (!value.startsWith('@assets/')) return value; // already a public path, e.g. "/videos/hero.mp4"
+  const url = videoUrls[value.replace('@assets/', '/src/assets/')];
+  if (!url) throw new Error(`ไม่พบไฟล์วิดีโอ ${value}`);
+  checkVideoSize(value);
   return url;
 }

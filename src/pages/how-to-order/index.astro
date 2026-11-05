@@ -1,0 +1,69 @@
+---
+// How to order: the steps in detail, what to prepare for each kind of job, file tips, pickup/delivery and FAQ.
+// Text is edited in the admin (ตั้งค่าเว็บ → หน้าขั้นตอนสั่งงาน); the steps come from ข้อมูลร้าน → ขั้นตอนสั่งงาน.
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import ContactButtons from '../../components/ui/ContactButtons.astro';
+import OrderSteps from '../../components/order/OrderSteps.astro';
+import PrepareCards from '../../components/order/PrepareCards.astro';
+import Faq from '../../components/service/Faq.astro';
+import { breadcrumbList } from '../../lib/schema';
+import { getOrderPage, getSite } from '../../lib/settings';
+
+const [page, site] = await Promise.all([getOrderPage(), getSite()]);
+const { data } = page;
+const { Content } = await render(page);
+const crumbs = [
+  { name: 'หน้าแรก', href: '/' },
+  { name: 'ขั้นตอนสั่งงาน', href: '/how-to-order/' },
+];
+---
+<BaseLayout title={data.title} description={data.description} schema={[breadcrumbList(crumbs)]}>
+  <PageHeader title={data.h1} eyebrow={`สั่งงานง่ายใน ${site.process.length} ขั้นตอน`} summary={data.summary} breadcrumbs={crumbs}>
+    <ContactButtons lineVariant="white" />
+  </PageHeader>
+
+  <section class="steps light">
+    <div class="wrap narrow">
+      <h2 class="display">ขั้นตอนสั่งงาน</h2>
+      <OrderSteps />
+    </div>
+  </section>
+
+  {data.prepare.length > 0 && (
+    <section class="prepare paper" id="prepare">
+      <div class="wrap narrow">
+        <h2 class="display">สิ่งที่ควรเตรียมก่อนทักมา</h2>
+        <p class="lead">ไม่ต้องครบทุกข้อ ส่งเท่าที่มีมาก่อนได้ ทีมงานจะถามเพิ่มเองถ้าต้องใช้</p>
+        <PrepareCards cards={data.prepare} />
+      </div>
+    </section>
+  )}
+
+  <section class="more light">
+    <div class="wrap narrow prose"><Content /></div>
+  </section>
+
+  {data.faq.length > 0 && <Faq items={data.faq} />}
+
+  <section class="ready">
+    <div class="wrap narrow">
+      <h2 class="display">พร้อมสั่งงานแล้ว? ส่งรายละเอียดมาได้เลย</h2>
+      <p>ทีมงานบี-สมาร์ท พิษณุโลก ประเมินราคาและส่งแบบให้ดูก่อนผลิต</p>
+      <ContactButtons lineVariant="white" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Same width as the FAQ block (Faq.astro) so every section lines up */
+  .narrow { max-width: 880px; }
+  .steps { padding: 64px 0 72px; }
+  .prepare { padding: 72px 0; }
+  .more { padding: 72px 0 40px; }
+  h2 { font-size: clamp(30px, 3vw, 42px); margin-bottom: 24px; }
+  .lead { margin: -10px 0 26px; color: var(--muted); }
+  .ready { padding: 80px 0; background: var(--black); color: #fff; }
+  .ready p { margin: -8px 0 26px; color: #D6D0CA; }
+</style>

@@ -22,7 +22,7 @@ export async function getMainNav(): Promise<NavItem[]> {
     { label: 'บริการ', href: '/services/', children: await categoryLinks() },
     { label: 'ผลงาน', href: '/work/' },
     ...(await blogLinks()),
-    { label: 'ขั้นตอนสั่งงาน', href: '/#process' },
+    { label: 'ขั้นตอนสั่งงาน', href: '/how-to-order/' },
     { label: 'ติดต่อเรา', href: '/contact/' },
   ];
 }
@@ -36,7 +36,7 @@ export async function getFooterNav(): Promise<{ title: string; links: NavItem[] 
         { label: 'รู้จักบี-สมาร์ท', href: '/about/' },
         { label: 'เครื่องจักรของเรา', href: '/about/#machines' },
         ...(await blogLinks()),
-        { label: 'ขั้นตอนสั่งงาน', href: '/#process' },
+        { label: 'ขั้นตอนสั่งงาน', href: '/how-to-order/' },
         { label: 'ติดต่อเรา', href: '/contact/' },
       ],
     },

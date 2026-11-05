@@ -1,0 +1,32 @@
+---
+// The ordering steps from site.yml, each with its longer text, as a numbered list down the page.
+import { getSite } from '../../lib/settings';
+
+const { process } = await getSite();
+---
+<ol class="order-steps">
+  {process.map((step, i) => (
+    <li>
+      <b aria-hidden="true">{String(i + 1).padStart(2, '0')}<em>.</em></b>
+      <div>
+        <h3>{step.title}</h3>
+        <p>{step.detail || step.text}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .order-steps { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+  li { display: grid; grid-template-columns: 96px 1fr; gap: 20px; padding: 26px 0; border-top: 1px solid #E4DED7; }
+  li:last-child { border-bottom: 1px solid #E4DED7; }
+  b { font-family: var(--font-number); font-weight: 400; font-size: 56px; line-height: 1; color: var(--ink); }
+  em { font-style: normal; color: var(--orange); }
+  h3 { margin: 4px 0 8px; font-family: var(--font-display); font-stretch: 80%; font-weight: 600; font-size: 26px; line-height: 1.3; }
+  p { margin: 0; font-size: 17px; line-height: 1.8; color: #3d3836; }
+  @media (max-width: 600px) {
+    li { grid-template-columns: 64px 1fr; gap: 12px; }
+    b { font-size: 40px; }
+    h3 { font-size: 22px; }
+  }
+</style>
