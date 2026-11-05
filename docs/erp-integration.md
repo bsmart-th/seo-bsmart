@@ -37,7 +37,9 @@ images:
 
 ### รูป
 
+- ERP ดึงรูปที่พนักงานเลือกจาก bucket ของ ERP **ฝั่ง server** แล้วส่งเป็น `Buffer` เข้า `publishJobAsDraft` ไม่ต้องเปิด bucket เป็น public และไม่ต้องส่งลิงก์ bucket ให้เว็บ เพราะเว็บเก็บสำเนารูปที่ย่อแล้วไว้เอง
 - ด้านยาวไม่เกิน 1,600 px, WebP quality ประมาณ 80 และหมุนรูปตาม EXIF ก่อน
+- เลือกงานละ 3–6 รูปที่ดีที่สุดพอ รูปที่ย่อแล้วรูปละประมาณ 150–300 KB repo จะโตช้าและ build เร็ว
 - ลบ EXIF/GPS ออก (sharp ลบให้อยู่แล้วเมื่อไม่ได้เรียก `.withMetadata()`)
 - ตั้งชื่อไฟล์ `erp-<jobId>-<ลำดับ>.webp` ห้ามใช้ชื่อลูกค้าเป็นชื่อไฟล์
 
@@ -57,8 +59,8 @@ import { Octokit } from '@octokit/rest';
 import sharp from 'sharp';
 
 const octokit = new Octokit({ auth: process.env.WEBSITE_REPO_TOKEN });
-const owner = 'OWNER';
-const repo = 'REPO';
+const owner = 'bsmart-th';
+const repo = 'SEO-bsmart';
 const branch = 'main';
 
 interface JobForWebsite {
