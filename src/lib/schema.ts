@@ -54,3 +54,25 @@ export function serviceSchema(opts: { name: string; description: string; path: s
     provider: { '@id': businessId },
   };
 }
+
+export function blogPosting(
+  site: Site,
+  opts: { title: string; description: string; path: string; image?: string; published: Date; modified?: Date },
+) {
+  const url = new URL(opts.path, base).href;
+  const shop = { '@type': 'Organization', '@id': businessId, name: `${site.name} (${site.nameTh})`, url: new URL('/', base).href };
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: opts.title,
+    description: opts.description,
+    url,
+    mainEntityOfPage: url,
+    ...(opts.image ? { image: new URL(opts.image, base).href } : {}),
+    datePublished: opts.published.toISOString(),
+    dateModified: (opts.modified ?? opts.published).toISOString(),
+    inLanguage: 'th',
+    author: shop,
+    publisher: shop,
+  };
+}

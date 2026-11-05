@@ -1,0 +1,12 @@
+---
+// One page per published post: /blog/<file name>/
+import type { GetStaticPaths } from 'astro';
+import PostView from '../../components/views/PostView.astro';
+import { getPublishedPosts } from '../../lib/blog';
+
+export const getStaticPaths = (async () =>
+  (await getPublishedPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }))) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+---
+<PostView post={post} />

@@ -1,0 +1,46 @@
+---
+// Blog index: every published post, newest first.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import PostCard from '../../components/blog/PostCard.astro';
+import CtaProcess from '../../components/shared/CtaProcess.astro';
+import { breadcrumbList } from '../../lib/schema';
+import { getPublishedPosts } from '../../lib/blog';
+
+const posts = await getPublishedPosts();
+const crumbs = [
+  { name: 'หน้าแรก', href: '/' },
+  { name: 'บทความ', href: '/blog/' },
+];
+---
+<BaseLayout
+  title="บทความเรื่องป้ายและงานพิมพ์ | บี-สมาร์ท พิษณุโลก"
+  description="รวมบทความจากบี-สมาร์ท พิษณุโลก แนะนำการเลือกป้ายหน้าร้าน ป้ายไฟ สติกเกอร์ และงานพิมพ์ การเตรียมไฟล์ และเรื่องที่ควรรู้ก่อนสั่งทำป้าย"
+  schema={[breadcrumbList(crumbs)]}
+  noindex={posts.length === 0}
+>
+  <PageHeader
+    title="บทความ"
+    eyebrow="ความรู้เรื่องป้ายและงานพิมพ์"
+    summary="เรื่องที่ควรรู้ก่อนสั่งทำป้ายและงานพิมพ์ จากทีมงานบี-สมาร์ท พิษณุโลก"
+    breadcrumbs={crumbs}
+  />
+
+  <section class="list light">
+    <div class="wrap">
+      {posts.length > 0
+        ? <div class="grid">{posts.map((post) => <PostCard post={post} as="h2" />)}</div>
+        : <p class="empty">ยังไม่มีบทความ</p>}
+    </div>
+  </section>
+
+  <CtaProcess />
+</BaseLayout>
+
+<style>
+  .list { padding: 56px 0 80px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .empty { margin: 0; color: var(--muted); }
+  @media (max-width: 1080px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+</style>

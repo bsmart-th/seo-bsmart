@@ -10,9 +10,11 @@ interface Props {
   noindex?: boolean;
   /** schema.org objects to embed as JSON-LD */
   schema?: object[];
+  /** Blog posts: shared as an article with its dates */
+  article?: { published: Date; modified?: Date };
 }
 
-const { title, description, image = '/og-default.jpg', noindex = false, schema = [] } = Astro.props;
+const { title, description, image = '/og-default.jpg', noindex = false, schema = [], article } = Astro.props;
 const site = await getSite();
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
@@ -22,7 +24,9 @@ const imageUrl = new URL(image, Astro.site).href;
 <link rel="canonical" href={canonical} />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 
-<meta property="og:type" content="website" />
+<meta property="og:type" content={article ? 'article' : 'website'} />
+{article && <meta property="article:published_time" content={article.published.toISOString()} />}
+{article?.modified && <meta property="article:modified_time" content={article.modified.toISOString()} />}
 <meta property="og:locale" content="th_TH" />
 <meta property="og:site_name" content={`${site.name} ${site.nameTh}`} />
 <meta property="og:title" content={title} />

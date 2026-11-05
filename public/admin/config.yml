@@ -78,6 +78,74 @@ collections:
             widget: string
             required: false
 
+  - name: blog
+    label: บทความ
+    label_singular: บทความ
+    description: บทความความรู้เรื่องป้ายและงานพิมพ์ ติ๊ก "ร่าง" ไว้ถ้ายังไม่พร้อมแสดงบนเว็บ
+    folder: /src/content/blog
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    # The file name is the URL (/blog/<slug>/). It is typed once in English and cannot change later, so old links keep working.
+    slug:
+      editable: [create]
+      hint: ส่วนท้ายของลิงก์ /blog/... พิมพ์เป็นภาษาอังกฤษตัวเล็ก ตัวเลข และขีด เช่น choose-storefront-sign ตั้งแล้วเปลี่ยนไม่ได้
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'ใช้ได้เฉพาะ a-z ตัวเล็ก 0-9 และขีด (-) เช่น choose-storefront-sign']
+    identifier_field: title
+    summary: '{{date}} · {{title}}'
+    sortable_fields: [date, title]
+    fields:
+      - name: title
+        label: หัวข้อ
+        hint: ไม่เกินประมาณ 55 ตัวอักษร ใส่คำที่ลูกค้าค้นหา เช่น "ป้ายหน้าร้าน" และ "พิษณุโลก" ถ้าเข้ากับเรื่อง
+        widget: string
+        pattern: ['^.{1,70}$', 'ยาวได้ไม่เกิน 70 ตัวอักษร']
+      - name: description
+        label: คำอธิบายสั้น (ใต้หัวข้อ บนการ์ด และในผลค้นหา Google)
+        hint: ประมาณ 90–160 ตัวอักษร (ขั้นต่ำ 60 ไม่เกิน 180)
+        widget: text
+        pattern: ['^[\s\S]{60,180}$', 'ต้องยาว 60–180 ตัวอักษร']
+      - name: date
+        label: วันที่เผยแพร่
+        hint: บทความใหม่จะขึ้นก่อน
+        widget: datetime
+        type: date
+      - name: updated
+        label: วันที่แก้ไขล่าสุด
+        hint: ใส่เมื่อแก้เนื้อหาสำคัญของบทความเก่า ไม่ใส่ก็ได้
+        widget: datetime
+        type: date
+        required: false
+      - name: cover
+        label: รูปปก
+        hint: รูปแนวนอน ใช้บนการ์ด หัวบทความ และตอนแชร์ลง Facebook / LINE
+        widget: image
+      - name: coverAlt
+        label: คำอธิบายรูปปก
+        hint: บอกว่าในรูปคืออะไร ช่วยเรื่อง SEO
+        widget: string
+        required: false
+      - name: services
+        label: บริการที่เกี่ยวข้อง
+        hint: ไม่เกิน 3 บริการ บทความจะไปแสดงในหน้าบริการนั้น และหน้าบทความจะลิงก์ไปหาบริการนั้น
+        widget: relation
+        collection: services
+        value_field: '{{slug}}'
+        search_fields: [name]
+        display_fields: [name]
+        multiple: true
+        max: 3
+        required: false
+      - name: draft
+        label: ร่าง (ยังไม่แสดงบนเว็บ)
+        widget: boolean
+        default: false
+      - name: body
+        label: เนื้อหา
+        hint: ใช้หัวข้อย่อย (H2) แบ่งเนื้อหา · ห้ามใส่ราคา ระยะเวลาผลิต หรือชื่อลูกค้า ถ้าร้านยังไม่ได้ยืนยัน
+        widget: markdown
+
   - name: services
     label: บริการ
     label_singular: บริการ

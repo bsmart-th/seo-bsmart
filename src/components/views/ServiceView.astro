@@ -11,10 +11,12 @@ import Gallery from '../service/Gallery.astro';
 import QuoteCard from '../service/QuoteCard.astro';
 import Faq from '../service/Faq.astro';
 import RelatedServices from '../service/RelatedServices.astro';
+import RelatedPosts from '../blog/RelatedPosts.astro';
 import CtaProcess from '../shared/CtaProcess.astro';
 import { breadcrumbList, serviceSchema } from '../../lib/schema';
 import { getCategory, categoryUrl, serviceUrl, type Service } from '../../lib/services';
 import { getWorkImages } from '../../lib/work';
+import { getPostsForService } from '../../lib/blog';
 
 interface Props {
   service: Service;
@@ -22,10 +24,11 @@ interface Props {
 
 const { service } = Astro.props;
 const { data } = service;
-const [{ Content }, category, images] = await Promise.all([
+const [{ Content }, category, images, posts] = await Promise.all([
   render(service),
   getCategory(data.category.id),
   getWorkImages(service.id),
+  getPostsForService(service.id),
 ]);
 
 const crumbs = [
@@ -74,6 +77,7 @@ const schema = [
   </section>
 
   {data.faq.length > 0 && <Faq items={data.faq} />}
+  <RelatedPosts title={`บทความเกี่ยวกับ${data.name}`} posts={posts} />
   <RelatedServices current={service} />
   <CtaProcess />
   <Lightbox />

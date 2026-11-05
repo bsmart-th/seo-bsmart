@@ -1,0 +1,103 @@
+---
+// Page template for one blog post: /blog/<slug>/
+import { Image, getImage } from 'astro:assets';
+import { getEntries, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../ui/PageHeader.astro';
+import ServiceCard from '../shared/ServiceCard.astro';
+import QuoteCard from '../service/QuoteCard.astro';
+import RelatedPosts from '../blog/RelatedPosts.astro';
+import CtaProcess from '../shared/CtaProcess.astro';
+import { blogPosting, breadcrumbList } from '../../lib/schema';
+import { formatThaiDate, getPublishedPosts, postUrl, type Post } from '../../lib/blog';
+import { getSite } from '../../lib/settings';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { data } = post;
+const [{ Content }, services, posts, site] = await Promise.all([
+  render(post),
+  getEntries(data.services),
+  getPublishedPosts(),
+  getSite(),
+]);
+const others = posts.filter((p) => p.id !== post.id);
+
+const crumbs = [
+  { name: 'หน้าแรก', href: '/' },
+  { name: 'บทความ', href: '/blog/' },
+  { name: data.title, href: postUrl(post.id) },
+];
+const shareImage = (await getImage({ src: data.cover, width: 1200, format: 'jpeg' })).src;
+const schema = [
+  breadcrumbList(crumbs),
+  blogPosting(site, {
+    title: data.title,
+    description: data.description,
+    path: postUrl(post.id),
+    image: shareImage,
+    published: data.date,
+    modified: data.updated,
+  }),
+];
+const dated = data.updated ? `${formatThaiDate(data.date)} · อัปเดต ${formatThaiDate(data.updated)}` : formatThaiDate(data.date);
+---
+<BaseLayout
+  title={`${data.title} | บี-สมาร์ท`}
+  description={data.description}
+  image={shareImage}
+  schema={schema}
+  article={{ published: data.date, modified: data.updated }}
+>
+  <PageHeader title={data.title} eyebrow={dated} summary={data.description} breadcrumbs={crumbs} />
+
+  <section class="post light">
+    <div class="wrap layout">
+      <article>
+        <Image
+          class="cover"
+          src={data.cover}
+          alt={data.coverAlt ?? ''}
+          widths={[600, 900, 1200]}
+          sizes="(max-width: 1080px) 100vw, 760px"
+          loading="eager"
+        />
+        <div class="prose"><Content /></div>
+      </article>
+      <aside><QuoteCard name={services.length === 1 ? services[0].data.name : 'งานป้ายและงานพิมพ์'} /></aside>
+    </div>
+  </section>
+
+  {services.length > 0 && (
+    <section class="services paper">
+      <div class="wrap">
+        <h2 class="display">บริการที่เกี่ยวข้อง</h2>
+        <div class="grid">{services.map((service) => <ServiceCard service={service} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <RelatedPosts title="บทความอื่น" posts={others} />
+  <CtaProcess />
+</BaseLayout>
+
+<style>
+  .post { padding: 56px 0 80px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 64px; align-items: start; }
+  article { max-width: 760px; }
+  article :global(.cover) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 36px; }
+  /* Photos keep their shape but stay short enough that the text around them is still on screen */
+  .prose :global(img) { display: block; width: auto; max-width: 100%; height: auto; max-height: 460px; margin: 1.6em 0; }
+  .services { padding: 72px 0; }
+  .services h2 { font-size: clamp(28px, 2.8vw, 40px); margin-bottom: 28px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 1080px) {
+    /* minmax(0, …) so photos in the text can't stretch the column past the screen */
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+</style>

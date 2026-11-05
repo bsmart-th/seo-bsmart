@@ -18,9 +18,11 @@ interface Props {
   noindex?: boolean;
   /** Extra JSON-LD for this page (breadcrumbs, service…). LocalBusiness is always included. */
   schema?: object[];
+  /** Blog posts: shared as an article with its dates */
+  article?: { published: Date; modified?: Date };
 }
 
-const { title, description, image, schema = [] } = Astro.props;
+const { title, description, image, schema = [], article } = Astro.props;
 // PUBLIC_NOINDEX=true builds a staging copy that search engines must not index.
 const noindex = Astro.props.noindex || import.meta.env.PUBLIC_NOINDEX === 'true';
 const gtmId = import.meta.env.PROD && !noindex ? GTM_ID : '';
@@ -40,6 +42,7 @@ const logoUrl = new URL('/apple-touch-icon.png', Astro.site).href;
       image={image}
       noindex={noindex}
       schema={[localBusiness(site, logoUrl), ...schema]}
+      article={article}
     />
     <link rel="preload" href="/fonts/noto-sans-thai-thai.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin />

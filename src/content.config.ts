@@ -55,6 +55,26 @@ const work = defineCollection({
     }),
 });
 
+// Blog: one Markdown file per post; the file name is the URL: /blog/<file name>/
+const blog = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/blog' }),
+  schema: ({ image }) =>
+    z.object({
+      /** H1 and <title> (" | บี-สมาร์ท" is added) — keep it under ~55 characters */
+      title: z.string().max(70),
+      /** Meta description and the summary on post cards — roughly 90–160 characters */
+      description: z.string().min(60).max(180),
+      date: z.coerce.date(),
+      /** Set when a post is revised; used as dateModified */
+      updated: optional(z.coerce.date()),
+      cover: image(),
+      coverAlt: optional(z.string()),
+      /** Services the post is about: linked at the end of the post, and the post is listed on those service pages */
+      services: z.preprocess((value) => (value === '' || value == null ? [] : value), z.array(reference('services')).max(3)),
+      draft: z.boolean().default(false),
+    }),
+});
+
 const machines = defineCollection({
   loader: glob({ pattern: '*.yml', base: './src/content/machines' }),
   schema: ({ image }) =>
@@ -113,4 +133,4 @@ const home = defineCollection({
     }),
 });
 
-export const collections = { categories, services, work, machines, site, home };
+export const collections = { categories, services, work, blog, machines, site, home };
