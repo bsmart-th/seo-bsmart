@@ -3,29 +3,34 @@
 คู่มือนี้สำหรับผู้ดูแลระบบ ส่วนคู่มือสำหรับพนักงานที่ใช้หลังบ้านอยู่ที่ [admin-guide.md](admin-guide.md)
 
 ```
-พนักงาน → b-smartprint.com/admin (Sveltia CMS) ─┐
-ERP (ส่งผลงานเป็นร่าง) ─────────────────────────┼─► GitHub repo ─► Cloudflare Pages build (~1–2 นาที) ─► b-smartprint.com
-ผู้ดูแลแก้โค้ด (git push) ─────────────────────────┘
+พนักงาน → localhost:4321/admin (หลังบ้านของร้าน) → ไฟล์ใน src/content ─ ปุ่ม "เผยแพร่" ─┐
+ERP (ส่งผลงานเป็นร่าง) ────────────────────────────────────────────────────────────┼─► GitHub repo ─► โฮสต์ build ─► เว็บ
+ผู้ดูแลแก้โค้ด (git push) ──────────────────────────────────────────────────────────┘
 ```
 
-- **หลังบ้าน:** [Sveltia CMS](https://sveltiacms.app/en/) เวอร์ชัน 0.246.1 (กำหนดไว้ใน `public/admin/index.html`) อ่านค่าจาก `public/admin/config.yml`
+- **หลังบ้าน:** เขียนเองอยู่ใน `src/admin/` ทำงานเฉพาะตอนรัน `npm run dev` เว็บที่ build แล้วไม่มีหน้าหลังบ้านหรือ API อยู่ในนั้น
+  - `schema/collections.ts`: กำหนดว่าแก้อะไรได้บ้าง ฟอร์ม การตรวจข้อมูล และการเขียนไฟล์ใช้ไฟล์นี้ร่วมกัน
+  - `server/`: API ที่ `/admin-api/` อ่านเขียนไฟล์เนื้อหา ย่อรูปเป็น WebP และรันขั้นตอนเผยแพร่
+  - `ui/`: หน้าจอ
 - **เนื้อหาที่แก้ได้:** อยู่ใน `src/content/` และรูปทั้งหมดอยู่ใน `src/assets/uploads/`
-- **โครงสร้างข้อมูล:** ช่องข้อมูลใน `config.yml` ต้องตรงกับ `src/content.config.ts` ถ้าเพิ่มช่องใหม่ต้องแก้ทั้งสองไฟล์ ถ้าข้อมูลไม่ตรงกัน build จะไม่ผ่านและเว็บจริงจะไม่เปลี่ยน (เว็บเดิมยังอยู่ ไม่พัง)
+- **โครงสร้างข้อมูล:** ช่องใน `src/admin/schema/collections.ts` ต้องตรงกับ `src/content.config.ts` ถ้าเพิ่มช่องใหม่ต้องแก้ทั้งสองไฟล์
+- **ความปลอดภัย:** ยังไม่มีระบบล็อกอิน API รับคำขอจาก `localhost` เท่านั้น และรับการแก้ไขเฉพาะจากหน้าหลังบ้านเอง อย่ารัน `astro dev --host` ในเครือข่ายที่ไม่ไว้ใจ
 
-## 1. ลองหลังบ้านในเครื่องก่อน (ไม่ต้องมี GitHub)
+## 1. ใช้หลังบ้านในเครื่อง
 
-1. `npm run dev`
-2. เปิด `http://localhost:4321/admin/index.html` ด้วย Chrome หรือ Edge (Safari กับ Firefox ใช้โหมดนี้ไม่ได้)
-3. กด **Work with Local Repository** แล้วเลือกโฟลเดอร์โปรเจกต์นี้
-4. แก้ข้อมูลแล้วกดบันทึก ระบบจะเขียนลงไฟล์ในเครื่องทันที เปิดหน้าเว็บที่ `http://localhost:4321/` เพื่อดูผล
+1. `npm install` (ครั้งแรก) แล้ว `npm run dev`
+2. เปิด `http://localhost:4321/admin/`
+3. แก้แล้วกด **บันทึก** ระบบเขียนลงไฟล์ในเครื่องทันที ดูผลที่ `http://localhost:4321/`
+4. กด **เผยแพร่** เมื่อพร้อม ระบบจะทำ 3 ขั้น:
+   - รัน `npm run build` เพื่อตรวจว่าเว็บไม่มีข้อผิดพลาด
+   - commit เฉพาะ `src/content` กับ `src/assets/uploads` แล้ว push ขึ้น branch ที่เปิดอยู่ (โค้ดที่แก้ค้างไว้จะไม่ถูก commit)
+   - ถ้าเครื่องเชื่อม Vercel ไว้ (`.vercel/project.json`) จะ deploy ลิงก์ทดสอบด้วย
 
-> Astro 7 รัน dev server แยกไปทำงานเบื้องหลัง ถ้า port 4321 ไม่ว่าง จะย้ายไป port ถัดไป ดู port ได้จากข้อความตอนรัน หยุดได้ด้วย `npx astro dev stop`
+> Astro 7 รัน dev server แยกไปทำงานเบื้องหลัง ถ้า port 4321 ไม่ว่าง จะย้ายไป port ถัดไป ดู port ได้จากข้อความตอนรัน หยุดได้ด้วย `npx astro dev stop` ถ้าแก้ไฟล์ใน `src/admin/server/` ต้องหยุดแล้วรันใหม่
 
 ## 2. นำโค้ดขึ้น GitHub
 
-1. สร้าง repo แบบ **private** บน GitHub
-2. แก้ `repo:` ใน `public/admin/config.yml` เป็นชื่อ repo จริง เช่น `bsmart/website`
-3. commit แล้ว push ขึ้น branch `main`
+repo คือ `bsmart-th/SEO-bsmart` เครื่องที่จะกดเผยแพร่ต้อง `git push` ได้ (ล็อกอิน GitHub ไว้แล้ว)
 
 ## 3. วางเว็บบน Cloudflare Pages
 
@@ -41,23 +46,14 @@ ERP (ส่งผลงานเป็นร่าง) ────────�
    - สำรองเว็บ WordPress เดิมไว้ก่อนย้าย
 5. หน้า `*.pages.dev` ที่ Cloudflare สร้างให้ มี canonical ชี้ไป `b-smartprint.com` อยู่แล้ว จึงไม่นับเป็นเนื้อหาซ้ำ
 
-## 4. ระบบล็อกอินสำหรับพนักงาน
+## 4. ให้พนักงานใช้หลังบ้านผ่านเว็บ (ยังไม่ได้ทำ)
 
-พนักงานล็อกอินด้วยบัญชี GitHub ของตัวเอง ผ่านตัวยืนยันตัวตน [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth) ซึ่งรันบน Cloudflare Workers (ใช้ฟรี)
+ตอนนี้หลังบ้านใช้ได้เฉพาะเครื่องที่มีโปรเจกต์ ถ้าจะให้เข้าจากเครื่องไหนก็ได้ ต้องเพิ่ม 2 อย่าง:
 
-1. Deploy Authenticator ด้วยปุ่ม "Deploy to Cloudflare Workers" ใน repo ข้างบน จะได้ URL แบบ `https://sveltia-cms-auth.<SUBDOMAIN>.workers.dev`
-2. สร้าง GitHub OAuth App ที่ <https://github.com/settings/applications/new>
-   - Homepage URL: `https://b-smartprint.com`
-   - Authorization callback URL: `<URL ของ Worker>/callback`
-   - สร้าง client secret แล้วจด Client ID กับ Client Secret ไว้
-3. ใส่ค่าใน Worker (Settings → Variables):
-   - `GITHUB_CLIENT_ID`
-   - `GITHUB_CLIENT_SECRET` (กด Encrypt ด้วย)
-   - `ALLOWED_DOMAINS` = `b-smartprint.com,www.b-smartprint.com`
-4. เปิดบรรทัด `base_url:` ใน `public/admin/config.yml` แล้วใส่ URL ของ Worker จากนั้น commit แล้ว push
-5. เพิ่มพนักงาน: repo → Settings → Collaborators → เพิ่มบัญชี GitHub ของพนักงาน สิทธิ์ **Write** ถ้าพนักงานลาออก ให้เอาสิทธิ์ออกจากหน้าเดียวกันนี้
+1. ระบบล็อกอิน
+2. เปลี่ยนที่เก็บใน `src/admin/server/store.ts` และ `uploads.ts` จากไฟล์ในเครื่องเป็น GitHub API แล้วรัน API บนเซิร์ฟเวอร์หรือฟังก์ชันของโฮสต์
 
-หน้า `/admin/` เปิดดูได้ทุกคน แต่คนที่ไม่มีสิทธิ์เขียน repo จะล็อกอินไม่ผ่าน หน้านี้ตั้ง noindex ไว้แล้ว และ robots.txt ก็กันไว้แล้ว
+หน้าจอใน `src/admin/ui/` ใช้ต่อได้โดยไม่ต้องแก้
 
 ## 5. ทางเลือก: ใช้ Plesk ต่อแทน Cloudflare Pages
 
@@ -83,8 +79,6 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
 ```
-
-ระบบล็อกอินของหลังบ้าน (ข้อ 4) ยังต้องใช้ Cloudflare Workers เหมือนเดิม และให้ใส่ `ALLOWED_DOMAINS` เป็นโดเมนของ Plesk
 
 ## 6. เตรียมวิดีโอพื้นหลังหน้าแรก
 

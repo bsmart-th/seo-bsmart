@@ -24,6 +24,17 @@ export async function getOrderPage(): Promise<CollectionEntry<'orderPage'>> {
   return entry;
 }
 
+export type PageName = keyof CollectionEntry<'pages'>['data'];
+
+/** Texts of a fixed page from src/content/settings/pages.yml, with {mobile} and {phone} filled in */
+export async function getPageText(page: PageName) {
+  const [entry, site] = await Promise.all([getEntry('pages', 'pages'), getSite()]);
+  if (!entry) throw new Error('Missing src/content/settings/pages.yml');
+  const fill = (text: string) => text.replaceAll('{mobile}', site.mobile).replaceAll('{phone}', site.phone);
+  const { title, description, h1, eyebrow, summary } = entry.data[page];
+  return { title: fill(title), description: fill(description), h1: fill(h1), eyebrow: fill(eyebrow), summary: fill(summary) };
+}
+
 /** "080-419-4562" → "tel:+66804194562" */
 export const telHref = (number: string) => `tel:+66${number.replace(/\D/g, '').replace(/^0/, '')}`;
 

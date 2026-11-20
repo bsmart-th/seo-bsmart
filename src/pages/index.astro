@@ -8,10 +8,13 @@ import WorkCarousel from '../components/home/WorkCarousel.astro';
 import WhyTiles from '../components/home/WhyTiles.astro';
 import ClientLogos from '../components/home/ClientLogos.astro';
 import CtaProcess from '../components/shared/CtaProcess.astro';
+import { getPageText } from '../lib/settings';
+
+const text = await getPageText('home');
 ---
 <BaseLayout
-  title="B-Smart Print | ผลิตป้ายโฆษณา ป้ายไฟ และงานพิมพ์ครบวงจร พิษณุโลก"
-  description="บี-สมาร์ท พิษณุโลก รับผลิตป้ายโฆษณา ป้ายไฟ ป้ายหน้าร้าน ป้ายบิลบอร์ด สติกเกอร์ และสื่อสิ่งพิมพ์ทุกชนิด ออกแบบ ผลิต ติดตั้งครบวงจร ประสบการณ์กว่า 20 ปี โทร 080-419-4562"
+  title={text.title}
+  description={text.description}
 >
   <Hero />
   <ServicePanels />

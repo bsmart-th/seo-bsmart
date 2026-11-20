@@ -9,6 +9,7 @@ import CtaProcess from '../../components/shared/CtaProcess.astro';
 import { breadcrumbList } from '../../lib/schema';
 import { getServicesByCategory, serviceUrl } from '../../lib/services';
 import { getPublishedWork } from '../../lib/work';
+import { getPageText } from '../../lib/settings';
 
 const [groups, work] = await Promise.all([getServicesByCategory(), getPublishedWork()]);
 const imagesFor = (serviceId: string) =>
@@ -25,16 +26,17 @@ const crumbs = [
   { name: 'หน้าแรก', href: '/' },
   { name: 'ผลงาน', href: '/work/' },
 ];
+const text = await getPageText('work');
 ---
 <BaseLayout
-  title="ผลงานป้ายโฆษณา ป้ายไฟ และงานพิมพ์ พิษณุโลก | บี-สมาร์ท"
-  description="ชมผลงานจริงของบี-สมาร์ท พิษณุโลก ทั้งป้ายหน้าร้าน ป้ายไฟ ป้ายตัวอักษร ป้ายบิลบอร์ด สติกเกอร์ติดรถ ชุดนิทรรศการ และสื่อสิ่งพิมพ์ สนใจงานแบบไหน ส่งรายละเอียดทาง LINE ได้เลย"
+  title={text.title}
+  description={text.description}
   schema={[breadcrumbList(crumbs)]}
 >
   <PageHeader
-    title="ผลงานของเรา"
-    eyebrow="ผลงานจริงจากหน้างานจริง"
-    summary="ตัวอย่างป้ายและงานพิมพ์ที่บี-สมาร์ทออกแบบ ผลิต และติดตั้งให้ลูกค้าในพิษณุโลก กดที่รูปเพื่อดูขนาดใหญ่"
+    title={text.h1}
+    eyebrow={text.eyebrow}
+    summary={text.summary}
     breadcrumbs={crumbs}
   >
     <ContactButtons lineVariant="white" />

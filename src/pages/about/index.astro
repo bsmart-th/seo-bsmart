@@ -9,20 +9,21 @@ import AboutVideo from '../../components/about/AboutVideo.astro';
 import MachineGrid from '../../components/about/MachineGrid.astro';
 import CtaProcess from '../../components/shared/CtaProcess.astro';
 import { breadcrumbList } from '../../lib/schema';
-import { getHome, getSite } from '../../lib/settings';
+import { getHome, getSite, getPageText } from '../../lib/settings';
 
 const [home, site] = await Promise.all([getHome(), getSite()]);
 const crumbs = [
   { name: 'หน้าแรก', href: '/' },
   { name: 'เกี่ยวกับเรา', href: '/about/' },
 ];
+const text = await getPageText('about');
 ---
 <BaseLayout
-  title="เกี่ยวกับบี-สมาร์ท โรงพิมพ์และผู้ผลิตป้ายโฆษณาในพิษณุโลก | บี-สมาร์ท"
-  description="บี-สมาร์ท ผู้ผลิตสื่อสิ่งพิมพ์ ป้ายโฆษณา และงานป้ายโครงสร้างครบวงจรในพิษณุโลก ประสบการณ์มากกว่า 20 ปี มีเครื่องจักร 8 ระบบและทีมติดตั้งของเราเอง"
+  title={text.title}
+  description={text.description}
   schema={[breadcrumbList(crumbs)]}
 >
-  <PageHeader title="เกี่ยวกับบี-สมาร์ท" eyebrow={site.tagline} summary={site.description} breadcrumbs={crumbs} image={home.aboutImage}>
+  <PageHeader title={text.h1} eyebrow={site.tagline} summary={site.description} breadcrumbs={crumbs} image={home.aboutImage}>
     <ContactButtons lineVariant="white" />
   </PageHeader>
   <AboutBlock showButton={false} />

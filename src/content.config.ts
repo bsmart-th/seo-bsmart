@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { ICONS } from './lib/constants';
 
-// Everything under src/content can be edited in the admin (public/admin/config.yml).
+// Everything under src/content can be edited in the admin (fields: src/admin/schema/collections.ts).
 // Images are written as "@assets/uploads/<file>", an alias for src/assets/uploads/.
 
 /** The admin writes "" when an optional relation is cleared; treat that as empty. */
@@ -158,4 +158,17 @@ const home = defineCollection({
     }),
 });
 
-export const collections = { categories, services, work, blog, machines, site, home, orderPage };
+// Title, description and heading texts of the fixed pages; "{mobile}" and "{phone}" are filled in from site.yml
+const pageText = z.object({
+  title: z.string().max(70),
+  description: z.string().min(60).max(180),
+  h1: z.string().default(''),
+  eyebrow: z.string().default(''),
+  summary: z.string().default(''),
+});
+const pages = defineCollection({
+  loader: glob({ pattern: 'pages.yml', base: './src/content/settings' }),
+  schema: z.object({ home: pageText, about: pageText, services: pageText, work: pageText, blog: pageText, contact: pageText }),
+});
+
+export const collections = { categories, services, work, blog, machines, site, home, orderPage, pages };

@@ -4,7 +4,7 @@ import PageHeader from '../../components/ui/PageHeader.astro';
 import Icon from '../../components/ui/Icon.astro';
 import CtaProcess from '../../components/shared/CtaProcess.astro';
 import { breadcrumbList } from '../../lib/schema';
-import { getSite, addressLines, mapEmbedUrl, telHref } from '../../lib/settings';
+import { getSite, addressLines, mapEmbedUrl, telHref, getPageText } from '../../lib/settings';
 
 const site = await getSite();
 const crumbs = [
@@ -18,16 +18,17 @@ const channels = [
   { icon: 'line', title: 'LINE Official', value: 'แอด LINE เพื่อส่งรายละเอียดงาน', href: site.line, external: true },
   { icon: 'facebook', title: 'Facebook', value: site.facebook.replace(/^https?:\/\/(www\.)?/, ''), href: site.facebook, external: true },
 ];
+const text = await getPageText('contact');
 ---
 <BaseLayout
-  title={`ติดต่อบี-สมาร์ท พิษณุโลก โทร ${site.mobile} | บี-สมาร์ท`}
-  description={`ติดต่อบี-สมาร์ท ${site.address.street} ${site.address.province} โทร ${site.mobile} หรือ ${site.phone} แอด LINE เพื่อส่งรายละเอียดงานป้ายและงานพิมพ์ ทีมงานจะประเมินราคาให้`}
+  title={text.title}
+  description={text.description}
   schema={[breadcrumbList(crumbs)]}
 >
   <PageHeader
-    title="ติดต่อบี-สมาร์ท"
-    eyebrow="ส่งรายละเอียดงานมาได้เลย"
-    summary="โทรหรือแอด LINE เพื่อส่งรายละเอียดงาน ขนาด จำนวน หรือไฟล์งาน ทีมงานจะประเมินราคาและส่งแบบให้คอนเฟิร์มก่อนผลิต"
+    title={text.h1}
+    eyebrow={text.eyebrow}
+    summary={text.summary}
     breadcrumbs={crumbs}
   />
 

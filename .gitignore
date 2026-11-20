@@ -11,3 +11,7 @@ media-originals/
 
 # Generated files to share (PDF previews etc.)
 exports/
+
+# Vercel test deploys (vercel link / vercel deploy)
+.vercel
+.env*.local

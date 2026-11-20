@@ -1,0 +1,7 @@
+# Not needed to build the site; keeps the Vercel upload small
+media-originals
+exports
+mockup
+dist
+.astro
+node_modules

@@ -1,10 +1,11 @@
 ---
 type: case
-clientConsent: false
+clientConsent: true
 title: ป้ายคลินิกทันตกรรม ดี อาร์ต สาขาบ้านคลอง พิษณุโลก
 description: งานป้ายของดี อาร์ต เด็นทอลคลินิก สาขาบ้านคลอง พิษณุโลก ทั้งป้ายกล่องไฟสองด้านยื่นจากมุมอาคาร และป้ายไฟนีออนข้อความภาษาไทยบนผนังภายในคลินิก
 date: 2026-11-05
-cover: "@assets/uploads/lightbox-signs-10.webp"
+updated: ''
+cover: '@assets/uploads/lightbox-signs-10.webp'
 coverAlt: ป้ายกล่องไฟสองด้าน จัดฟัน รากฟันเทียม หน้าดี อาร์ต เด็นทอลคลินิก พิษณุโลก
 coverPosition: 50% 15%
 services:

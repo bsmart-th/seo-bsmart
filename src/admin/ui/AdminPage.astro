@@ -1,0 +1,20 @@
+---
+// The admin page (only served by `npm run dev`; see ../integration.ts). Everything is drawn by app.ts.
+import '../../styles/fonts.css';
+import '../../styles/tokens.css';
+import './admin.css';
+---
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>หลังบ้าน B-Smart Print</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+  </head>
+  <body>
+    <div id="admin"><p class="muted" style="padding: 40px">กำลังโหลดหลังบ้าน…</p></div>
+    <script src="./app.ts"></script>
+  </body>
+</html>

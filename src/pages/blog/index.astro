@@ -6,6 +6,7 @@ import PostCard from '../../components/blog/PostCard.astro';
 import CtaProcess from '../../components/shared/CtaProcess.astro';
 import { breadcrumbList } from '../../lib/schema';
 import { POST_TYPE_LABEL, getPublishedPosts, type PostType } from '../../lib/blog';
+import { getPageText } from '../../lib/settings';
 
 const posts = await getPublishedPosts();
 // Tabs follow the order of POST_TYPE_LABEL and only appear once both kinds of post exist;
@@ -16,17 +17,18 @@ const crumbs = [
   { name: 'หน้าแรก', href: '/' },
   { name: 'บทความ', href: '/blog/' },
 ];
+const text = await getPageText('blog');
 ---
 <BaseLayout
-  title="บทความเรื่องป้ายและงานพิมพ์ | บี-สมาร์ท พิษณุโลก"
-  description="รวมบทความจากบี-สมาร์ท พิษณุโลก แนะนำการเลือกป้ายหน้าร้าน ป้ายไฟ สติกเกอร์ และงานพิมพ์ การเตรียมไฟล์ และเรื่องที่ควรรู้ก่อนสั่งทำป้าย"
+  title={text.title}
+  description={text.description}
   schema={[breadcrumbList(crumbs)]}
   noindex={posts.length === 0}
 >
   <PageHeader
-    title="บทความ"
-    eyebrow="ความรู้เรื่องป้ายและงานพิมพ์"
-    summary="เรื่องที่ควรรู้ก่อนสั่งทำป้ายและงานพิมพ์ จากทีมงานบี-สมาร์ท พิษณุโลก"
+    title={text.h1}
+    eyebrow={text.eyebrow}
+    summary={text.summary}
     breadcrumbs={crumbs}
   />
 

@@ -1,6 +1,6 @@
 # เว็บไซต์ B-Smart Print (b-smartprint.com)
 
-เว็บไซต์ของบี-สมาร์ท ทำด้วย [Astro](https://astro.build) ตอน build จะได้ไฟล์ HTML ล้วน และมีหลังบ้าน ([Sveltia CMS](https://sveltiacms.app/en/)) ไว้ให้พนักงานจัดการผลงาน เครื่องจักร วิดีโอ และข้อมูลร้านเอง
+เว็บไซต์ของบี-สมาร์ท ทำด้วย [Astro](https://astro.build) ตอน build จะได้ไฟล์ HTML ล้วน และมีหลังบ้านของร้านเอง (`src/admin/`) ไว้ให้พนักงานจัดการผลงาน เครื่องจักร วิดีโอ และข้อมูลร้านเอง
 
 - คู่มือพนักงาน: [docs/admin-guide.md](docs/admin-guide.md)
 - ติดตั้งหลังบ้านและ build อัตโนมัติ: [docs/admin-setup.md](docs/admin-setup.md)
@@ -13,7 +13,7 @@
 
 ```bash
 npm install        # ติดตั้งครั้งแรก
-npm run dev        # เว็บทดสอบ http://localhost:4321 และหลังบ้าน http://localhost:4321/admin/index.html
+npm run dev        # เว็บทดสอบ http://localhost:4321 และหลังบ้าน http://localhost:4321/admin/
 npm run check      # ตรวจ type และข้อมูล
 npm run build      # สร้างไฟล์เว็บจริงลงโฟลเดอร์ dist/
 npm run preview    # เปิดดูไฟล์ใน dist/
@@ -25,13 +25,14 @@ Astro 7 รัน dev server แยกไปทำงานเบื้องห
 
 ```
 src/
+├─ admin/                   หลังบ้านของร้าน ใช้ได้ตอนรัน npm run dev (schema, server, ui)
 ├─ content/                 เนื้อหาทั้งหมด หลังบ้านแก้ไฟล์ในโฟลเดอร์นี้
 │  ├─ services/             หน้าบริการ 1 ไฟล์ต่อ 1 บริการ (Markdown) ชื่อไฟล์ = URL
 │  ├─ categories/           หมวดบริการ 4 หมวด
 │  ├─ work/                 ผลงาน 1 ไฟล์ต่อ 1 งาน (งานที่ draft: true จะยังไม่แสดง)
 │  ├─ machines/             เครื่องจักร
 │  └─ settings/             site.yml (ข้อมูลร้าน, ขั้นตอนสั่งงาน), home.yml (หน้าแรก)
-├─ content.config.ts        schema ของเนื้อหา ต้องตรงกับ public/admin/config.yml
+├─ content.config.ts        schema ของเนื้อหา ต้องตรงกับ src/admin/schema/collections.ts
 ├─ assets/
 │  ├─ uploads/              รูปและวิดีโอทั้งหมดที่เนื้อหาใช้ อ้างถึงด้วย "@assets/uploads/<ไฟล์>"
 │  └─ brand/                โลโก้
@@ -56,7 +57,6 @@ src/
 ├─ pages/                   หน้าเว็บ 1 ไฟล์ = 1 URL
 └─ styles/                  fonts.css, tokens.css (สี ฟอนต์ ขนาด), base.css (ปุ่ม ตัวอักษร)
 public/
-├─ admin/                   หลังบ้าน (index.html + config.yml)
 ├─ fonts/                   ฟอนต์ที่เก็บไว้บนเว็บเอง (Noto Sans Thai, Oswald)
 └─ favicon, รูปแชร์, .htaccess
 docs/                       คู่มือและสเปก
@@ -69,7 +69,7 @@ style ของแต่ละ component เขียนอยู่ในไฟ
 ## งานของผู้ดูแลเว็บ
 
 ### เพิ่มช่องข้อมูลใหม่ในหลังบ้าน
-แก้ 2 ที่ให้ตรงกัน คือ schema ใน `src/content.config.ts` และช่องใน `public/admin/config.yml` จากนั้นรัน `npm run check` กับ `npm run build`
+แก้ 2 ที่ให้ตรงกัน คือ schema ใน `src/content.config.ts` และช่องใน `src/admin/schema/collections.ts` จากนั้นรัน `npm run check` กับ `npm run build`
 
 ### เพิ่มบริการใหม่
 หลังบ้านปิดการเพิ่มและลบบริการไว้ เพราะต้องตั้ง URL ให้ถูก

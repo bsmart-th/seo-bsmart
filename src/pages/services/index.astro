@@ -6,21 +6,23 @@ import ServiceCard from '../../components/shared/ServiceCard.astro';
 import CtaProcess from '../../components/shared/CtaProcess.astro';
 import { breadcrumbList } from '../../lib/schema';
 import { getServicesByCategory, categoryUrl } from '../../lib/services';
+import { getPageText } from '../../lib/settings';
 
 const groups = await getServicesByCategory();
 const crumbs = [
   { name: 'หน้าแรก', href: '/' },
   { name: 'บริการ', href: '/services/' },
 ];
+const text = await getPageText('services');
 ---
 <BaseLayout
-  title="บริการผลิตป้ายและงานพิมพ์ครบวงจร พิษณุโลก | บี-สมาร์ท"
-  description="รวมบริการของบี-สมาร์ท พิษณุโลก ทั้งสื่อสิ่งพิมพ์ ป้ายโฆษณา ป้ายไฟ ป้ายหน้าร้าน งานตัวอักษร บริการติดตั้งและออกแบบ ส่งรายละเอียดทาง LINE เพื่อประเมินราคา"
+  title={text.title}
+  description={text.description}
   schema={[breadcrumbList(crumbs)]}
 >
   <PageHeader
-    title="บริการผลิตป้ายและงานพิมพ์ครบวงจร พิษณุโลก"
-    summary="เลือกดูบริการตามหมวด แต่ละบริการมีตัวอย่างผลงาน รายละเอียด และสิ่งที่ควรเตรียมก่อนสั่งทำ"
+    title={text.h1}
+    summary={text.summary}
     breadcrumbs={crumbs}
   >
     <ContactButtons lineVariant="white" />
