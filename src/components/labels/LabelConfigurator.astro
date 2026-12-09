@@ -1,13 +1,14 @@
 ---
 // PROTOTYPE. The online label order: pick the material, shape, size and quantity and see at once
 // how many labels fit on a sheet, how many sheets are needed and the price.
-// Nothing is sent yet: the last three steps (cutting, artwork, contact) only show how the page would look.
+// Nothing is sent yet: the cutting, artwork and contact steps only show how the page would look.
+// The parts every step shares (step card, choice cards, number boxes, drop zone) are styled in label-order.css.
+import './label-order.css';
 import Icon from '../ui/Icon.astro';
+import LabelFiles from './LabelFiles.astro';
+import LabelShape from './LabelShape.astro';
 import LabelSummary from './LabelSummary.astro';
-import { CUTS, MATERIALS, SHAPES } from '../../lib/labels/catalog';
-import { getSite } from '../../lib/settings';
-
-const site = await getSite();
+import { CUTS, MATERIALS } from '../../lib/labels/catalog';
 ---
 <form class="label-order" data-label-order novalidate>
   <section class="step">
@@ -26,31 +27,7 @@ const site = await getSite();
     </div>
   </section>
 
-  <section class="step">
-    <h2><b>2</b>รูปทรงและขนาด</h2>
-    <div class="segments" role="radiogroup" aria-label="รูปทรง">
-      {SHAPES.map((s, i) => (
-        <label>
-          <input class="sr-only" type="radio" name="s" value={s.id} checked={i === 0} />
-          <span>{s.name}</span>
-        </label>
-      ))}
-    </div>
-    <p class="hint" data-free-note hidden>ใส่ขนาดกรอบของลายที่กว้างและสูงที่สุด แล้วแนบรูปงานในข้อ 5 ทีมงานจะวางเส้นตัดตามรูปให้</p>
-    <div class="sizes">
-      <label class="number">
-        <span data-w-label data-rect="กว้าง (ซม.)" data-circle="เส้นผ่านศูนย์กลาง (ซม.)">กว้าง (ซม.)</span>
-        <input name="w" type="text" inputmode="decimal" />
-      </label>
-      <span class="pair" data-h-field>
-        <i aria-hidden="true">×</i>
-        <label class="number">
-          <span>สูง (ซม.)</span>
-          <input name="h" type="text" inputmode="decimal" />
-        </label>
-      </span>
-    </div>
-  </section>
+  <LabelShape />
 
   <section class="step">
     <h2><b>3</b>จำนวน</h2>
@@ -88,33 +65,17 @@ const site = await getSite();
     </div>
   </section>
 
-  <section class="step">
-    <h2><b>5</b>ไฟล์งาน</h2>
-    <label class="drop">
-      <input class="sr-only" type="file" name="files" accept="image/jpeg,image/png,image/webp,application/pdf" multiple />
-      <strong data-file-name>เลือกไฟล์งาน หรือลากมาวางตรงนี้</strong>
-      <small>รูป JPG PNG WEBP หรือไฟล์ PDF</small>
-    </label>
-    <label class="check"><input type="checkbox" name="design" /> ยังไม่มีแบบ อยากให้ทีมงานช่วยออกแบบ</label>
-  </section>
+  <LabelFiles />
 
   <section class="step">
-    <h2><b>6</b>ผู้สั่งและการรับงาน</h2>
+    <h2><b>6</b>ผู้สั่งและที่อยู่จัดส่ง</h2>
     <div class="contact">
       <label class="text"><span>ชื่อผู้ติดต่อ</span><input name="name" type="text" autocomplete="name" /></label>
       <label class="text"><span>เบอร์โทร</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0XX-XXX-XXXX" /></label>
+      <label class="text wide"><span>ที่อยู่จัดส่ง</span><textarea name="address" rows="3" autocomplete="street-address"></textarea></label>
     </div>
-    <div class="options two">
-      <label class="option">
-        <input class="sr-only" type="radio" name="receive" value="pickup" checked />
-        <span class="box"><strong>รับเองที่ร้าน</strong><small>{site.address.street} {site.address.province}</small></span>
-      </label>
-      <label class="option">
-        <input class="sr-only" type="radio" name="receive" value="post" />
-        <span class="box"><strong>จัดส่งทางไปรษณีย์</strong><small>ทีมงานแจ้งค่าส่งให้ทราบ</small></span>
-      </label>
-    </div>
-    <label class="check"><input type="checkbox" name="consent" /> ยินยอมให้บี-สมาร์ทเก็บชื่อ เบอร์โทร และข้อมูลงานที่ส่ง เพื่อติดต่อกลับเรื่องงานนี้</label>
+    <p class="hint">จัดส่งทางไปรษณีย์ ทีมงานแจ้งค่าส่งให้ทราบก่อนผลิต</p>
+    <label class="check"><input type="checkbox" name="consent" /> ยินยอมให้บี-สมาร์ทเก็บชื่อ เบอร์โทร ที่อยู่ และข้อมูลงานที่ส่ง เพื่อติดต่อกลับและจัดส่งงานนี้</label>
   </section>
 
   <div class="submit">
@@ -126,9 +87,11 @@ const site = await getSite();
 
 <script>
   import { MATERIALS, SHAPES } from '../../lib/labels/catalog';
+  import { setUpFiles } from '../../lib/labels/files';
   import { fillRequest, readRequest, syncShape } from '../../lib/labels/form';
+  import { setUpPicture } from '../../lib/labels/picture';
   import { sheetSvg } from '../../lib/labels/preview';
-  import { findMaterial, formatNumber as n, fromQuery, quoteLabel, REASON_TEXT, type LabelQuote, type QuantityUnit } from '../../lib/labels/quote';
+  import { estimateNote, findMaterial, formatNumber as n, fromQuery, quoteLabel, REASON_TEXT, type LabelQuote, type QuantityUnit, type QuoteResult } from '../../lib/labels/quote';
 
   const form = document.querySelector<HTMLFormElement>('[data-label-order]');
   if (form) {
@@ -139,17 +102,44 @@ const site = await getSite();
       part(name).textContent = message;
     };
 
+    const picture = setUpPicture(form.querySelector<HTMLElement>('[data-shape-step]')!, () => render());
+    const files = setUpFiles(form.querySelector<HTMLElement>('[data-files-step]')!);
+
+    /**
+     * The order as the form stands. A label cut along the customer's picture takes its size from the cut line
+     * and is laid out by its real outline; until that line is found there is no price.
+     */
+    const order = (unit?: QuantityUnit) => {
+      const typed = readRequest(form);
+      const free = typed.shape === 'free';
+      const cut = picture.update(free, typed.widthCm);
+      const request = { ...typed, ...(cut && { widthCm: cut.widthCm, heightCm: cut.heightCm }), ...(unit && { unit }) };
+      const waiting = free && picture.file() !== null && !cut;
+      const result: QuoteResult = waiting ? { ok: false, reason: 'picture' } : quoteLabel(request, cut?.layoutFor);
+      return { request, cut, result };
+    };
+
+    /** The sheet drawing now on the page */
+    let drawn = '';
+    /** Opens that drawing at full size. null = nothing to show yet. */
+    let openSheet: (() => void) | null = null;
+    const sheetView = part('sheet-view') as HTMLDialogElement;
+    part('sheet-open').addEventListener('click', () => openSheet?.());
+    part('sheet-close').addEventListener('click', () => sheetView.close());
+    // a press on the dark ground round the paper closes it too
+    sheetView.addEventListener('click', (event) => event.target === sheetView && sheetView.close());
     const render = () => {
-      syncShape(form);
-      const request = readRequest(form);
+      const free = new FormData(form).get('s') === 'free';
+      syncShape(form, free && picture.file() !== null);
+      // the picture of a label cut along the artwork is an artwork file too: it shows up in step 5 by itself
+      files.setPicture(free ? picture.file() : null);
+      const { request, cut, result } = order();
       const material = findMaterial(request.materialId);
-      const result = quoteLabel(request);
       const quote = result.ok ? result.quote : null;
       const { sheet } = material;
       const shapeName = SHAPES.find((s) => s.id === request.shape)!.name;
       const typed = (value: number) => (Number.isNaN(value) ? '–' : n(value, 2));
 
-      part('free-note').hidden = request.shape !== 'free';
       text('material', material.name);
       text('size', request.shape === 'circle' ? `วงกลม ${typed(request.widthCm)} ซม.` : `${typed(request.widthCm)} × ${typed(request.heightCm)} ซม. ${shapeName}`);
       const bySheet = request.unit === 'sheet';
@@ -158,13 +148,30 @@ const site = await getSite();
       // say the same order in the other unit, right under the box
       show('amount', !quote ? '' : bySheet ? `${n(quote.sheets)} แผ่น ได้ ${n(quote.capacity)} ดวง` : `${n(request.quantity)} ดวง ใช้ ${n(quote.sheets)} แผ่น`);
       text('quantity', Number.isNaN(request.quantity) ? '–' : bySheet ? `${n(request.quantity)} แผ่น${quote ? ` (${n(quote.capacity)} ดวง)` : ''}` : `${n(request.quantity)} ดวง`);
-      text('sheet-size', `แผ่นขนาด ${n(sheet.widthCm, 1)} × ${n(sheet.lengthCm, 1)} ซม.${quote?.layout.staggered ? ' วางแบบสลับฟันปลา' : ''}`);
+      const pattern = quote?.layout.staggered ? ' วางแบบสลับฟันปลา' : quote?.layout.nested ? ' วางเรียงตามรูปร่าง' : '';
+      text('sheet-size', `แผ่นขนาด ${n(sheet.widthCm, 1)} × ${n(sheet.lengthCm, 1)} ซม.${pattern}`);
+      // a label cut along the artwork is measured again from the real file: its numbers are marked as estimates
+      text('fit-label', free ? '1 แผ่นวางได้ประมาณ' : '1 แผ่นวางได้');
       text('pps', quote ? n(quote.piecesPerSheet) : '–');
       text('sheets', !quote ? '–' : bySheet ? `${n(quote.sheets)} แผ่น` : `${n(quote.sheets)} แผ่น (วางได้ถึง ${n(quote.capacity)} ดวง)`);
       text('unit', quote ? `${n(quote.pricePerSheet)} บาท` : '–');
       text('total', quote ? `${n(quote.total)} บาท` : '–');
-      part('preview').innerHTML = quote ? sheetSvg(sheet, quote.layout, request.shape) : '';
+      // typing a name or a quantity that needs the same sheet leaves the drawing alone, so the customer's picture does not flicker
+      const sheetNow = quote && { sheet, layout: quote.layout, shape: request.shape, finish: material.finish, piece: cut ?? undefined };
+      const drawing = sheetNow ? sheetSvg(sheetNow) : '';
+      if (drawing !== drawn) part('preview').innerHTML = drawn = drawing;
+      (part('sheet-open') as HTMLButtonElement).disabled = !quote;
+      // pressing the drawing opens the same sheet at full size
+      openSheet = !sheetNow ? null : () => {
+        part('sheet-large').innerHTML = sheetSvg({ ...sheetNow, large: true });
+        part('sheet-large').style.setProperty('--ratio', String(sheet.widthCm / sheet.lengthCm));
+        text('sheet-count', `${part('fit-label').textContent} ${part('pps').textContent} ดวง`);
+        text('sheet-note', `${material.name} · ${part('sheet-size').textContent} · ขนาดดวง ${part('size').textContent}`);
+        sheetView.showModal();
+      };
       show('problem', result.ok ? '' : REASON_TEXT[result.reason]);
+      part('estimate').hidden = !(free && quote);
+      text('estimate-text', estimateNote(request.unit ?? 'label', picture.file() !== null));
 
       renderTiers(material.tiers, quote, bySheet);
     };
@@ -214,7 +221,7 @@ const site = await getSite();
         const from: QuantityUnit = to === 'sheet' ? 'label' : 'sheet';
         const typed = quantity.value;
         // what the number in the box meant in the unit it was typed in
-        const meant = quoteLabel({ ...readRequest(form), unit: from });
+        const meant = order(from).result;
         if (before?.unit === to) quantity.value = before.value;
         else if (meant.ok) quantity.value = String(to === 'sheet' ? meant.quote.sheets : meant.quote.capacity);
         before = { unit: from, value: typed };
@@ -231,10 +238,6 @@ const site = await getSite();
         render();
       }),
     );
-    form.querySelector<HTMLInputElement>('[name="files"]')!.addEventListener('change', (event) => {
-      const files = [...((event.target as HTMLInputElement).files ?? [])];
-      if (files.length > 0) text('file-name', files.map((file) => file.name).join(', '));
-    });
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       part('sent').hidden = false;
@@ -244,69 +247,21 @@ const site = await getSite();
 </script>
 
 <style>
-  .label-order { display: flex; flex-direction: column; gap: 14px; }
-  .step { padding: 24px 22px 26px; border-radius: var(--radius-card); background: #fff; }
-  h2 { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; font-size: 24px; font-weight: 700; line-height: 1.2; }
-  h2 b { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 16px; font-weight: 600; }
-
-  /* ---------- choice cards ---------- */
-  .options { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-  .options.two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; }
-  .box { display: grid; align-content: start; gap: 3px; height: 100%; padding: 14px 16px; border-radius: 14px; background: var(--gray); cursor: pointer; transition: background-color .15s, box-shadow .15s; }
-  .box:hover { background: #e8e8ed; }
-  .box strong { font-size: 18px; font-weight: 600; line-height: 1.4; }
-  .box small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
-  .box em { margin-top: 5px; font-style: normal; font-size: 14.5px; color: var(--orange-text); }
-  input:checked + .box { background: var(--orange-soft); box-shadow: inset 0 0 0 2px var(--orange); }
-  input:focus-visible + .box, input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 2px; }
-
-  .segments { display: inline-flex; flex-wrap: wrap; margin-bottom: 18px; padding: 3px; border-radius: 999px; background: var(--gray); }
-  .segments span { display: block; padding: 7px 20px; border-radius: 999px; font-size: 16.5px; color: var(--muted); cursor: pointer; }
-  .segments input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
-  .hint { margin: -6px 0 16px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+  .contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .contact .wide { grid-column: 1 / -1; }
+  .contact + .hint { margin-top: 12px; }
   .amount { margin: 14px 0 0; font-size: 16px; color: var(--muted); }
 
-  /* ---------- number and text boxes ---------- */
-  .sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
-  .pair { display: flex; align-items: flex-end; gap: 14px; }
-  .pair[hidden] { display: none; }
-  .pair i { padding-bottom: 12px; font-style: normal; font-size: 20px; color: var(--muted); }
-  .number, .text { display: grid; gap: 6px; }
-  .number span, .text span { font-size: 15px; line-height: 1.3; color: var(--muted); }
-  input[type="text"], input[type="tel"] { width: 100%; height: 50px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-small); background: #fff; color: var(--ink); font: inherit; font-size: 19px; }
-  input[type="text"]:focus-visible, input[type="tel"]:focus-visible { outline: 2px solid var(--orange); outline-offset: 0; border-color: var(--orange); }
-  .number input { width: 140px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 7px; }
-  .chips[hidden] { display: none; }
   .chips button { height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--gray); color: var(--ink); font: inherit; font-size: 15.5px; cursor: pointer; }
   .chips button:hover { background: #e8e8ed; }
-
-  .drop { display: grid; justify-items: center; gap: 4px; padding: 30px 20px; border: 2px dashed var(--line); border-radius: 14px; text-align: center; cursor: pointer; }
-  .drop:hover { border-color: var(--orange); background: var(--orange-soft); }
-  .drop strong { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
-  .drop small { font-size: 14.5px; color: var(--muted); }
-  .check { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; font-size: 16px; line-height: 1.6; cursor: pointer; }
-  .check input { flex: none; width: 20px; height: 20px; margin-top: 3px; accent-color: var(--orange); }
-  .contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 
   .submit .btn { height: 56px; padding: 0 32px; font-size: 20px; }
   .submit p { margin: 12px 0 0; font-size: 15.5px; color: var(--muted); }
   .submit .sent { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 17px; }
-  .submit .sent[hidden] { display: none; }
 
-  /* ---------- wide screens: the price box stays in view beside the steps ---------- */
-  @media (min-width: 1000px) {
-    .label-order { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 14px 28px; align-items: start; }
-    .step, .submit { grid-column: 1; }
-    .step { padding: 28px 30px 30px; }
-    .label-order > :global(.label-summary) { grid-column: 2; grid-row: 1 / span 7; position: sticky; top: calc(var(--header-h) + 20px); }
-  }
   @media (max-width: 560px) {
-    .contact, .options.two { grid-template-columns: minmax(0, 1fr); }
-    .options { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
-    .box { padding: 12px; }
-    .box strong { font-size: 17px; }
-    .number input { width: 118px; }
+    .contact { grid-template-columns: minmax(0, 1fr); }
     .submit .btn { width: 100%; }
   }
 </style>

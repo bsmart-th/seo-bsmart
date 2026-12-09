@@ -30,7 +30,14 @@ export interface LabelQuote {
 
 export type QuoteResult =
   | { ok: true; quote: LabelQuote }
-  | { ok: false; reason: 'incomplete' | 'size' | 'quantity' | 'too-large' };
+  | { ok: false; reason: 'incomplete' | 'size' | 'quantity' | 'too-large' | 'picture' };
+
+/** The part of a sheet that can be printed and the space between two labels, in 0.1 mm */
+export interface SheetArea {
+  W: number;
+  H: number;
+  gap: number;
+}
 
 export const findMaterial = (id: string): LabelMaterial => MATERIALS.find((m) => m.id === id) ?? MATERIALS[0];
 
@@ -38,7 +45,11 @@ export function tierFor(tiers: PriceTier[], sheets: number): PriceTier {
   return [...tiers].reverse().find((t) => sheets >= t.minSheets) ?? tiers[0];
 }
 
-export function quoteLabel(request: LabelRequest): QuoteResult {
+/**
+ * `layoutFor` replaces the built-in layout. The order page passes the one that follows the outline of the
+ * customer's picture (nest.ts); without it a label cut along the artwork is laid out by the box round it.
+ */
+export function quoteLabel(request: LabelRequest, layoutFor?: (area: SheetArea) => SheetLayout): QuoteResult {
   const { widthCm, heightCm, quantity, shape } = request;
   if ([widthCm, heightCm, quantity].some((n) => Number.isNaN(n))) return { ok: false, reason: 'incomplete' };
   if ([widthCm, heightCm].some((n) => n < LIMITS.sizeMinCm || n > LIMITS.sizeMaxCm)) return { ok: false, reason: 'size' };
@@ -50,9 +61,11 @@ export function quoteLabel(request: LabelRequest): QuoteResult {
   const gap = mmToU(sheet.gapMm);
   const W = cmToU(sheet.widthCm) - 2 * margin;
   const H = cmToU(sheet.lengthCm) - 2 * margin;
-  // "free" (cut along the artwork) is laid out by its bounding box here; the ERP nests the real outline.
-  const layout =
-    shape === 'circle' ? circleOnSheet(W, H, cmToU(widthCm), gap) : rectOnSheet(W, H, cmToU(widthCm), cmToU(heightCm), gap);
+  const layout = layoutFor
+    ? layoutFor({ W, H, gap })
+    : shape === 'circle'
+      ? circleOnSheet(W, H, cmToU(widthCm), gap)
+      : rectOnSheet(W, H, cmToU(widthCm), cmToU(heightCm), gap);
   if (layout.count === 0) return { ok: false, reason: 'too-large' };
 
   const sheets = request.unit === 'sheet' ? quantity : Math.ceil(quantity / layout.count);
@@ -79,9 +92,24 @@ export const REASON_TEXT: Record<Exclude<QuoteResult, { ok: true }>['reason'], s
   size: 'ขนาดต้องเป็นตัวเลข 0.1 – 10,000 ซม.',
   quantity: 'จำนวนต้องเป็นจำนวนเต็ม ตั้งแต่ 1 และรวมไม่เกิน 1,000,000 ดวง',
   'too-large': 'ชิ้นงานใหญ่กว่าแผ่นวัสดุ ลองลดขนาดลง หรือถามทีมงานทาง LINE',
+  picture: 'ยังไม่มีเส้นตัดจากรูป ดูที่ข้อ 2 แล้วราคาจะขึ้นตรงนี้',
 };
 
-export const formatNumber = (n: number, digits = 0): string => n.toLocaleString('th-TH', { maximumFractionDigits: digits });
+/**
+ * Said with every price of a label cut along the artwork: the shop measures the real file and lays the sheet out
+ * again, so the count per sheet can move. What moves with it depends on the unit of the order.
+ * Without a picture the count comes from the box round the label, which is rougher still.
+ */
+export function estimateNote(unit: QuantityUnit, hasPicture: boolean): string {
+  const moves = unit === 'sheet' ? 'จำนวนดวงที่ได้อาจเปลี่ยนตาม' : 'จำนวนแผ่นกับราคาอาจเปลี่ยนตาม';
+  return (
+    `งานตัดตามรูปงานต้องวัดจากไฟล์งานจริงอีกครั้ง แต่ละแผ่นจึงอาจวางได้มากหรือน้อยกว่านี้ และ${moves} ` +
+    `ทีมงานจะแจ้งตัวเลขจริงให้ยืนยันก่อนผลิต` +
+    (hasPicture ? '' : ' ใส่รูปที่ข้อ 2 แล้วตัวเลขจะใกล้เคียงขึ้น')
+  );
+}
+
+export const formatNumber =(n: number, digits = 0): string => n.toLocaleString('th-TH', { maximumFractionDigits: digits });
 
 /** A number typed in a text box. Empty or not a number = NaN. */
 export function parseNumber(text: string): number {

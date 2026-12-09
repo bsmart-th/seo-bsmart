@@ -1,18 +1,25 @@
 ---
 // PROTOTYPE. The price box of the label order page. The numbers are filled in by the script in
 // LabelConfigurator.astro (they depend on what the customer types, so nothing is known at build time).
+// Pressing the small sheet drawing opens it large in the dialog below.
+import Icon from '../ui/Icon.astro';
 ---
 <aside class="label-summary" aria-label="สรุปราคา" aria-live="polite">
   <h2>สรุปราคา</h2>
 
   <div class="sheet">
-    <div class="drawing" data-preview></div>
+    <button class="drawing" type="button" data-sheet-open aria-label="ดูภาพการวางบนแผ่นขนาดใหญ่" disabled>
+      <span data-preview></span>
+      <small>กดดูภาพใหญ่</small>
+    </button>
     <p class="fit">
-      <span>1 แผ่นวางได้</span>
+      <span data-fit-label>1 แผ่นวางได้</span>
       <strong><b data-pps>–</b> ดวง</strong>
       <small data-sheet-size></small>
     </p>
   </div>
+  <!-- Only for labels cut along the artwork: the shop measures the real file, so these numbers can move -->
+  <p class="estimate" data-estimate hidden><strong>ตัวเลขนี้เป็นค่าประมาณ</strong><span data-estimate-text></span></p>
 
   <dl>
     <div><dt>วัสดุ</dt><dd data-material>–</dd></div>
@@ -35,13 +42,38 @@
   <p class="fine">ราคาจากระบบ ทีมงานตรวจไฟล์งานและยืนยันอีกครั้งก่อนผลิต</p>
 </aside>
 
+<dialog class="sheet-view" data-sheet-view aria-label="ภาพการวางฉลากบนวัสดุ 1 แผ่น">
+  <div class="paper" data-sheet-large></div>
+  <p class="caption"><strong data-sheet-count></strong><span data-sheet-note></span></p>
+  <button class="close" type="button" data-sheet-close aria-label="ปิด"><Icon name="close" size={28} /></button>
+</dialog>
+
 <style>
   .label-summary { padding: 26px 26px 22px; border-radius: var(--radius-card); background: #fff; box-shadow: 0 14px 40px rgba(0, 0, 0, .08); }
   h2 { margin: 0 0 18px; font-size: 24px; font-weight: 700; line-height: 1.2; }
 
   .sheet { display: grid; grid-template-columns: 132px 1fr; gap: 20px; align-items: center; margin-bottom: 18px; }
-  .drawing { display: grid; place-items: center; min-height: 187px; }
+  .drawing { display: grid; gap: 8px; align-content: center; min-height: 187px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: zoom-in; }
+  .drawing span { display: block; transition: transform .2s; }
   .drawing :global(svg) { display: block; width: 100%; height: auto; box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(0, 0, 0, .12); }
+  .drawing small { font-size: 13px; line-height: 1.3; }
+  .drawing:hover span { transform: scale(1.03); }
+  .drawing:hover small { color: var(--orange-text); }
+  .drawing:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; border-radius: 4px; }
+  .drawing:disabled { cursor: default; }
+  .drawing:disabled small { visibility: hidden; }
+
+  /* ---------- the sheet at full size ---------- */
+  .sheet-view { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 56px 16px 24px; border: 0; background: rgba(8, 7, 7, .94); color: #fff; }
+  .sheet-view[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  .sheet-view::backdrop { background: rgba(0, 0, 0, .6); }
+  /* --ratio (sheet width ÷ length) is set by the script: the paper is as tall as the screen allows, or as wide */
+  .paper { --ratio: .707; height: min(calc(100dvh - 170px), calc((100vw - 32px) / var(--ratio))); aspect-ratio: var(--ratio); background: #fff; }
+  .paper :global(svg) { display: block; width: 100%; height: 100%; }
+  .caption { margin: 0; display: grid; gap: 2px; text-align: center; font-size: 15px; line-height: 1.5; color: #d2d2d7; }
+  .caption strong { font-size: 19px; font-weight: 600; color: #fff; }
+  .close { position: absolute; right: 16px; top: 14px; padding: 8px; border: 0; background: none; color: #fff; cursor: pointer; }
+  .close:hover { color: var(--orange); }
   .fit { margin: 0; display: grid; gap: 2px; }
   .fit span, .fit small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
   .fit strong { font-size: 18px; font-weight: 400; line-height: 1.1; }
@@ -56,6 +88,8 @@
   .total span { font-size: 16px; }
   .total strong { font-size: 38px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; }
   .problem { margin: 10px 0 0; padding: 10px 14px; border-radius: var(--radius-small); background: #FDECEA; color: #8C1D18; font-size: 15.5px; line-height: 1.6; }
+  .estimate { margin: 0 0 18px; padding: 10px 14px; border-radius: var(--radius-small); background: #FFF4C7; color: #4D3A00; font-size: 14.5px; line-height: 1.6; }
+  .estimate strong { display: block; font-size: 15.5px; font-weight: 600; }
 
   .tiers { margin-top: 20px; }
   h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }

@@ -17,15 +17,28 @@ export interface Block {
   rows: number;
   w: number;
   h: number;
+  /** The pieces are turned 90° from the size as typed */
+  rotated?: boolean;
   /** Distance from one piece to the next. Not set = piece + gap. Staggered circles set these. */
   px?: number;
   py?: number;
+}
+
+/** One piece cut along the customer's picture: draw its outline with translate(x, y) rotate(rotation). In 0.1 mm. */
+export interface Placement {
+  x: number;
+  y: number;
+  rotation: 0 | 90;
 }
 
 export interface SheetLayout {
   count: number;
   blocks: Block[];
   staggered: boolean;
+  /** Set when the pieces follow the outline of the customer's picture (nest.ts); `blocks` is then empty */
+  placements?: Placement[];
+  /** The pieces sit closer than their boxes would allow, each fitting into the hollows of the next */
+  nested?: boolean;
 }
 
 /** How many pieces of length p, spaced g apart, fit in a length L */
@@ -38,13 +51,13 @@ function fitCount(L: number, p: number, g: number): number {
 export function rectOnSheet(W: number, H: number, w: number, h: number, g: number): SheetLayout {
   let best: SheetLayout = { count: 0, blocks: [], staggered: false };
   const sizes = w === h ? [[w, h]] : [[w, h], [h, w]];
-  for (const [a, b] of sizes) {
+  sizes.forEach(([a, b], turn) => {
     const cols = fitCount(W, a, g);
     const rows = fitCount(H, b, g);
     if (cols * rows > best.count) {
-      best = { count: cols * rows, blocks: [{ x: 0, y: 0, cols, rows, w: a, h: b }], staggered: false };
+      best = { count: cols * rows, blocks: [{ x: 0, y: 0, cols, rows, w: a, h: b, rotated: turn === 1 }], staggered: false };
     }
-  }
+  });
   return best;
 }
 

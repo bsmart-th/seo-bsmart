@@ -20,10 +20,15 @@ export interface Sheet {
   gapMm: number;
 }
 
+/** How a material looks, for the sheet drawing (finish.ts): a plain white sheet, or brown paper */
+export type Finish = 'white' | 'kraft';
+
 export interface LabelMaterial {
   id: string;
   name: string;
   hint: string;
+  /** Not in the ERP: the real build has to say which ERP option is the brown paper */
+  finish: Finish;
   sheet: Sheet;
   tiers: PriceTier[];
 }
@@ -36,11 +41,11 @@ const tiers = (...prices: number[]): PriceTier[] =>
   [1, 100, 500, 1000, 2000].map((minSheets, i) => ({ minSheets, price: prices[i] }));
 
 export const MATERIALS: LabelMaterial[] = [
-  { id: 'pp-gloss', name: 'PP ขาวเงา', hint: 'กันน้ำ ผิวมันเงา สีสด', sheet: A3, tiers: tiers(55, 50, 45, 40, 35) },
-  { id: 'pp-matte', name: 'PP ขาวด้าน', hint: 'กันน้ำ ผิวด้าน ไม่สะท้อนแสง', sheet: A3, tiers: tiers(55, 50, 45, 40, 35) },
-  { id: 'pp-clear', name: 'PP ใส', hint: 'กันน้ำ เนื้อใส เห็นสีบรรจุภัณฑ์', sheet: A3, tiers: tiers(55, 50, 45, 40, 35) },
-  { id: 'paper-gloss', name: 'กระดาษขาวเงา', hint: 'สินค้าแห้ง เก็บในอุณหภูมิห้อง', sheet: A3, tiers: tiers(40, 35, 30, 25, 23) },
-  { id: 'kraft', name: 'คราฟท์ 70 แกรม', hint: 'กระดาษสีน้ำตาล โทนธรรมชาติ', sheet: A3, tiers: tiers(45, 40, 35, 30, 28) },
+  { id: 'pp-gloss', name: 'PP ขาวเงา', hint: 'กันน้ำ ผิวมันเงา สีสด', finish: 'white', sheet: A3, tiers: tiers(55, 50, 45, 40, 35) },
+  { id: 'pp-matte', name: 'PP ขาวด้าน', hint: 'กันน้ำ ผิวด้าน ไม่สะท้อนแสง', finish: 'white', sheet: A3, tiers: tiers(55, 50, 45, 40, 35) },
+  { id: 'pp-clear', name: 'PP ใส', hint: 'กันน้ำ เนื้อใส เห็นสีบรรจุภัณฑ์', finish: 'white', sheet: A3, tiers: tiers(55, 50, 45, 40, 35) },
+  { id: 'paper-gloss', name: 'กระดาษขาวเงา', hint: 'สินค้าแห้ง เก็บในอุณหภูมิห้อง', finish: 'white', sheet: A3, tiers: tiers(40, 35, 30, 25, 23) },
+  { id: 'kraft', name: 'คราฟท์ 70 แกรม', hint: 'กระดาษสีน้ำตาล โทนธรรมชาติ', finish: 'kraft', sheet: A3, tiers: tiers(45, 40, 35, 30, 28) },
 ];
 
 export const SHAPES: { id: LabelShape; name: string }[] = [

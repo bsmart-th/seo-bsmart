@@ -1,0 +1,68 @@
+/* The building blocks shared by the steps of the label order form (LabelConfigurator.astro and the step
+   components inside it): step cards, choice cards, segment switches, number boxes, the file drop zone.
+   Everything is kept under .label-order .step, so the price box beside the steps is not touched. */
+
+.label-order { display: flex; flex-direction: column; gap: 14px; }
+/* a part switched off with the `hidden` attribute stays hidden, whatever `display` its class sets */
+.label-order [hidden] { display: none !important; }
+
+.label-order .step { padding: 24px 22px 26px; border-radius: var(--radius-card); background: #fff; }
+.label-order .step > h2 { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.label-order .step > h2 b { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 16px; font-weight: 600; }
+
+/* ---------- choice cards ---------- */
+.label-order .options { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.label-order .box { display: grid; align-content: start; gap: 3px; height: 100%; padding: 14px 16px; border-radius: 14px; background: var(--gray); cursor: pointer; transition: background-color .15s, box-shadow .15s; }
+.label-order .box:hover { background: #e8e8ed; }
+.label-order .box strong { font-size: 18px; font-weight: 600; line-height: 1.4; }
+.label-order .box small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+.label-order .box em { margin-top: 5px; font-style: normal; font-size: 14.5px; color: var(--orange-text); }
+.label-order input:checked + .box { background: var(--orange-soft); box-shadow: inset 0 0 0 2px var(--orange); }
+.label-order input:focus-visible + .box, .label-order .segments input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+/* ---------- segment switch ---------- */
+.label-order .segments { display: inline-flex; flex-wrap: wrap; margin-bottom: 18px; padding: 3px; border-radius: 999px; background: var(--gray); }
+.label-order .segments span { display: block; padding: 7px 20px; border-radius: 999px; font-size: 16.5px; color: var(--muted); cursor: pointer; }
+.label-order .segments input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
+.label-order .hint { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+
+/* ---------- number and text boxes ---------- */
+.label-order .sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+.label-order .pair { display: flex; align-items: flex-end; gap: 14px; }
+.label-order .pair i { padding-bottom: 12px; font-style: normal; font-size: 20px; color: var(--muted); }
+.label-order .number, .label-order .text { display: grid; gap: 6px; }
+.label-order .number > span, .label-order .text > span { font-size: 15px; line-height: 1.3; color: var(--muted); }
+.label-order .step input[type="text"], .label-order .step input[type="tel"], .label-order .step textarea {
+  width: 100%; height: 50px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-small); background: #fff; color: var(--ink); font: inherit; font-size: 19px;
+}
+.label-order .step textarea { height: auto; min-height: 96px; padding: 11px 14px; line-height: 1.6; resize: vertical; }
+.label-order .step input[type="text"]:focus-visible, .label-order .step input[type="tel"]:focus-visible, .label-order .step textarea:focus-visible { outline: 2px solid var(--orange); outline-offset: 0; border-color: var(--orange); }
+.label-order .step .number input { width: 140px; }
+
+/* ---------- file drop zone ---------- */
+.label-order .drop { display: grid; justify-items: center; gap: 4px; padding: 30px 20px; border: 2px dashed var(--line); border-radius: 14px; text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.label-order .drop:hover, .label-order .drop.is-over { border-color: var(--orange); background: var(--orange-soft); }
+.label-order .drop:focus-within { outline: 3px solid var(--orange); outline-offset: 2px; }
+.label-order .drop strong { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.label-order .drop small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+
+.label-order .check { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; font-size: 16px; line-height: 1.6; cursor: pointer; }
+.label-order .check input { flex: none; width: 20px; height: 20px; margin-top: 3px; accent-color: var(--orange); }
+
+/* ---------- wide screens: the price box stays in view beside the steps ---------- */
+@media (min-width: 1000px) {
+  .label-order { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 14px 28px; align-items: start; }
+  .label-order > .step, .label-order > .submit { grid-column: 1; }
+  .label-order .step { padding: 28px 30px 30px; }
+  /* on a short screen the box is taller than the window: it scrolls by itself, so its lower part can still be reached */
+  .label-order > .label-summary {
+    grid-column: 2; grid-row: 1 / span 7; position: sticky; top: calc(var(--header-h) + 20px);
+    max-height: calc(100dvh - var(--header-h) - 40px); overflow-y: auto; scrollbar-width: thin;
+  }
+}
+@media (max-width: 560px) {
+  .label-order .options { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+  .label-order .box { padding: 12px; }
+  .label-order .box strong { font-size: 17px; }
+  .label-order .step .number input { width: 118px; }
+}

@@ -32,15 +32,20 @@ export function fillRequest(form: HTMLFormElement, request: LabelRequest): void 
   set('u', request.unit ?? 'label');
 }
 
-/** A circle has one size (its diameter): hide the height box and rename the width box. */
-export function syncShape(form: HTMLFormElement): void {
+/**
+ * A circle has one size (its diameter): hide the height box and rename the width box.
+ * `picture` (order page only): the label follows the customer's picture, so the height comes from the picture
+ * and the width box asks for the real width of the artwork.
+ */
+export function syncShape(form: HTMLFormElement, picture = false): void {
   const circle = new FormData(form).get('s') === 'circle';
+  const oneSize = circle || picture;
   const height = form.querySelector<HTMLElement>('[data-h-field]');
   if (height) {
-    height.hidden = circle;
-    height.querySelectorAll('input').forEach((input) => (input.disabled = circle));
+    height.hidden = oneSize;
+    height.querySelectorAll('input').forEach((input) => (input.disabled = oneSize));
   }
   form.querySelectorAll<HTMLElement>('[data-w-label]').forEach((label) => {
-    label.textContent = circle ? label.dataset.circle! : label.dataset.rect!;
+    label.textContent = (circle ? label.dataset.circle : picture ? label.dataset.picture : undefined) ?? label.dataset.rect!;
   });
 }
