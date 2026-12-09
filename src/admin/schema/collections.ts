@@ -170,7 +170,8 @@ const home: SingletonDef = {
       ],
     },
     {
-      type: 'list', name: 'featuredWork', label: 'ผลงานเด่น (แถบเลื่อนหน้าแรก)',
+      type: 'list', name: 'featuredWork', label: 'ผลงานเด่น (รูปที่ช่องหมวดบริการในหน้าแรกเลื่อนไปดู)',
+      hint: 'รูปจะไปอยู่ในช่องของหมวดที่บริการนั้นสังกัด ต่อจากรูปปกของหมวด แนะนำหมวดละ 3–5 รูป (แสดงสูงสุด 6 รูปต่อหมวด) เลือกรูปที่ไม่มีตัวหนังสือหรือโลโก้ฝังอยู่ในรูป และไม่มีขอบขาว',
       fields: [
         { type: 'relation', name: 'service', label: 'บริการ', collection: 'services' },
         { type: 'image', name: 'image', label: 'รูป' },

@@ -145,6 +145,7 @@ const home = defineCollection({
       heroVideo: z.string().default(''),
       heroSlides: z.array(z.object({ image: image(), position: z.string().default('50% 50%') })).min(1),
       stats: z.array(z.object({ value: z.string(), suffix: z.string().default(''), label: z.string() })),
+      /** Photos the service tiles of the home page slide through; each goes to the tile of its service's category */
       featuredWork: z.array(z.object({ service: reference('services'), image: image() })),
       whyTiles: z.array(
         z.object({ icon: z.enum(ICONS), line1: z.string(), line2: z.string().default(''), image: image() }),

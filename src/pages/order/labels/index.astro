@@ -8,7 +8,9 @@ import ContactPanel from '../../../components/shared/ContactPanel.astro';
 import LabelConfigurator from '../../../components/labels/LabelConfigurator.astro';
 import { LABEL_ORDER_URL } from '../../../lib/labels/catalog';
 import { breadcrumbList } from '../../../lib/schema';
+import { getSite, telHref } from '../../../lib/settings';
 
+const site = await getSite();
 const crumbs = [
   { name: 'หน้าแรก', href: '/' },
   { name: 'สั่งฉลากสินค้าออนไลน์', href: LABEL_ORDER_URL },
@@ -30,7 +32,13 @@ const crumbs = [
   </PageHeader>
 
   <section class="order paper">
-    <div class="wrap"><LabelConfigurator /></div>
+    <div class="wrap">
+      <p class="trial" role="note">
+        <strong>หน้าทดลอง</strong>
+        <span>หน้านี้ยังไม่รับคำสั่งจริง และราคาที่แสดงยังไม่ใช่ราคาที่ร้านยืนยัน ถ้าต้องการสั่งทำฉลาก <a href={site.line} target="_blank" rel="noopener">แอด LINE</a> หรือโทร <a href={telHref(site.mobile)}>{site.mobile}</a></span>
+      </p>
+      <LabelConfigurator />
+    </div>
   </section>
 
   <ContactPanel />
@@ -38,6 +46,9 @@ const crumbs = [
 
 <style>
   .order { padding: 40px 0 80px; }
+  .trial { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 0 14px; padding: 14px 20px; border-radius: var(--radius-card); background: var(--orange-soft); color: var(--ink); line-height: 1.6; }
+  .trial strong { flex: none; padding: 1px 12px; border-radius: 999px; background: var(--orange); font-size: 15px; font-weight: 600; }
+  .trial a { color: var(--orange-text); font-weight: 600; }
   @media (max-width: 600px) {
     .order { padding: 24px 0 56px; }
   }

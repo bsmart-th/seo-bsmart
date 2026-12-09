@@ -3,22 +3,28 @@
 // photo, with two buttons at the bottom. The words step aside to show the work: with a mouse they fade while the
 // pointer is on the tile; on touch screens they fade while the tile shows its other photos and come back with the cover.
 // Clicking anywhere on the photo opens the category, the same as "ดูบริการ".
-// A tile's photo slides through more work of that category (newest photo of each service):
+// A tile's photo slides through more work of that category:
 // with a mouse, while the pointer is on the tile; on touch screens, while the tile is on screen.
 // Photo, name and line come from each category (หลังบ้าน → หมวดบริการ); drag the categories there to reorder.
+// The other photos are the shop's own picks: หลังบ้าน → หน้าแรก → ผลงานเด่น. Each goes to the tile of its service's category.
 import { Image, getImage } from 'astro:assets';
 import Button from '../ui/Button.astro';
-import { getCategories, categoryUrl } from '../../lib/services';
-import { getCategoryPhotos } from '../../lib/work';
+import { getCategories, getServices, categoryUrl } from '../../lib/services';
+import { getHome } from '../../lib/settings';
 
-/** How many more photos a tile slides through, after its cover */
-const MORE_PHOTOS = 4;
+/** The most photos a tile slides through, after its cover */
+const MORE_PHOTOS = 6;
 const widths = [500, 760, 1000, 1400];
 const sizes = '(max-width: 700px) 100vw, 50vw';
 
+const [{ featuredWork }, services] = await Promise.all([getHome(), getServices()]);
+const categoryOf = new Map(services.map((service) => [service.id, service.data.category.id]));
+
 const tiles = await Promise.all(
   (await getCategories()).map(async ({ id, data }) => {
-    const photos = (await getCategoryPhotos(id, MORE_PHOTOS + 1)).filter((photo) => photo.image.src !== data.cover.src).slice(0, MORE_PHOTOS);
+    const photos = featuredWork
+      .filter((work) => categoryOf.get(work.service.id) === id && work.image.src !== data.cover.src)
+      .slice(0, MORE_PHOTOS);
     // These load only when the tile is first hovered (or, on touch screens, scrolled to), so the page itself stays light
     const more = await Promise.all(
       photos.map(async ({ image }) => {
