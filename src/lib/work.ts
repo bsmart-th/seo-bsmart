@@ -26,6 +26,12 @@ export async function getServiceCover(service: Service): Promise<ImageMetadata> 
   return first?.image ?? (await getCategory(service.data.category.id)).data.cover;
 }
 
+/** The photo that stands for a service on the home page: the shop's own pick (home.yml, featuredWork), or its cover. */
+export async function getHomeCover(service: Service): Promise<ImageMetadata> {
+  const pick = (await getHome()).featuredWork.find((work) => work.service.id === service.id);
+  return pick?.image ?? getServiceCover(service);
+}
+
 /** One kind of work on the work page: a service, or a job that belongs to no service */
 export interface WallKind {
   id: string;

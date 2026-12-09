@@ -8,9 +8,11 @@ const { chromium } = createRequire(import.meta.url)(process.env.PW);
 const sharp = createRequire('/Users/kongphop/Project/SEO-bsmart/package.json')('sharp');
 const out = process.env.OUT;
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 700, height: 700 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ viewport: { width: 900, height: 700 }, deviceScaleFactor: 2 });
 await page.goto(`file://${here}/labels.html`, { waitUntil: 'load' });
-for (const id of await page.locator('.shot').evaluateAll((list) => list.map((el) => el.id))) {
+// with a name after the command, only that picture is made
+const only = process.argv[2];
+for (const id of (await page.locator('.shot').evaluateAll((list) => list.map((el) => el.id))).filter((id) => !only || id === only)) {
   const png = await page.locator(`#${id}`).screenshot({ omitBackground: true });
   const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   let x0 = info.width, y0 = info.height, x1 = 0, y1 = 0;

@@ -1,0 +1,46 @@
+---
+// The services on the home page: one row per category, with a card for each of its services that opens the service.
+// Categories, services and their order: หลังบ้าน → หมวดบริการ and บริการ.
+// A card's photo is the shop's own pick for that service (หลังบ้าน → หน้าแรก → ผลงานเด่น), or its newest work photo.
+import ServiceRow from './ServiceRow.astro';
+import { getServicesByCategory } from '../../lib/services';
+import { getHomeCover } from '../../lib/work';
+
+const rows = await Promise.all(
+  (await getServicesByCategory()).map(async ({ category, services }) => ({
+    category,
+    cards: await Promise.all(services.map(async (service) => ({ service, photo: await getHomeCover(service) }))),
+  })),
+);
+---
+<div class="service-rows">
+  {rows.map((row) => <ServiceRow {...row} />)}
+</div>
+
+<script>
+  // The arrows of each row: one press moves the row by most of what is on show.
+  // An arrow is there only while the row has more to show its way (so a row that fits the screen has none).
+  for (const row of document.querySelectorAll<HTMLElement>('[data-service-row]')) {
+    const track = row.querySelector<HTMLElement>('.track')!;
+    const [back, forth] = row.querySelectorAll<HTMLButtonElement>('[data-step]');
+    const sync = () => {
+      back.hidden = track.scrollLeft < 8;
+      forth.hidden = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+    };
+    for (const arrow of [back, forth]) {
+      arrow.addEventListener('click', () => track.scrollBy({ left: Number(arrow.dataset.step) * track.clientWidth * 0.8, behavior: 'smooth' }));
+    }
+    track.addEventListener('scroll', sync, { passive: true });
+    new ResizeObserver(sync).observe(track);
+    sync();
+  }
+</script>
+
+<style>
+  .service-rows { margin-top: 64px; }
+  .service-rows > :global(* + *) { margin-top: 56px; }
+  @media (max-width: 700px) {
+    .service-rows { margin-top: 44px; }
+    .service-rows > :global(* + *) { margin-top: 40px; }
+  }
+</style>

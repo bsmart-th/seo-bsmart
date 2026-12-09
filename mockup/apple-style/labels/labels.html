@@ -41,6 +41,20 @@
   .sheet { align-content: center; justify-content: center; grid-template-columns: repeat(3, 80px); gap: 14px 12px; padding: 0; border-radius: 8px; background: #fbfbfc; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
   .dot { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 50%; background: #F6921E; box-shadow: 0 0 0 1px rgba(0, 0, 0, .16); }
   .dot.gone { background: #eeeef1; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1), inset 0 2px 4px rgba(0, 0, 0, .06); }
+
+  /* ---- the picture of every kind together (#all) ---- */
+  .spark { position: absolute; fill: #F6921E; }
+  /* a sticker whose shape is drawn (scalloped seal, ticket): the drawing is the label, the logo sits on top */
+  .drawn > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .drawn > .logo { z-index: 1; }
+  /* a sticker with one corner lifting: the face loses its corner, and the back of the sticker shows folded over */
+  .peel > .face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 24px; background: #F6921E; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), calc(100% - 44px) 100%, 0 100%); }
+  .peel > .face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(125deg, rgba(255, 255, 255, .4) 0%, rgba(255, 255, 255, .08) 28%, rgba(255, 255, 255, 0) 46%); }
+  .peel > .curl { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; border-top-left-radius: 13px; background: linear-gradient(to bottom right, #ffffff 0%, #f4f4f5 26%, #d6d6da 50%, transparent 50.5%); filter: drop-shadow(-2px -2px 3px rgba(0, 0, 0, .22)); }
+
+  /* ---- white matte PP (#matte): no sheen at all, only the soft shading of a flat surface ---- */
+  .matte { background: linear-gradient(165deg, #ffffff 0%, #f3f2ee 100%); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+  .matte-orange { background: linear-gradient(165deg, #F79B2C 0%, #ED8915 100%); border: 9px solid #fbfaf7; }
 </style>
 </head>
 <body>
@@ -113,6 +127,99 @@
     <div class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></div>
   </div>
 </div>
+
+<!-- white matte PP: a flat surface that does not shine -->
+<div class="shot" id="matte">
+  <div class="label matte-orange" style="width: 256px; height: 150px; left: 350px; top: 368px; border-radius: 22px; transform: rotate(8deg);">
+    <div class="logo" style="width: 78%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+  <div class="label round matte" style="width: 396px; height: 396px; left: 46px; top: 36px; transform: rotate(-7deg);">
+    <span class="frame" style="inset: 16px; border-width: 3px; border-radius: 50%;"></span>
+    <div class="logo" style="width: 70%;"><img src="light-orange.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+</div>
+
+<!-- white glossy paper: one corner lifting, the back of the paper showing cream -->
+<div class="shot" id="paper">
+  <div class="label round orange gloss" style="width: 184px; height: 184px; left: 424px; top: 34px; border-width: 8px; transform: rotate(12deg);">
+    <div class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+  <div class="label peel" style="width: 452px; height: 272px; left: 44px; top: 190px; transform: rotate(-5deg);">
+    <div class="face" style="background: #fffefb; border-radius: 26px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);">
+      <div class="logo" style="width: 74%;"><img src="light-orange.png" alt=""><img src="dark-ink.png" alt=""></div>
+    </div>
+    <span class="curl" style="background: linear-gradient(to bottom right, #fdf9ee 0%, #f2ead8 26%, #d9cdb3 50%, transparent 50.5%);"></span>
+  </div>
+</div>
+
+<!-- Every kind of label in one picture: the opening picture of the label tile -->
+<div class="shot" id="all" style="width: 850px; height: 580px;">
+  <svg class="spark" style="left: 232px; top: 26px; width: 34px;" viewBox="-10 -10 20 20"><path d="M0-10Q1.6-1.6 10 0 1.6 1.6 0 10-1.6 1.6-10 0-1.6-1.6 0-10Z"/></svg>
+  <svg class="spark" style="left: 716px; top: 222px; width: 28px;" viewBox="-10 -10 20 20"><path d="M0-10Q1.6-1.6 10 0 1.6 1.6 0 10-1.6 1.6-10 0-1.6-1.6 0-10Z"/></svg>
+
+  <!-- white glossy round label with an orange ring -->
+  <div class="label round white gloss" style="width: 196px; height: 196px; left: 24px; top: 40px; transform: rotate(-10deg);">
+    <span class="frame" style="inset: 10px; border-width: 4px; border-radius: 50%;"></span>
+    <div class="logo" style="width: 72%;"><img src="light-orange.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+
+  <!-- printed orange label, one corner lifting -->
+  <div class="label peel" style="width: 262px; height: 132px; left: 284px; top: 30px; transform: rotate(-6deg);">
+    <div class="face"><div class="logo" style="width: 76%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></div></div>
+    <span class="curl"></span>
+  </div>
+
+  <!-- see-through round label -->
+  <div class="label round clear" style="width: 178px; height: 178px; left: 44px; top: 262px; transform: rotate(-14deg); background: linear-gradient(135deg, rgba(255, 255, 255, .78) 0%, rgba(255, 255, 255, .3) 40%, rgba(255, 255, 255, .2) 62%, rgba(255, 255, 255, .46) 100%); box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px rgba(0, 0, 0, .07), inset 0 0 26px rgba(255, 255, 255, .6);">
+    <div class="logo" style="width: 80%;"><img src="light-orange.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+
+  <!-- sticker cut to the outline of the logo: the big one in the middle -->
+  <div class="label cut" style="width: 474px; left: 206px; top: 150px; aspect-ratio: 1012 / 410; transform: rotate(-5deg);">
+    <img src="contour-white.png" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%;">
+    <div class="logo" style="position: absolute; left: 3.953%; top: 9.756%; width: 92.095%;"><img src="light-orange.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+
+  <!-- orange seal with a scalloped edge -->
+  <div class="label drawn" style="width: 172px; height: 172px; left: 214px; top: 348px; transform: rotate(-9deg);">
+    <svg viewBox="-100 -100 200 200"><path data-scallop fill="#F6921E"/><circle r="80" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/></svg>
+    <div class="logo" style="width: 70%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+
+  <!-- white ticket-shaped label with an orange line -->
+  <div class="label drawn" style="width: 226px; height: 136px; left: 394px; top: 362px; transform: rotate(-7deg);">
+    <svg viewBox="0 0 226 136"><path data-ticket="0" fill="#fff"/><path data-ticket="9" fill="none" stroke="#F6921E" stroke-width="3.2"/></svg>
+    <div class="logo" style="width: 66%;"><img src="light-orange.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+
+  <!-- brown kraft paper label -->
+  <div class="label kraft" style="width: 150px; height: 186px; left: 630px; top: 296px; border-radius: 22px; transform: rotate(9deg);">
+    <span class="frame" style="inset: 10px; border-radius: 14px;"></span>
+    <div class="logo" style="width: 76%;"><img src="light-brown.png" alt=""><img src="dark-brown.png" alt=""></div>
+  </div>
+</div>
+
+<script>
+  // the drawn shapes of #all
+  // a circle whose edge waves in and out: n waves, radius R, depth a
+  const scallop = (n, R, a) => {
+    let d = '';
+    for (let i = 0, steps = n * 24; i <= steps; i++) {
+      const t = (i / steps) * Math.PI * 2, r = R + a * Math.cos(n * t);
+      d += (i ? 'L' : 'M') + (r * Math.cos(t)).toFixed(2) + ' ' + (r * Math.sin(t)).toFixed(2);
+    }
+    return d + 'Z';
+  };
+  // a ticket: a rounded box (w x h, corners r) with a round bite (radius n) out of the middle of each short side;
+  // inset > 0 gives the same outline that far inside it, for the printed line
+  const ticket = (w, h, r, n, inset) => {
+    const x0 = inset, y0 = inset, x1 = w - inset, y1 = h - inset, c = Math.max(r - inset, 3), cy = h / 2;
+    const R = n + inset, k = Math.sqrt(R * R - inset * inset);
+    return `M${x0 + c} ${y0}H${x1 - c}A${c} ${c} 0 0 1 ${x1} ${y0 + c}V${cy - k}A${R} ${R} 0 0 0 ${x1} ${cy + k}V${y1 - c}A${c} ${c} 0 0 1 ${x1 - c} ${y1}H${x0 + c}A${c} ${c} 0 0 1 ${x0} ${y1 - c}V${cy + k}A${R} ${R} 0 0 0 ${x0} ${cy - k}V${y0 + c}A${c} ${c} 0 0 1 ${x0 + c} ${y0}Z`;
+  };
+  document.querySelectorAll('[data-scallop]').forEach((path) => path.setAttribute('d', scallop(16, 93, 5)));
+  document.querySelectorAll('[data-ticket]').forEach((path) => path.setAttribute('d', ticket(226, 136, 18, 13, Number(path.dataset.ticket))));
+</script>
 
 </body>
 </html>

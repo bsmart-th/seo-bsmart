@@ -1,4 +1,5 @@
 // Everything the admin can edit. Fields here must match src/content.config.ts.
+import { MATERIALS, SHAPES } from '../../lib/labels/catalog';
 import type { CollectionDef, Data, Field, SingletonDef, TextField } from './types';
 
 const SLUG_PATTERN: [string, string] = ['^[a-z0-9]+(-[a-z0-9]+)*$', 'ใช้ได้เฉพาะ a-z ตัวเล็ก 0-9 และขีด (-) เช่น choose-storefront-sign'];
@@ -170,8 +171,8 @@ const home: SingletonDef = {
       ],
     },
     {
-      type: 'list', name: 'featuredWork', label: 'ผลงานเด่น (รูปที่ช่องหมวดบริการในหน้าแรกเลื่อนไปดู)',
-      hint: 'รูปจะไปอยู่ในช่องของหมวดที่บริการนั้นสังกัด ต่อจากรูปปกของหมวด แนะนำหมวดละ 3–5 รูป (แสดงสูงสุด 6 รูปต่อหมวด) เลือกรูปที่ไม่มีตัวหนังสือหรือโลโก้ฝังอยู่ในรูป และไม่มีขอบขาว',
+      type: 'list', name: 'featuredWork', label: 'ผลงานเด่น (รูปบนการ์ดบริการในหน้าแรก และรูปชุดแรกของหน้าผลงาน)',
+      hint: 'ในหน้าแรก การ์ดของแต่ละบริการใช้รูปแรกที่เลือกไว้ที่นี่ บริการที่ไม่ได้เลือกไว้จะใช้รูปผลงานล่าสุดของบริการนั้น รูปในรายการนี้ยังขึ้นเป็นชุดแรกในหน้าผลงานด้วย เลือกรูปที่ไม่มีตัวหนังสือหรือโลโก้ฝังอยู่ในรูป และไม่มีขอบขาว',
       fields: [
         { type: 'relation', name: 'service', label: 'บริการ', collection: 'services' },
         { type: 'image', name: 'image', label: 'รูป' },
@@ -204,10 +205,21 @@ const home: SingletonDef = {
     },
     {
       type: 'list', name: 'labelShots', label: 'รูปในช่องสั่งฉลาก (เลื่อนดูได้)', optional: true, bulkImage: 'image',
-      hint: 'ใช้รูปสินค้าที่ตัดพื้นหลังออกแล้ว (ไฟล์ PNG หรือ WebP พื้นใส) รูปจะวางบนพื้นสีเทาอ่อนของช่อง ถ้าไม่ใส่รูป ช่องนี้จะแสดงแต่ข้อความกับตัวเช็กราคา',
+      hint: 'ใช้รูปสินค้าที่ตัดพื้นหลังออกแล้ว (ไฟล์ PNG หรือ WebP พื้นใส) รูปจะวางบนพื้นสีส้มอ่อนของช่อง รูปแรกคือรูปที่ลูกค้าเห็นตอนเปิดหน้า (ตอนนี้เป็นรูปรวมฉลากทุกแบบ) ถ้าไม่ใส่รูป ช่องนี้จะแสดงแต่ข้อความกับตัวเช็กราคา',
       fields: [
         { type: 'image', name: 'image', label: 'รูป' },
         { type: 'string', name: 'alt', label: 'คำอธิบายรูป', optional: true, hint: 'ไม่แสดงบนหน้าเว็บ ใช้บอก Google และโปรแกรมอ่านหน้าจอว่ารูปคืออะไร' },
+        { type: 'string', name: 'name', label: 'ชื่อในแถวรูปแบบฉลาก', optional: true, hint: 'เช่น วงกลม ใส คราฟท์ ถ้าเว้นว่าง รูปนี้จะไม่ขึ้นในแถวรูปแบบฉลากใต้ช่องสั่งฉลาก' },
+        {
+          type: 'select', name: 'material', label: 'รูปนี้เป็นวัสดุ', optional: true, default: '',
+          hint: 'เมื่อลูกค้าเลือกวัสดุนี้ในตัวเช็กราคา รูปนี้จะเลื่อนขึ้นมาให้ดู พร้อมชื่อวัสดุและคำอธิบายสั้นๆ ใต้รูป ตอนยังไม่ได้เลือกวัสดุ หรือวัสดุที่ยังไม่มีรูป จะแสดงรูปแรกที่ไม่ได้ระบุวัสดุ (รูปรวม)',
+          options: [{ label: '— ไม่ระบุ —', value: '' }, ...MATERIALS.map((m) => ({ label: m.name, value: m.id }))],
+        },
+        {
+          type: 'select', name: 'shape', label: 'รูปนี้เป็นรูปทรง', optional: true, default: '',
+          hint: 'ใช้เมื่อวัสดุเดียวกันมีหลายรูป: ลูกค้าเลือกรูปทรงไหน รูปของรูปทรงนั้นจะขึ้นมา และใช้เลือกรูปทรงไว้ให้เมื่อกดจากแถวรูปแบบฉลาก',
+          options: [{ label: '— ไม่ระบุ —', value: '' }, ...SHAPES.map((s) => ({ label: s.name, value: s.id }))],
+        },
       ],
     },
     { type: 'image', name: 'aboutImage', label: 'รูปร้าน (ส่วนติดต่อท้ายทุกหน้า และหน้าเกี่ยวกับเรา)' },

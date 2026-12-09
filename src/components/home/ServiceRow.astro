@@ -1,0 +1,83 @@
+---
+// One row of the services on the home page: the category's name, a link to all of it, and a card for each of
+// its services (the service's photo with its name on it). The row slides sideways when it is longer than the screen.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { categoryUrl, serviceUrl, type Category, type Service } from '../../lib/services';
+
+interface Props {
+  category: Category;
+  cards: { service: Service; photo: ImageMetadata }[];
+}
+
+const { category, cards } = Astro.props;
+const titleId = `services-${category.id}`;
+---
+<section class="service-row" aria-labelledby={titleId} data-service-row>
+  <div class="head">
+    <h2 class="display" id={titleId}>{category.data.name}</h2>
+    <a class="more-link" href={categoryUrl(category.id)} aria-label={`ดู${category.data.name}ทั้งหมด`}>ดูทั้งหมด&nbsp;›</a>
+  </div>
+  <div class="slider">
+    <ul class="track">
+      {cards.map(({ service, photo }) => (
+        <li>
+          <a class="card" href={serviceUrl(service.id)}>
+            <Image src={photo} alt={`ผลงาน${service.data.name} บี-สมาร์ท`} widths={[200, 340, 480, 680]} sizes="(max-width: 830px) 168px, 21vw" />
+            <span>{service.data.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <!-- Shown by the script of ServiceRows, each only while there is more of the row its way -->
+    <button type="button" class="arrow back" data-step="-1" aria-label="เลื่อนกลับ" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
+    <button type="button" class="arrow forth" data-step="1" aria-label="เลื่อนไปต่อ" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
+  </div>
+</section>
+
+<style>
+  /* --side: the space beside the home page's tiles, so the name and the first card line up with them
+     while the cards run on to the edge of the screen.
+     --card-w: four and a half cards between the first card's edge and the edge of the screen, the half card
+     saying there is more. Never narrower than 168px (a phone shows two and a bit) nor wider than 340px. */
+  .service-row {
+    --side: max(14px, calc((100% - var(--wide)) / 2));
+    --gap: 14px;
+    --card-w: clamp(168px, calc((100vw - max(14px, (100vw - var(--wide)) / 2) - 4 * var(--gap)) / 4.5), 340px);
+  }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin-bottom: 18px; padding-inline: var(--side); }
+  h2 { font-size: 34px; }
+
+  .slider { position: relative; }
+  /* a little room above and below, so a card's focus ring is not cut off by the sliding box */
+  .track {
+    list-style: none; margin: -8px 0; padding: 8px var(--side);
+    display: grid; grid-auto-flow: column; grid-auto-columns: var(--card-w); gap: var(--gap);
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--side); scrollbar-width: none;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  li { scroll-snap-align: start; }
+
+  .card { position: relative; display: block; aspect-ratio: 5 / 6; border-radius: var(--radius-card); overflow: hidden; background: var(--gray); color: #fff; text-decoration: none; }
+  .card :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+  .card:hover :global(img) { transform: scale(1.05); }
+  /* a dark wash under the name, so it reads on any photo */
+  .card::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .5) 60%, rgba(0, 0, 0, .8) 100%); }
+  .card span { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 12px; font-size: 17px; font-weight: 600; line-height: 1.35; text-shadow: 0 1px 8px rgba(0, 0, 0, .45); }
+
+  .arrow { position: absolute; z-index: 2; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .95); color: var(--ink); box-shadow: 0 4px 16px rgba(0, 0, 0, .24); cursor: pointer; }
+  .arrow:hover { background: #fff; }
+  .arrow[hidden] { display: none; }
+  .arrow svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .back { left: calc(var(--side) + 12px); }
+  .forth { right: calc(var(--side) + 12px); }
+
+  /* phones: swipe; the arrows would only cover the photos */
+  @media (max-width: 700px) {
+    .service-row { --side: 10px; --gap: 10px; }
+    .head { margin-bottom: 14px; }
+    h2 { font-size: 26px; }
+    .card span { left: 12px; right: 12px; bottom: 10px; font-size: 15.5px; }
+    .arrow { display: none; }
+  }
+</style>

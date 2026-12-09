@@ -145,15 +145,33 @@ const home = defineCollection({
       heroVideo: z.string().default(''),
       heroSlides: z.array(z.object({ image: image(), position: z.string().default('50% 50%') })).min(1),
       stats: z.array(z.object({ value: z.string(), suffix: z.string().default(''), label: z.string() })),
-      /** Photos the service tiles of the home page slide through; each goes to the tile of its service's category */
+      /** The shop's picks: the photo on a service's card on the home page (first pick of that service), and the first photos of the work page */
       featuredWork: z.array(z.object({ service: reference('services'), image: image() })),
       whyTiles: z.array(
         z.object({ icon: z.enum(ICONS), line1: z.string(), line2: z.string().default(''), image: image() }),
       ),
       /** Client logos, shown in grey under the numbers; the section is hidden while this is empty */
       clients: z.array(z.object({ name: z.string(), logo: image() })).default([]),
-      /** Product photos in the label tile of the home page: cut-outs with a transparent background */
-      labelShots: z.array(z.object({ image: image(), alt: z.string().default('') })).default([]),
+      /**
+       * Product photos in the label tile of the home page: cut-outs with a transparent background. The first one
+       * is on show when the page opens (the picture of every kind together).
+       * `name` puts the photo in the row of label kinds under the tile. `material` and `shape` say what the photo
+       * shows (ids from lib/labels/catalog.ts): the photo comes up when a visitor picks that material in the price
+       * check, with the material's name and hint under it (`shape` chooses among the photos of one material; no
+       * material picked, or one with no photo, brings back the first photo that has no material), and its kind
+       * opens the order page with both chosen.
+       */
+      labelShots: z
+        .array(
+          z.object({
+            image: image(),
+            alt: z.string().default(''),
+            name: z.string().default(''),
+            material: z.string().default(''),
+            shape: z.string().default(''),
+          }),
+        )
+        .default([]),
       aboutImage: image(),
       /** Optional YouTube link shown on the about page */
       aboutVideo: z.string().default(''),

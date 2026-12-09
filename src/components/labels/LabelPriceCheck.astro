@@ -1,17 +1,18 @@
 ---
 // PROTOTYPE numbers (see lib/labels/catalog.ts). The price check card in the label tile of the home page:
 // pick the material, shape, size and quantity, see the price at once, and "สั่งเลย" carries the values to the order page.
+// No material is picked at first: the price waits for one (and the tile shows the picture of every kind meanwhile).
 import { DEFAULT_REQUEST, LABEL_ORDER_URL, MATERIALS } from '../../lib/labels/catalog';
-import { formatNumber, quoteLabel } from '../../lib/labels/quote';
 
-const first = quoteLabel(DEFAULT_REQUEST);
-const quote = first.ok ? first.quote : null;
+/** Shown in place of the price until a material is picked */
+const ASK = 'เลือกวัสดุเพื่อดูราคา';
 ---
 <form class="price-check" action={LABEL_ORDER_URL} method="get" aria-label="เช็กราคาฉลากสินค้า" data-label-check>
   <label class="field">
     <span>วัสดุ</span>
     <select name="m">
-      {MATERIALS.map((m) => <option value={m.id} selected={m.id === DEFAULT_REQUEST.materialId}>{m.name}</option>)}
+      <option value="" selected>เลือกวัสดุ</option>
+      {MATERIALS.map((m) => <option value={m.id}>{m.name}</option>)}
     </select>
   </label>
 
@@ -43,8 +44,8 @@ const quote = first.ok ? first.quote : null;
 
   <p class="price" aria-live="polite">
     <span>ราคาประมาณ</span>
-    <b data-total>{quote ? `${formatNumber(quote.total)} บาท` : '–'}</b>
-    <small data-detail>{quote && `${formatNumber(quote.piecesPerSheet)} ดวงต่อแผ่น · ใช้ ${formatNumber(quote.sheets)} แผ่น`}</small>
+    <b data-total data-ask={ASK} class="ask">{ASK}</b>
+    <small data-detail></small>
   </p>
   <button class="btn btn-solid" type="submit">สั่งเลย</button>
 </form>
@@ -55,12 +56,17 @@ const quote = first.ok ? first.quote : null;
 
   const form = document.querySelector<HTMLFormElement>('[data-label-check]');
   if (form) {
-    const total = form.querySelector('[data-total]')!;
+    const total = form.querySelector<HTMLElement>('[data-total]')!;
     const detail = form.querySelector('[data-detail]')!;
     const update = () => {
       syncShape(form);
-      const result = quoteLabel(readRequest(form));
-      if (result.ok) {
+      const request = readRequest(form);
+      const result = request.materialId ? quoteLabel(request) : null;
+      total.classList.toggle('ask', !result);
+      if (!result) {
+        total.textContent = total.dataset.ask!;
+        detail.textContent = '';
+      } else if (result.ok) {
         const { quote } = result;
         total.textContent = `${formatNumber(quote.total)} บาท`;
         detail.textContent = `${formatNumber(quote.piecesPerSheet)} ดวงต่อแผ่น · ใช้ ${formatNumber(quote.sheets)} แผ่น`;
@@ -70,6 +76,8 @@ const quote = first.ok ? first.quote : null;
       }
     };
     form.addEventListener('input', update);
+    // also when a browser brings the page back with the earlier choices still in the form
+    addEventListener('pageshow', update);
     update();
   }
 </script>
@@ -110,6 +118,9 @@ const quote = first.ok ? first.quote : null;
   .rule { flex: 0 0 calc(100% - 28px); height: 1px; margin: 0 14px; background: #e8e8ed; }
   .price { display: grid; margin: 0; padding: 0 14px; }
   .price b { font-size: 30px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+  /* the words that stand in for the price: smaller, in a line as tall as the price so nothing moves when it comes */
+  .price b.ask { font-size: 20px; font-weight: 600; line-height: 37.5px; }
+  .price small { min-height: 1.5em; }
   .btn { margin: 0 12px 0 auto; padding: 0 28px; }
 
   /* When the four fields no longer fit in one row: two by two */

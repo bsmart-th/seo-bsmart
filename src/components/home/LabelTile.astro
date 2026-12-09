@@ -1,20 +1,25 @@
 ---
 // The label tile on the home page: words and the price check on the left; on the right, product photos
-// with their backgrounds cut away, one at a time (swipe, or use the arrows and dots).
-// Photos: หลังบ้าน → หน้าแรก → รูปในช่องสั่งฉลาก.
+// with their backgrounds cut away, one at a time (swipe, or use the arrows and dots). The first is the one a
+// visitor sees on arriving: the picture of every kind together.
+// Picking a material in the price check brings up the photo of that material, which has the material's name
+// and a few words about it underneath.
+// Photos, and what each one shows: หลังบ้าน → หน้าแรก → รูปในช่องสั่งฉลาก.
 import { Image } from 'astro:assets';
 import LabelPriceCheck from '../labels/LabelPriceCheck.astro';
+import { MATERIALS } from '../../lib/labels/catalog';
 import { getHome } from '../../lib/settings';
 
 const { labelShots } = await getHome();
 /** Cut-outs are shown at their own size at most, so a small photo is never blown up and blurred */
 const MAX_SHOT_WIDTH = 640;
+const shots = labelShots.map((shot) => ({ ...shot, of: MATERIALS.find((material) => material.id === shot.material) }));
 ---
 <article class:list={['label-tile', { 'no-shots': labelShots.length === 0 }]}>
   <div class="copy">
     <span class="badge">ใหม่</span>
     <h2 class="display">ฉลากสินค้า<br />สั่งออนไลน์ได้แล้ว</h2>
-    <p>ใส่ขนาดและจำนวน รู้ราคาทันที</p>
+    <p><span>หลากหลายรูปแบบ</span> <span>คุณภาพงานพิมพ์ระดับมืออาชีพ</span></p>
     <LabelPriceCheck />
     <a class="more-link" href="/services/labels-stickers/">อ่านเรื่องฉลากสินค้า&nbsp;›</a>
   </div>
@@ -22,10 +27,11 @@ const MAX_SHOT_WIDTH = 640;
   {labelShots.length > 0 && (
     <div class="shots-box" data-slider>
       <div class="shots" tabindex="0" aria-label="ตัวอย่างฉลากสินค้า เลื่อนดูได้">
-        {labelShots.map((shot, i) => (
-          <div class="shot">
+        {shots.map((shot, i) => (
+          <figure class="shot" data-material={shot.material || undefined} data-shape={shot.shape || undefined}>
             <Image src={shot.image} alt={shot.alt} width={Math.min(shot.image.width, MAX_SHOT_WIDTH)} densities={[1, 2]} loading={i === 0 ? 'eager' : 'lazy'} />
-          </div>
+            {shot.of && <figcaption><strong>{shot.of.name}</strong> <span>{shot.of.hint}</span></figcaption>}
+          </figure>
         ))}
       </div>
       {labelShots.length > 1 && (
@@ -61,27 +67,62 @@ const MAX_SHOT_WIDTH = 640;
       if (event.key === 'ArrowLeft') show(current() - 1);
     });
     shots.addEventListener('scroll', () => dots.forEach((dot, index) => dot.classList.toggle('on', index === current())), { passive: true });
+
+    // The price check beside the photos: the photo follows the material picked there and, among the photos of
+    // that material, the shape picked. m = material, s = shape (the field names of the label forms).
+    // With no material picked, or one that has no photo, the first photo that is not of one material comes back:
+    // the opening picture.
+    const form = slider.closest('.label-tile')?.querySelector('form');
+    if (form) {
+      const follow = () => {
+        const picked = new FormData(form);
+        const photos = [...shots.children] as HTMLElement[];
+        const ofMaterial = photos.filter((photo) => photo.dataset.material === picked.get('m'));
+        const photo = ofMaterial.find((one) => one.dataset.shape === picked.get('s')) ?? ofMaterial[0] ?? photos.find((one) => !one.dataset.material);
+        if (photo) show(photos.indexOf(photo));
+      };
+      form.addEventListener('change', (event) => {
+        const { name } = event.target as HTMLInputElement;
+        // the shape only chooses among the photos of a material: before a material is picked it moves nothing
+        if (name === 'm' || (name === 's' && new FormData(form).get('m'))) follow();
+      });
+      // a browser that brings the page back with an earlier choice still in the form
+      addEventListener('pageshow', () => new FormData(form).get('m') && follow());
+    }
   }
 </script>
 
 <style>
   .label-tile {
     display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); height: 560px;
-    border-radius: var(--radius); overflow: hidden; background: var(--gray);
+    border-radius: var(--radius); overflow: hidden;
+    /* a warm, soft ground: two glows behind the photos over a pale orange wash */
+    background:
+      radial-gradient(58% 78% at 76% 52%, rgba(255, 208, 160, .6), transparent 72%),
+      radial-gradient(46% 60% at 100% 100%, rgba(255, 190, 130, .35), transparent 70%),
+      linear-gradient(115deg, #FFFAF5 0%, #FFF1E3 100%);
   }
   .no-shots { grid-template-columns: minmax(0, 760px); justify-content: center; }
   .copy { align-self: center; min-width: 0; padding: 0 52px 0 60px; }
   .badge { display: inline-block; margin-bottom: 14px; padding: 2px 14px; border-radius: 999px; background: var(--orange); font-size: 18px; font-weight: 600; line-height: 1.45; }
   h2 { font-size: 44px; }
   .copy > p { margin: 8px 0 28px; font-size: 21px; line-height: 1.45; color: var(--muted); }
+  /* each phrase stays whole: a narrow screen breaks the line between the two, never inside one */
+  .copy > p span { display: inline-block; }
   .more-link { margin-top: 18px; }
 
   .shots-box { position: relative; min-width: 0; min-height: 0; }
   .shots { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .shots::-webkit-scrollbar { display: none; }
-  .shot { flex: 0 0 100%; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 30px 56px 78px 8px; }
+  /* room on both sides: the photo's shadow has faded out before the edge of the box, which would cut it off in a line */
+  /* under the photo there is room for the line about its material, kept empty on the photos that have none */
+  .shot { position: relative; flex: 0 0 100%; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; min-height: 0; margin: 0; padding: 30px 40px 104px; }
   .shot :global(img) { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 26px 32px rgba(0, 0, 0, .2)); }
-  .shot-nav { position: absolute; left: 0; right: 48px; bottom: 22px; display: flex; align-items: center; justify-content: center; gap: 16px; }
+  figcaption { position: absolute; left: 20px; right: 20px; bottom: 70px; font-size: 16px; line-height: 1.4; text-align: center; color: var(--muted); }
+  /* the name and the words about it each stay whole: a narrow screen puts the words on a second line */
+  figcaption strong, figcaption span { display: inline-block; }
+  figcaption strong { margin-right: 4px; font-weight: 600; color: var(--ink); }
+  .shot-nav { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; align-items: center; justify-content: center; gap: 16px; }
   .arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .07); color: var(--ink); cursor: pointer; }
   .arrow:hover { background: rgba(0, 0, 0, .13); }
   .arrow svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -102,8 +143,9 @@ const MAX_SHOT_WIDTH = 640;
     .badge { margin-bottom: 12px; font-size: 16px; }
     h2 { font-size: 32px; }
     .copy > p { margin-bottom: 22px; font-size: 18px; }
-    .shots-box { height: 350px; }
-    .shot { padding: 4px 28px 66px; }
-    .shot-nav { right: 0; bottom: 18px; }
+    .shots-box { height: 380px; }
+    .shot { padding: 4px 28px 96px; }
+    figcaption { left: 16px; right: 16px; bottom: 64px; font-size: 15px; }
+    .shot-nav { bottom: 18px; }
   }
 </style>

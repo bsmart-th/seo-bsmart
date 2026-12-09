@@ -12,7 +12,7 @@
   --font-body: "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --wrap: 1260px;          /* text and card grids */
-  --wide: 1396px;          /* the photo tiles on the home page */
+  --wide: 1396px;          /* the tiles and the service rows on the home page */
   --header-h: 56px;
   --radius: 28px;          /* tiles and large photos */
   --radius-card: 20px;

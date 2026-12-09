@@ -1,10 +1,11 @@
 ---
-// Home page: who we are → order labels online → one photo tile per kind of work → numbers and clients → contact.
+// Home page: who we are → order labels online → the services, a row of cards per category → numbers and clients → contact.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Ribbon from '../components/layout/Ribbon.astro';
 import Hero from '../components/home/Hero.astro';
 import LabelTile from '../components/home/LabelTile.astro';
-import ServiceTiles from '../components/home/ServiceTiles.astro';
+import LabelTypes from '../components/home/LabelTypes.astro';
+import ServiceRows from '../components/home/ServiceRows.astro';
 import Stats from '../components/home/Stats.astro';
 import ClientLogos from '../components/home/ClientLogos.astro';
 import ContactPanel from '../components/shared/ContactPanel.astro';
@@ -20,8 +21,9 @@ const text = await getPageText('home');
   <Hero />
   <div class="tiles wrap-wide">
     <LabelTile />
-    <ServiceTiles />
+    <LabelTypes />
   </div>
+  <ServiceRows />
   <Stats />
   <ClientLogos />
   <ContactPanel />
