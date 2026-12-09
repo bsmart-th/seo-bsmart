@@ -16,7 +16,7 @@ const image = await getServiceCover(service);
 ---
 <a class="service-card" href={serviceUrl(service.id)}>
   <div class="thumb">
-    <Image src={image} alt={`ผลงาน${service.data.name} บี-สมาร์ท พิษณุโลก`} widths={[360, 560]} sizes="(max-width: 600px) 100vw, (max-width: 1080px) 50vw, 380px" />
+    <Image src={image} alt={`ผลงาน${service.data.name} บี-สมาร์ท`} widths={[360, 560]} sizes="(max-width: 600px) 100vw, (max-width: 1080px) 50vw, 380px" />
   </div>
   <div class="text">
     <Tag class="name">{service.data.name}</Tag>

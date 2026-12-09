@@ -54,7 +54,7 @@ const text = await getPageText('contact');
           <a class="map-link" href={site.mapUrl} target="_blank" rel="noopener"><Icon name="pin" size={18} />เปิดใน Google Maps</a>
         </div>
       </div>
-      <iframe class="map" src={mapEmbedUrl(site)} title={`แผนที่${site.nameTh} ${site.address.province}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <iframe class="map" src={mapEmbedUrl(site)} title={`แผนที่${site.nameTh}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     </div>
   </section>
 

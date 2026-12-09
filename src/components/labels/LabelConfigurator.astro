@@ -5,6 +5,9 @@
 import Icon from '../ui/Icon.astro';
 import LabelSummary from './LabelSummary.astro';
 import { CUTS, MATERIALS, SHAPES } from '../../lib/labels/catalog';
+import { getSite } from '../../lib/settings';
+
+const site = await getSite();
 ---
 <form class="label-order" data-label-order novalidate>
   <section class="step">
@@ -95,7 +98,7 @@ import { CUTS, MATERIALS, SHAPES } from '../../lib/labels/catalog';
     <div class="options two">
       <label class="option">
         <input class="sr-only" type="radio" name="receive" value="pickup" checked />
-        <span class="box"><strong>รับเองที่ร้าน</strong><small>บี-สมาร์ท พิษณุโลก</small></span>
+        <span class="box"><strong>รับเองที่ร้าน</strong><small>{site.address.street} {site.address.province}</small></span>
       </label>
       <label class="option">
         <input class="sr-only" type="radio" name="receive" value="post" />

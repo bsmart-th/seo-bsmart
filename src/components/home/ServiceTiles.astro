@@ -40,7 +40,7 @@ const tiles = await Promise.all(
   {tiles.map(({ id, data, more }) => (
     <article class="tile" data-tile>
       <div class="photos">
-        <Image src={data.cover} alt={`ผลงาน${data.name} บี-สมาร์ท พิษณุโลก`} widths={widths} sizes={sizes} />
+        <Image src={data.cover} alt={`ผลงาน${data.name} บี-สมาร์ท`} widths={widths} sizes={sizes} />
         {more.map((photo) => <img data-src={photo.src} data-srcset={photo.srcset} sizes={sizes} width={photo.width} height={photo.height} alt="" />)}
       </div>
       <!-- Makes the whole photo clickable. Hidden from keyboards and screen readers: "ดูบริการ" below is the same link. -->

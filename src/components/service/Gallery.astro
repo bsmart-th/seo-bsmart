@@ -22,7 +22,7 @@ const items = await Promise.all(
   shown.map(async ({ image, alt }, i) => ({
     image,
     full: (await getImage({ src: image, format: 'webp' })).src,
-    alt: alt || `${name} ผลงานบี-สมาร์ท พิษณุโลก ภาพที่ ${i + 1}`,
+    alt: alt || `${name} ผลงานบี-สมาร์ท ภาพที่ ${i + 1}`,
     big: hasBig && i === 0,
   })),
 );

@@ -6,7 +6,7 @@ import { getPageText } from '../../lib/settings';
 const text = await getPageText('home');
 ---
 <section class="hero">
-  <!-- The small line is part of the H1, so the heading names the shop and the city for search engines -->
+  <!-- The small line is part of the H1, so the heading names the shop for search engines -->
   <h1><span class="eyebrow">{text.eyebrow}</span> <span class="title">{text.h1}</span></h1>
   <p class="lead">{text.summary}</p>
   <ContactButtons />
@@ -17,13 +17,14 @@ const text = await getPageText('home');
   h1 { margin: 0; font-weight: inherit; }
   .eyebrow { display: block; margin: 0; font-size: 21px; line-height: 1.45; }
   .title { display: block; max-width: 11em; margin: 4px auto 10px; font-size: 66px; font-weight: 700; line-height: 1.16; letter-spacing: -.01em; text-wrap: balance; }
-  .lead { margin: 0 0 24px; line-height: 1.45; text-wrap: balance; }
+  /* the line under the headline: large but regular weight */
+  .lead { margin: 0 0 30px; font-size: 32px; font-weight: 400; line-height: 1.4; letter-spacing: -.005em; color: var(--ink); text-wrap: balance; }
   .hero :global(.btn-row) { justify-content: center; }
   @media (max-width: 700px) {
     .hero { width: calc(100% - 20px); margin-top: 10px; padding: 36px 18px 34px; }
     .eyebrow { font-size: 18px; }
     .title { font-size: 40px; line-height: 1.2; }
-    .lead { margin-bottom: 20px; font-size: 18px; }
+    .lead { margin-bottom: 24px; font-size: 22px; }
     .hero :global(.btn-row) { gap: 10px; }
     .hero :global(.btn) { height: 46px; padding: 0 20px; font-size: 17px; }
   }
