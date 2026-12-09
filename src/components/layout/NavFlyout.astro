@@ -1,0 +1,65 @@
+---
+// The menu of one header item. Wide screens: a panel across the page, right under the header, that slides open
+// (Header.astro sets .is-open on the item). The first group is the main one, in large type.
+// Phones: only the first group, as a plain list under its item in the menu.
+import type { NavGroup } from '../../lib/navigation';
+
+interface Props {
+  groups: NavGroup[];
+}
+
+const { groups } = Astro.props;
+---
+<div class="flyout">
+  <div class="clip">
+    <div class="groups">
+      {groups.map((group, i) => (
+        <div class:list={['group', { large: i === 0 }]} style={`--i:${i}`}>
+          <p class="title">{group.title}</p>
+          <ul>
+            {group.links.map((link) => (
+              <li>
+                <a href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener' : undefined}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  ul { list-style: none; margin: 0; padding: 0; }
+  a { display: block; text-decoration: none; }
+
+  @media (min-width: 901px) {
+    /* the row grows from nothing to the height of the groups; .clip hides them until then */
+    .flyout {
+      position: absolute; z-index: 1; top: 100%; left: 0; right: 0; display: grid; grid-template-rows: 0fr; visibility: hidden; background: #fff;
+      transition: grid-template-rows .34s cubic-bezier(.4, 0, .6, 1), visibility 0s .34s;
+    }
+    .clip { min-height: 0; overflow: hidden; }
+    .groups { display: flex; gap: 76px; width: min(var(--wrap), 100% - 44px); margin-inline: auto; padding: 38px 0 68px; }
+    .group { opacity: 0; transform: translateY(-8px); transition: opacity .18s, transform .18s; }
+    .title { margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+    a { padding: 5px 0; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--ink); }
+    a:hover { color: var(--orange-text); }
+    .large { min-width: 280px; }
+    .large a { padding: 4px 0; font-size: 26px; line-height: 1.35; letter-spacing: -.01em; }
+
+    :global(.has-menu.is-open) .flyout { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+    /* each group comes in a moment after the one before it */
+    :global(.has-menu.is-open) .group { opacity: 1; transform: none; transition-duration: .32s; transition-delay: calc(.1s + var(--i) * .05s); }
+  }
+
+  @media (max-width: 900px) {
+    .group:not(.large), .title { display: none; }
+    ul { padding: 0 0 6px 14px; }
+    a { padding: 6px 0; font-size: 16px; color: var(--muted); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flyout, .group { transition: none !important; }
+  }
+</style>

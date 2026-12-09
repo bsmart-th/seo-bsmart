@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Button from '../ui/Button.astro';
+import NavFlyout from './NavFlyout.astro';
 import logo from '../../assets/brand/logo.webp';
 import { getMainNav } from '../../lib/navigation';
 import { getSite } from '../../lib/settings';
@@ -18,13 +19,9 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && path.
     <nav class="main-nav" aria-label="เมนูหลัก">
       <ul>
         {mainNav.map((item) => (
-          <li class:list={{ 'has-sub': item.children }}>
+          <li class:list={{ 'has-menu': item.menu }}>
             <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
-            {item.children && (
-              <ul class="sub">
-                {item.children.map((child) => <li><a href={child.href}>{child.label}</a></li>)}
-              </ul>
-            )}
+            {item.menu && <NavFlyout groups={item.menu} />}
           </li>
         ))}
       </ul>
@@ -33,6 +30,8 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && path.
     <Button href={site.line} class="cta" variant="ink" small external>ขอใบเสนอราคา</Button>
     <button class="nav-toggle" aria-label="เปิดเมนู" aria-expanded="false"><span></span><span></span></button>
   </div>
+  <!-- Dims and blurs the page while a menu is open under the header -->
+  <div class="curtain"></div>
 </header>
 
 <script>
@@ -44,29 +43,67 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && path.
   };
   toggle.addEventListener('click', () => setOpen(!document.body.classList.contains('nav-open')));
   document.querySelectorAll('.main-nav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+
+  // Wide screens: an item with a menu opens it as a panel under the header (NavFlyout.astro).
+  const header = document.querySelector<HTMLElement>('.site-header')!;
+  const wide = matchMedia('(min-width: 901px)');
+  const hovers = matchMedia('(hover: hover)');
+  header.querySelectorAll<HTMLElement>('.has-menu').forEach((item) => {
+    const link = item.querySelector<HTMLAnchorElement>(':scope > a')!;
+    let timer = 0;
+    const setMenu = (open: boolean, wait = 0) => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const show = open && wide.matches;
+        item.classList.toggle('is-open', show);
+        header.classList.toggle('menu-open', show);
+        link.setAttribute('aria-expanded', String(show));
+      }, wait);
+    };
+    // a short wait, so the pointer crossing the header does not flash the menu, and a slip off its edge does not close it
+    item.addEventListener('mouseenter', () => hovers.matches && setMenu(true, 90));
+    item.addEventListener('mouseleave', () => hovers.matches && setMenu(false, 180));
+    // keyboard: the menu opens when Tab reaches its item and closes when focus moves on
+    item.addEventListener('focusin', () => item.querySelector(':focus-visible') && setMenu(true));
+    item.addEventListener('focusout', (event) => !item.contains(event.relatedTarget as Node | null) && setMenu(false));
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      // focus goes back to the item, so the keyboard keeps its place when the links of the menu hide
+      if (item.contains(document.activeElement)) link.focus();
+      setMenu(false);
+    });
+    // touch: the first tap opens the menu, a second tap follows the link; a tap anywhere else closes it
+    link.addEventListener('click', (event) => {
+      if (!wide.matches || hovers.matches || item.classList.contains('is-open')) return;
+      event.preventDefault();
+      setMenu(true);
+    });
+    document.addEventListener('click', (event) => !item.contains(event.target as Node) && setMenu(false));
+    wide.addEventListener('change', () => setMenu(false));
+  });
 </script>
 
 <style>
-  .site-header {
-    position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(0, 0, 0, .08);
-    background: rgba(255, 255, 255, .82); backdrop-filter: saturate(180%) blur(20px);
+  .site-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+  /* The frosted ground is a layer of its own: with the blur on the header itself, the curtain inside it could not blur the page. */
+  .site-header::before {
+    content: ""; position: absolute; z-index: -1; inset: 0;
+    background: rgba(255, 255, 255, .82); backdrop-filter: saturate(180%) blur(20px); transition: background .3s;
   }
+  .site-header.menu-open::before { background: #fff; }
+  .curtain {
+    position: absolute; top: 100%; left: 0; right: 0; height: 0; opacity: 0; pointer-events: none;
+    background: rgba(232, 232, 237, .4); backdrop-filter: blur(20px); transition: opacity .34s, height 0s .34s;
+  }
+  .menu-open .curtain { height: 100vh; opacity: 1; transition-delay: 0s; }
   .inner { display: flex; align-items: center; gap: 28px; height: var(--header-h); }
   .brand img { height: 36px; width: auto; }
   .main-nav { margin-inline: auto; }
   .main-nav > ul { display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; }
-  .main-nav li { position: relative; }
-  .main-nav a { display: inline-flex; align-items: center; gap: 6px; padding: 16px 0; font-size: 14.5px; color: #333336; text-decoration: none; }
-  .main-nav a:hover, .main-nav a[aria-current] { color: var(--orange-text); }
-  .has-sub > a::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.4px 1.4px 0; transform: rotate(45deg); }
-  .sub {
-    position: absolute; top: 100%; left: -18px; min-width: 240px; list-style: none; margin: 0; padding: 8px;
-    border-radius: 16px; background: #fff; box-shadow: 0 18px 44px rgba(0, 0, 0, .16);
-    opacity: 0; visibility: hidden; transform: translateY(6px); transition: .2s;
-  }
-  .has-sub:hover .sub, .has-sub:focus-within .sub { opacity: 1; visibility: visible; transform: none; }
-  .sub a { display: block; padding: 9px 12px; border-radius: 10px; font-size: 15px; }
-  .sub a:hover { background: var(--gray); color: var(--ink); }
+  /* as tall as the header, so the pointer goes from an item straight into its menu */
+  .main-nav a { display: inline-flex; align-items: center; gap: 6px; height: var(--header-h); font-size: 14.5px; color: #333336; text-decoration: none; }
+  .main-nav a:hover, .main-nav a[aria-current], .is-open > a { color: var(--orange-text); }
+  .has-menu > a::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.4px 1.4px 0; transform: rotate(45deg); }
   .nav-toggle { display: none; padding: 10px 4px; border: 0; background: none; cursor: pointer; }
   .nav-toggle span { display: block; width: 20px; height: 1.6px; background: var(--ink); transition: .2s; }
   .nav-toggle span + span { margin-top: 6px; }
@@ -87,9 +124,8 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && path.
     :global(.nav-open) .nav-toggle span:nth-child(1) { transform: translateY(3.8px) rotate(45deg); }
     :global(.nav-open) .nav-toggle span:nth-child(2) { transform: translateY(-3.8px) rotate(-45deg); }
     .main-nav > ul { flex-direction: column; gap: 0; padding: 8px 20px 20px; }
-    .main-nav a { padding: 11px 0; font-size: 19px; color: var(--ink); }
-    .sub { position: static; min-width: 0; padding: 0 0 6px 14px; border-radius: 0; box-shadow: none; opacity: 1; visibility: visible; transform: none; }
-    .sub a { padding: 6px 0; font-size: 16px; color: var(--muted); }
-    .has-sub > a::after { display: none; }
+    .main-nav a { height: auto; padding: 11px 0; font-size: 19px; color: var(--ink); }
+    .has-menu > a::after { display: none; }
+    .curtain { display: none; }
   }
 </style>
