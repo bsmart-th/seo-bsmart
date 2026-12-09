@@ -20,8 +20,9 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && path.
       <ul>
         {mainNav.map((item) => (
           <li class:list={{ 'has-menu': item.menu }}>
-            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
-            {item.menu && <NavFlyout groups={item.menu} />}
+            <!-- data-bold: the same words in bold, unseen, so the item is already as wide as it gets when it turns bold -->
+            <a class:list={{ accent: item.accent }} href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}><span data-bold={item.label}>{item.label}</span></a>
+            {item.menu && <NavFlyout menu={item.menu} />}
           </li>
         ))}
       </ul>
@@ -96,21 +97,30 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && path.
     background: rgba(232, 232, 237, .4); backdrop-filter: blur(20px); transition: opacity .34s, height 0s .34s;
   }
   .menu-open .curtain { height: 100vh; opacity: 1; transition-delay: 0s; }
-  .inner { display: flex; align-items: center; gap: 28px; height: var(--header-h); }
+  .inner { display: flex; align-items: center; gap: 36px; height: var(--header-h); }
   .brand img { height: 36px; width: auto; }
-  .main-nav { margin-inline: auto; }
-  .main-nav > ul { display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; }
+  /* the items follow the logo; the button keeps the far end */
+  .main-nav { margin-right: auto; }
+  .main-nav > ul { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
   /* as tall as the header, so the pointer goes from an item straight into its menu */
-  .main-nav a { display: inline-flex; align-items: center; gap: 6px; height: var(--header-h); font-size: 14.5px; color: #333336; text-decoration: none; }
-  .main-nav a:hover, .main-nav a[aria-current], .is-open > a { color: var(--orange-text); }
-  .has-menu > a::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.4px 1.4px 0; transform: rotate(45deg); }
+  .main-nav > ul > li > a { display: inline-flex; align-items: center; gap: 7px; height: var(--header-h); font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .main-nav > ul > li > a:hover, .main-nav > ul > li > a.accent { color: var(--orange-text); }
+  /* the page you are on, and the item whose menu is open: bold, with the shop's orange along the foot of the header */
+  .main-nav > ul > li > a[aria-current], .main-nav > ul > li.is-open > a { font-weight: 700; box-shadow: inset 0 -2px 0 var(--orange); }
+  .main-nav > ul > li.is-open > a { color: var(--ink); }
+  .main-nav span { display: inline-grid; }
+  .main-nav span::after { content: attr(data-bold); grid-area: 1 / 1; height: 0; visibility: hidden; font-weight: 700; }
+  /* the small arrow of an item with a menu: down, and up while the menu is open */
+  .has-menu > a::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s, margin .2s; }
+  .has-menu.is-open > a::after { margin-top: 4px; transform: rotate(-135deg); }
   .nav-toggle { display: none; padding: 10px 4px; border: 0; background: none; cursor: pointer; }
   .nav-toggle span { display: block; width: 20px; height: 1.6px; background: var(--ink); transition: .2s; }
   .nav-toggle span + span { margin-top: 6px; }
 
   @media (max-width: 1080px) {
     .inner { gap: 18px; }
-    .main-nav > ul { gap: 20px; }
+    .main-nav > ul { gap: 18px; }
+    .main-nav > ul > li > a { font-size: 14.5px; }
   }
   @media (max-width: 900px) {
     .brand img { height: 28px; }
@@ -124,7 +134,7 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && path.
     :global(.nav-open) .nav-toggle span:nth-child(1) { transform: translateY(3.8px) rotate(45deg); }
     :global(.nav-open) .nav-toggle span:nth-child(2) { transform: translateY(-3.8px) rotate(-45deg); }
     .main-nav > ul { flex-direction: column; gap: 0; padding: 8px 20px 20px; }
-    .main-nav a { height: auto; padding: 11px 0; font-size: 19px; color: var(--ink); }
+    .main-nav > ul > li > a { height: auto; padding: 11px 0; font-size: 19px; box-shadow: none; }
     .has-menu > a::after { display: none; }
     .curtain { display: none; }
   }

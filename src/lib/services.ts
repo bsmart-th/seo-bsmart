@@ -1,4 +1,5 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { LABEL_ORDER_URL } from './labels/catalog';
 
 export type Service = CollectionEntry<'services'>;
 export type Category = CollectionEntry<'categories'>;
@@ -27,6 +28,9 @@ export async function getServicesByCategory(): Promise<{ category: Category; ser
     services: services.filter((s) => s.data.category.id === category.id),
   }));
 }
+
+/** The services a customer can order on the site, and the page each is ordered on */
+export const ORDER_ONLINE: Record<string, string> = { 'labels-stickers': LABEL_ORDER_URL };
 
 // Categories and services share the /services/ URL space; [slug].astro checks they don't collide.
 export const serviceUrl = (slug: string) => `/services/${slug}/`;

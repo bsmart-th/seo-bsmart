@@ -1,65 +1,99 @@
 ---
 // The menu of one header item. Wide screens: a panel across the page, right under the header, that slides open
-// (Header.astro sets .is-open on the item). The first group is the main one, in large type.
-// Phones: only the first group, as a plain list under its item in the menu.
-import type { NavGroup } from '../../lib/navigation';
+// (Header.astro sets .is-open on the item): a column of links per group, a link to everything under them, and a
+// card on the right. A link that can be ordered online has a "สั่งออนไลน์" tag, which goes to its order page.
+// Phones: only the titles of the groups and the link to everything, as a plain list under the item in the menu.
+import Button from '../ui/Button.astro';
+import type { NavMenu } from '../../lib/navigation';
 
 interface Props {
-  groups: NavGroup[];
+  menu: NavMenu;
 }
 
-const { groups } = Astro.props;
+const { groups, all, card } = Astro.props.menu;
 ---
 <div class="flyout">
   <div class="clip">
-    <div class="groups">
+    <div class="panel" style={`--columns:${groups.length}`}>
       {groups.map((group, i) => (
-        <div class:list={['group', { large: i === 0 }]} style={`--i:${i}`}>
-          <p class="title">{group.title}</p>
+        <div class="group part" style={`--i:${i}`}>
+          <p class="title">{group.href ? <a href={group.href}>{group.title}</a> : group.title}</p>
           <ul>
             {group.links.map((link) => (
               <li>
                 <a href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener' : undefined}>{link.label}</a>
+                {link.orderHref && <a class="tag" href={link.orderHref} aria-label={`สั่ง${link.label}ออนไลน์`}>สั่งออนไลน์</a>}
               </li>
             ))}
           </ul>
         </div>
       ))}
+      <a class="all part" href={all.href} style={`--i:${groups.length}`}>{all.label}&nbsp;›</a>
+      <aside class="card part" style={`--i:${groups.length}`}>
+        <p class="card-title">{card.title}</p>
+        <p class="card-text">{card.text}</p>
+        <Button href={card.action.href} small>{card.action.label}</Button>
+      </aside>
     </div>
   </div>
 </div>
 
 <style>
   ul { list-style: none; margin: 0; padding: 0; }
-  a { display: block; text-decoration: none; }
+  a { text-decoration: none; }
 
   @media (min-width: 901px) {
-    /* the row grows from nothing to the height of the groups; .clip hides them until then */
+    /* the row grows from nothing to the height of the panel; .clip hides the panel until then */
     .flyout {
       position: absolute; z-index: 1; top: 100%; left: 0; right: 0; display: grid; grid-template-rows: 0fr; visibility: hidden; background: #fff;
       transition: grid-template-rows .34s cubic-bezier(.4, 0, .6, 1), visibility 0s .34s;
     }
     .clip { min-height: 0; overflow: hidden; }
-    .groups { display: flex; gap: 76px; width: min(var(--wrap), 100% - 44px); margin-inline: auto; padding: 38px 0 68px; }
-    .group { opacity: 0; transform: translateY(-8px); transition: opacity .18s, transform .18s; }
-    .title { margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: var(--muted); }
-    a { padding: 5px 0; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--ink); }
-    a:hover { color: var(--orange-text); }
-    .large { min-width: 280px; }
-    .large a { padding: 4px 0; font-size: 26px; line-height: 1.35; letter-spacing: -.01em; }
+    /* the columns, with the card beside them; the link to everything sits under the columns.
+       A column is never narrower than its longest line (a name with its tag stays on one line). */
+    .panel {
+      display: grid; grid-template-columns: repeat(var(--columns), minmax(max-content, 1fr)) 270px; gap: 18px 24px; align-items: start;
+      width: min(var(--wrap), 100% - 44px); margin-inline: auto; padding: 28px 0 40px;
+    }
+    .part { opacity: 0; transform: translateY(-8px); transition: opacity .18s, transform .18s; }
+
+    .title { margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid #e8e8ed; font-size: 15.5px; font-weight: 700; line-height: 1.5; color: var(--ink); }
+    .title a { color: inherit; }
+    li { display: flex; align-items: center; column-gap: 8px; white-space: nowrap; }
+    li a:not(.tag) { padding: 3.5px 0; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+    .title a:hover, li a:not(.tag):hover, .all:hover { color: var(--orange-text); }
+    .tag { padding: 1px 7px; border-radius: 5px; background: var(--orange-soft); font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--orange-text); white-space: nowrap; }
+    .tag:hover { background: #FFE6C7; }
+
+    .all { grid-column: 1 / span var(--columns); justify-self: start; font-size: 14.5px; font-weight: 600; color: var(--orange-text); }
+    .card { grid-column: -2; grid-row: 1 / span 2; padding: 20px 20px 22px; border-radius: 14px; background: var(--gray); }
+    .card-title { margin: 0 0 6px; font-size: 16px; font-weight: 700; line-height: 1.45; color: var(--ink); }
+    .card-text { margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #424245; }
+    .card :global(.btn) { display: flex; height: 40px; font-size: 15px; }
 
     :global(.has-menu.is-open) .flyout { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
-    /* each group comes in a moment after the one before it */
-    :global(.has-menu.is-open) .group { opacity: 1; transform: none; transition-duration: .32s; transition-delay: calc(.1s + var(--i) * .05s); }
+    /* each part comes in a moment after the one before it */
+    :global(.has-menu.is-open) .part { opacity: 1; transform: none; transition-duration: .32s; transition-delay: calc(.1s + var(--i) * .05s); }
+  }
+
+  /* not wide enough for the card beside four columns: it lies across the bottom instead */
+  @media (min-width: 901px) and (max-width: 1180px) {
+    .panel { grid-template-columns: repeat(var(--columns), minmax(max-content, 1fr)); column-gap: 20px; }
+    /* width 0 + min-width 100%: the card fills the row without its long line of words widening the columns */
+    .card { grid-column: 1 / -1; grid-row: auto; width: 0; min-width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px; padding: 16px 20px; }
+    .card-title { grid-column: 1; }
+    .card-text { grid-column: 1; margin: 0; }
+    .card :global(.btn) { grid-column: 2; grid-row: 1 / span 2; }
   }
 
   @media (max-width: 900px) {
-    .group:not(.large), .title { display: none; }
-    ul { padding: 0 0 6px 14px; }
-    a { padding: 6px 0; font-size: 16px; color: var(--muted); }
+    .group ul, .card { display: none; }
+    .panel { padding: 0 0 6px 14px; }
+    .title { margin: 0; }
+    .title a, .all { display: block; padding: 6px 0; font-size: 16px; color: var(--muted); }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .flyout, .group { transition: none !important; }
+    .flyout, .part { transition: none !important; }
   }
 </style>
