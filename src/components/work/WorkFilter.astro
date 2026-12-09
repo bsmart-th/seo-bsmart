@@ -1,0 +1,22 @@
+---
+// The category chips of the work page. WorkWall.astro listens to them: data-work-filter is a category id, "" = everything.
+interface Props {
+  categories: { id: string; name: string }[];
+}
+
+const { categories } = Astro.props;
+---
+<div class="work-filter" role="group" aria-label="หมวดผลงาน">
+  <button class="chip" type="button" data-work-filter="" aria-pressed="true">ทั้งหมด</button>
+  {categories.map((category) => (
+    <button class="chip" type="button" data-work-filter={category.id} aria-pressed="false">{category.name}</button>
+  ))}
+</div>
+
+<style>
+  .work-filter { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  /* phones: the row slides sideways, out to both edges of the screen */
+  @media (max-width: 700px) {
+    .work-filter { margin-inline: -20px; padding-inline: 20px; }
+  }
+</style>

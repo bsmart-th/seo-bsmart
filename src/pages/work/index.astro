@@ -1,32 +1,20 @@
 ---
-// Portfolio: every published work item, grouped by category and service.
+// Portfolio: every published photo on one wall (WorkWall.astro), narrowed with the category chips (WorkFilter.astro).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/ui/PageHeader.astro';
-import ContactButtons from '../../components/ui/ContactButtons.astro';
 import Lightbox from '../../components/ui/Lightbox.astro';
-import Gallery from '../../components/service/Gallery.astro';
 import ContactPanel from '../../components/shared/ContactPanel.astro';
+import WorkFilter from '../../components/work/WorkFilter.astro';
+import WorkWall from '../../components/work/WorkWall.astro';
 import { breadcrumbList } from '../../lib/schema';
-import { getServicesByCategory, serviceUrl } from '../../lib/services';
-import { getPublishedWork } from '../../lib/work';
 import { getPageText } from '../../lib/settings';
+import { getWorkWall } from '../../lib/work';
 
-const [groups, work] = await Promise.all([getServicesByCategory(), getPublishedWork()]);
-const imagesFor = (serviceId: string) =>
-  work.filter((item) => item.data.service?.id === serviceId).flatMap((item) => item.data.images);
-const sections = groups
-  .map(({ category, services }) => ({
-    category,
-    services: services.map((service) => ({ service, images: imagesFor(service.id) })).filter((s) => s.images.length > 0),
-  }))
-  .filter((section) => section.services.length > 0);
-// Items not linked to a service (e.g. the old site's "ป้ายอื่นๆ") are listed at the end under their own title.
-const others = work.filter((item) => !item.data.service);
+const [wall, text] = await Promise.all([getWorkWall(), getPageText('work')]);
 const crumbs = [
   { name: 'หน้าแรก', href: '/' },
   { name: 'ผลงาน', href: '/work/' },
 ];
-const text = await getPageText('work');
 ---
 <BaseLayout
   title={text.title}
@@ -39,58 +27,11 @@ const text = await getPageText('work');
     summary={text.summary}
     breadcrumbs={crumbs}
   >
-    <ContactButtons />
+    <WorkFilter categories={wall.categories} />
   </PageHeader>
 
-  <nav class="filter light" aria-label="หมวดผลงาน">
-    <div class="wrap">
-      {sections.map(({ category }) => <a class="chip" href={`#${category.id}`}>{category.data.name}</a>)}
-      {others.length > 0 && <a class="chip" href="#others">งานอื่นๆ</a>}
-    </div>
-  </nav>
-
-  {sections.map(({ category, services }) => (
-    <section class="group light" id={category.id}>
-      <div class="wrap">
-        <h2 class="display">{category.data.name}</h2>
-        {services.map(({ service, images }) => (
-          <div class="service" id={service.id}>
-            <h3><a href={serviceUrl(service.id)}>{service.data.name}</a></h3>
-            <Gallery images={images} name={service.data.name} group={service.id} />
-          </div>
-        ))}
-      </div>
-    </section>
-  ))}
-
-  {others.length > 0 && (
-    <section class="group light" id="others">
-      <div class="wrap">
-        <h2 class="display">งานอื่นๆ</h2>
-        {others.map((item) => (
-          <div class="service">
-            {item.data.title && <h3>{item.data.title}</h3>}
-            <Gallery images={item.data.images} name={item.data.title ?? 'งานอื่นๆ'} group={item.id} />
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
+  <WorkWall wall={wall} />
 
   <ContactPanel />
   <Lightbox />
 </BaseLayout>
-
-<style>
-  .filter { position: sticky; top: var(--header-h); z-index: 10; border-bottom: 1px solid rgba(0, 0, 0, .08); background: rgba(255, 255, 255, .88); backdrop-filter: saturate(180%) blur(20px); }
-  .filter .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0; scrollbar-width: none; }
-  .group { padding: 64px 0 24px; scroll-margin-top: calc(var(--header-h) + 64px); }
-  h2 { font-size: clamp(30px, 3.4vw, 44px); margin-bottom: 24px; }
-  .service { margin-bottom: 44px; scroll-margin-top: calc(var(--header-h) + 72px); }
-  h3 { margin: 0 0 12px; font-size: 21px; font-weight: 600; }
-  h3 a { text-decoration: none; }
-  h3 a:hover { color: var(--orange-text); }
-  h3 a::after { content: " ›"; color: var(--orange-text); }
-  .service :global(.gallery) { grid-template-columns: repeat(6, 1fr); }
-  @media (max-width: 900px) { .service :global(.gallery) { grid-template-columns: repeat(3, 1fr); } }
-</style>

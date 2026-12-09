@@ -1,0 +1,152 @@
+---
+// The photo wall of the work page: large square photos with the kind of work under each.
+// The chips (WorkFilter.astro) narrow it to a category, the name under a photo narrows it to that kind of work.
+// The choice is kept in the address (/work/#<id>), which is also how the home page and the service pages link in.
+// A photo opens in the lightbox, which walks through everything the wall shows for the current choice.
+import { Image, getImage } from 'astro:assets';
+import type { WorkWall } from '../../lib/work';
+
+interface Props {
+  wall: WorkWall;
+}
+
+const { wall } = Astro.props;
+/** Photos on the page before "ดูผลงานเพิ่ม" is pressed */
+const FIRST = 12;
+const tiles = await Promise.all(
+  wall.photos.map(async (photo) => ({ ...photo, full: (await getImage({ src: photo.image, format: 'webp' })).src })),
+);
+---
+<section class="work-wall light" data-work-wall data-first={FIRST}>
+  <div class="wrap">
+    <!-- One line per kind of work; the script shows the line of the kind that is chosen -->
+    {wall.kinds.map((kind) => (
+      <p class="chosen" data-chosen={kind.id} data-category={kind.category} hidden>
+        <strong>{kind.label}</strong>
+        <span>{kind.count} ภาพ</span>
+        {kind.href && <a href={kind.href}>ดูรายละเอียดบริการ ›</a>}
+      </p>
+    ))}
+
+    <div class="wall">
+      {tiles.map((tile, i) => (
+        <figure class:list={{ later: i >= FIRST }} data-category={tile.category} data-kind={tile.kind}>
+          <a href={tile.full} data-lightbox="work">
+            <Image
+              src={tile.image}
+              alt={tile.alt}
+              widths={[300, 480, 640]}
+              sizes="(max-width: 700px) 50vw, (max-width: 1000px) 33vw, 300px"
+              loading={i < 4 ? 'eager' : 'lazy'}
+            />
+          </a>
+          <figcaption><button type="button" data-kind-pick={tile.kind}>{tile.label}</button></figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <div class="more">
+      <button type="button" data-more hidden={tiles.length <= FIRST}>ดูผลงานเพิ่ม</button>
+      <p data-count>แสดง {Math.min(FIRST, tiles.length)} จาก {tiles.length} ภาพ</p>
+    </div>
+    <!-- Without scripts nothing can be filtered or added: show every photo and leave the controls out -->
+    <noscript><style is:inline>.work-wall .later { display: block !important; } .work-wall .more, .work-filter { display: none !important; }</style></noscript>
+  </div>
+</section>
+
+<script>
+  const wall = document.querySelector<HTMLElement>('[data-work-wall]');
+  if (wall) {
+    const step = Number(wall.dataset.first);
+    const grid = wall.querySelector<HTMLElement>('.wall')!;
+    const tiles = [...grid.querySelectorAll<HTMLElement>('figure')];
+    const chosen = [...wall.querySelectorAll<HTMLElement>('[data-chosen]')];
+    const chips = [...document.querySelectorAll<HTMLElement>('[data-work-filter]')];
+    const more = wall.querySelector<HTMLButtonElement>('[data-more]')!;
+    const count = wall.querySelector<HTMLElement>('[data-count]')!;
+    const known = new Set([...chips.map((chip) => chip.dataset.workFilter!), ...chosen.map((line) => line.dataset.chosen!)]);
+    /** "" = every photo; otherwise the id of a category or of one kind of work */
+    let filter = '';
+    /** how many photos of a category (or of everything) are on the page */
+    let limit = step;
+
+    const render = () => {
+      const kind = chosen.find((line) => line.dataset.chosen === filter);
+      const matches = tiles.filter((tile) => !filter || tile.dataset.category === filter || tile.dataset.kind === filter);
+      // one kind of work is a handful of photos: all of them at once
+      const shown = kind ? matches.length : Math.min(limit, matches.length);
+      const match = new Set(matches);
+      // filtered out = hidden (the lightbox skips those); not yet asked for = .later (the lightbox still reaches them)
+      tiles.forEach((tile) => (tile.hidden = !match.has(tile)));
+      matches.forEach((tile, i) => tile.classList.toggle('later', i >= shown));
+      const category = kind ? kind.dataset.category : filter;
+      chips.forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.workFilter === category)));
+      chosen.forEach((line) => (line.hidden = line !== kind));
+      // the line above the photos already names the kind: no need to repeat it under each one
+      grid.classList.toggle('one-kind', kind !== undefined);
+      more.hidden = shown >= matches.length;
+      count.textContent = `แสดง ${shown} จาก ${matches.length} ภาพ`;
+    };
+
+    /** `fromAddress`: the id came from the address, so the address is left as it is */
+    const choose = (id: string, fromAddress = false) => {
+      filter = known.has(id) ? id : '';
+      limit = step;
+      if (!fromAddress) history.replaceState(null, '', filter ? `#${filter}` : location.pathname + location.search);
+      render();
+    };
+
+    chips.forEach((chip) => chip.addEventListener('click', () => choose(chip.dataset.workFilter!)));
+    wall.addEventListener('click', (event) => {
+      const pick = (event.target as Element).closest<HTMLElement>('[data-kind-pick]');
+      if (!pick) return;
+      choose(pick.dataset.kindPick!);
+      // the wall is now a few photos long: back to its start
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    more.addEventListener('click', () => {
+      limit += step * 2;
+      render();
+    });
+    const readAddress = () => choose(decodeURIComponent(location.hash.slice(1)), true);
+    window.addEventListener('hashchange', readAddress);
+    readAddress();
+  }
+</script>
+
+<style>
+  .chosen { margin: 0 0 26px; font-size: 17px; line-height: 1.5; }
+  .chosen:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+  .chosen strong { font-size: 24px; font-weight: 600; }
+  .chosen span { color: var(--muted); }
+  .chosen a { color: var(--orange-text); text-decoration: none; }
+  .chosen a:hover { text-decoration: underline; }
+
+  .wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 22px; }
+  figure { margin: 0; }
+  .later { display: none; }
+  figure a { display: block; aspect-ratio: 1; border-radius: var(--radius-card); overflow: hidden; background: #e8e8ed; }
+  .wall :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+  figure a:hover :global(img) { transform: scale(1.04); }
+  figcaption { margin-top: 10px; }
+  figcaption button { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 17px; line-height: 1.5; text-align: left; cursor: pointer; }
+  figcaption button:hover { color: var(--orange-text); }
+  .one-kind figcaption { display: none; }
+
+  .more { display: grid; justify-items: center; gap: 14px; padding: 60px 0 96px; }
+  .more button { height: 50px; padding: 0 30px; border: 0; border-radius: 999px; background: var(--gray); color: var(--ink); font: inherit; font-size: 17px; cursor: pointer; transition: background-color .2s; }
+  .more button:hover { background: #e8e8ed; }
+  .more p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+  @media (max-width: 1000px) {
+    .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+    figure a { border-radius: 14px; }
+    figcaption { margin-top: 8px; }
+    figcaption button { font-size: 16px; }
+    .chosen strong { font-size: 21px; }
+    .more { padding: 40px 0 64px; }
+  }
+</style>

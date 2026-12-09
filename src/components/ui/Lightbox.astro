@@ -1,5 +1,6 @@
 ---
 // Full-size photo viewer. Any link with data-lightbox="<group>" opens here; arrows move within the group.
+// Links inside a [hidden] element are left out, so a filtered list (the work page) only walks through what it shows.
 import Icon from './Icon.astro';
 ---
 <dialog class="lightbox" aria-label="ดูรูปขนาดใหญ่">
@@ -30,7 +31,7 @@ import Icon from './Icon.astro';
     const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-lightbox]');
     if (!link) return;
     event.preventDefault();
-    group = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${link.dataset.lightbox}"]`)];
+    group = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${link.dataset.lightbox}"]`)].filter((a) => !a.closest('[hidden]'));
     show(group.indexOf(link));
     dialog.showModal();
   });
