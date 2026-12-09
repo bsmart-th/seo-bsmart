@@ -5,3 +5,8 @@ mockup
 dist
 .astro
 node_modules
+
+# Never upload local secrets (the Vercel CLI skips .env.local by default; this makes it explicit)
+.env
+.env.*
+!.env.example
