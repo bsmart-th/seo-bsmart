@@ -1,5 +1,5 @@
 // Reads and fills the label fields of a form. The bar on the home page and the order page
-// use the same field names: m (material), s (shape), w, h (cm) and q (quantity).
+// use the same field names: m (material), s (shape), w, h (cm), q (quantity) and, on the order page, u (label or sheet).
 import { SHAPES } from './catalog';
 import { parseNumber, type LabelRequest } from './quote';
 
@@ -14,6 +14,7 @@ export function readRequest(form: HTMLFormElement): LabelRequest {
     widthCm,
     heightCm: shape === 'circle' ? widthCm : parseNumber(text('h')),
     quantity: parseNumber(text('q')),
+    unit: text('u') === 'sheet' ? 'sheet' : 'label',
   };
 }
 
@@ -28,6 +29,7 @@ export function fillRequest(form: HTMLFormElement, request: LabelRequest): void 
   set('w', request.widthCm);
   set('h', request.heightCm);
   set('q', request.quantity);
+  set('u', request.unit ?? 'label');
 }
 
 /** A circle has one size (its diameter): hide the height box and rename the width box. */

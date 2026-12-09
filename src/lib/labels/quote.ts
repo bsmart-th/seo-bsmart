@@ -2,12 +2,17 @@
 import { MATERIALS, LIMITS, DEFAULT_REQUEST, type LabelMaterial, type LabelShape, type PriceTier } from './catalog';
 import { circleOnSheet, cmToU, mmToU, rectOnSheet, type SheetLayout } from './layout';
 
+/** What the customer counts the order in: single labels, or whole sheets of labels */
+export type QuantityUnit = 'label' | 'sheet';
+
 export interface LabelRequest {
   materialId: string;
   shape: LabelShape;
   widthCm: number;
   heightCm: number;
   quantity: number;
+  /** What `quantity` counts. Not set = labels. */
+  unit?: QuantityUnit;
 }
 
 export interface LabelQuote {
@@ -15,7 +20,7 @@ export interface LabelQuote {
   layout: SheetLayout;
   piecesPerSheet: number;
   sheets: number;
-  /** Labels on all the sheets together (the last sheet is usually not full) */
+  /** Labels on all the sheets together (when ordering by label, the last sheet is usually not full) */
   capacity: number;
   pricePerSheet: number;
   total: number;
@@ -37,7 +42,7 @@ export function quoteLabel(request: LabelRequest): QuoteResult {
   const { widthCm, heightCm, quantity, shape } = request;
   if ([widthCm, heightCm, quantity].some((n) => Number.isNaN(n))) return { ok: false, reason: 'incomplete' };
   if ([widthCm, heightCm].some((n) => n < LIMITS.sizeMinCm || n > LIMITS.sizeMaxCm)) return { ok: false, reason: 'size' };
-  if (!Number.isInteger(quantity) || quantity < 1 || quantity > LIMITS.quantityMax) return { ok: false, reason: 'quantity' };
+  if (!Number.isInteger(quantity) || quantity < 1) return { ok: false, reason: 'quantity' };
 
   const material = findMaterial(request.materialId);
   const { sheet } = material;
@@ -50,7 +55,8 @@ export function quoteLabel(request: LabelRequest): QuoteResult {
     shape === 'circle' ? circleOnSheet(W, H, cmToU(widthCm), gap) : rectOnSheet(W, H, cmToU(widthCm), cmToU(heightCm), gap);
   if (layout.count === 0) return { ok: false, reason: 'too-large' };
 
-  const sheets = Math.ceil(quantity / layout.count);
+  const sheets = request.unit === 'sheet' ? quantity : Math.ceil(quantity / layout.count);
+  if (sheets * layout.count > LIMITS.quantityMax + layout.count - 1) return { ok: false, reason: 'quantity' };
   const tier = tierFor(material.tiers, sheets);
   const nextTier = material.tiers.find((t) => t.minSheets > sheets);
   return {
@@ -71,7 +77,7 @@ export function quoteLabel(request: LabelRequest): QuoteResult {
 export const REASON_TEXT: Record<Exclude<QuoteResult, { ok: true }>['reason'], string> = {
   incomplete: 'ใส่ขนาดและจำนวน แล้วราคาจะขึ้นตรงนี้',
   size: 'ขนาดต้องเป็นตัวเลข 0.1 – 10,000 ซม.',
-  quantity: 'จำนวนต้องเป็นจำนวนเต็ม 1 – 1,000,000 ดวง',
+  quantity: 'จำนวนต้องเป็นจำนวนเต็ม ตั้งแต่ 1 และรวมไม่เกิน 1,000,000 ดวง',
   'too-large': 'ชิ้นงานใหญ่กว่าแผ่นวัสดุ ลองลดขนาดลง หรือถามทีมงานทาง LINE',
 };
 
@@ -93,6 +99,7 @@ export function toQuery(r: LabelRequest): string {
     w: String(r.widthCm),
     h: String(r.heightCm),
     q: String(r.quantity),
+    ...(r.unit === 'sheet' ? { u: 'sheet' } : {}),
   }).toString();
 }
 
@@ -110,5 +117,6 @@ export function fromQuery(search: string): LabelRequest {
     widthCm,
     heightCm: shape === 'circle' ? widthCm : number('h', DEFAULT_REQUEST.heightCm),
     quantity: number('q', DEFAULT_REQUEST.quantity),
+    unit: p.get('u') === 'sheet' ? 'sheet' : 'label',
   };
 }

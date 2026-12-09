@@ -24,11 +24,12 @@
 
   <p class="total"><span>ราคารวมประมาณ</span><strong data-total>–</strong></p>
   <p class="problem" data-problem hidden></p>
-  <p class="nudge" data-nudge hidden></p>
 
+  <!-- Price steps, shown in the unit the customer types (labels). The orange marker slides to the step of the order. -->
   <div class="tiers">
     <h3>ยิ่งสั่งมาก ราคาต่อแผ่นยิ่งถูก</h3>
     <ol data-tiers></ol>
+    <p class="next" data-next hidden></p>
   </div>
 
   <p class="fine">ราคาจากระบบ ทีมงานตรวจไฟล์งานและยืนยันอีกครั้งก่อนผลิต</p>
@@ -55,14 +56,24 @@
   .total span { font-size: 16px; }
   .total strong { font-size: 38px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; }
   .problem { margin: 10px 0 0; padding: 10px 14px; border-radius: var(--radius-small); background: #FDECEA; color: #8C1D18; font-size: 15.5px; line-height: 1.6; }
-  .nudge { margin: 8px 0 0; padding: 8px 12px; border-radius: var(--radius-small); background: var(--orange-soft); color: var(--orange-text); font-size: 15px; line-height: 1.6; }
 
   .tiers { margin-top: 20px; }
   h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
-  ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-  ol :global(li) { display: grid; gap: 1px; padding: 7px 4px; border-radius: 10px; text-align: center; background: var(--gray); font-size: 12.5px; line-height: 1.35; color: var(--muted); }
-  ol :global(li b) { font-size: 19px; font-weight: 700; color: var(--ink); }
-  ol :global(li.is-active) { background: var(--orange); color: var(--ink); }
+  /* --steps and --active are set by the script; the marker is one step wide and slides to the active one */
+  ol { --gap: 4px; position: relative; isolation: isolate; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--steps, 5), 1fr); gap: var(--gap); }
+  ol :global(.marker) {
+    position: absolute; top: 0; bottom: 0; left: 0; width: calc((100% - var(--gap) * (var(--steps, 5) - 1)) / var(--steps, 5));
+    border-radius: 10px; background: var(--orange); transform: translateX(calc(var(--active, 0) * (100% + var(--gap))));
+    transition: transform .35s cubic-bezier(.4, 0, .2, 1), opacity .2s;
+  }
+  ol:not([style*="--active"]) :global(.marker) { opacity: 0; }
+  ol :global(li) { position: relative; display: grid; align-content: start; padding: 8px 3px 7px; text-align: center; font-size: 11px; line-height: 1.35; color: var(--muted); transition: color .25s; }
+  /* each step's grey ground sits under the marker */
+  ol :global(li)::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 10px; background: var(--gray); }
+  ol :global(li strong) { font-size: 13px; font-weight: 600; color: var(--ink); }
+  ol :global(li b) { margin-top: 5px; font-size: 19px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+  ol :global(li.is-active) { color: var(--ink); }
+  .next { margin: 10px 0 0; padding: 8px 12px; border-radius: var(--radius-small); background: var(--orange-soft); color: var(--orange-text); font-size: 14.5px; line-height: 1.6; }
 
   .fine { margin: 16px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
 

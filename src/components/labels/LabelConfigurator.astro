@@ -54,15 +54,24 @@ const site = await getSite();
 
   <section class="step">
     <h2><b>3</b>จำนวน</h2>
+    <!-- Order by the label, or by the whole sheet (every label on the sheet is yours) -->
+    <div class="segments" role="radiogroup" aria-label="หน่วยที่ใช้สั่ง">
+      <label><input class="sr-only" type="radio" name="u" value="label" checked /><span>สั่งเป็นดวง</span></label>
+      <label><input class="sr-only" type="radio" name="u" value="sheet" /><span>สั่งเป็นแผ่น</span></label>
+    </div>
     <div class="sizes">
       <label class="number">
-        <span>จำนวน (ดวง)</span>
+        <span data-q-label>จำนวน (ดวง)</span>
         <input name="q" type="text" inputmode="numeric" />
       </label>
-      <div class="chips" aria-label="จำนวนที่สั่งบ่อย">
+      <div class="chips" data-chips="label" aria-label="จำนวนดวงที่สั่งบ่อย">
         {[100, 300, 500, 1000, 3000].map((q) => <button type="button" data-q={q}>{q.toLocaleString('th-TH')}</button>)}
       </div>
+      <div class="chips" data-chips="sheet" aria-label="จำนวนแผ่นที่สั่งบ่อย" hidden>
+        {[1, 5, 10, 50, 100].map((q) => <button type="button" data-q={q}>{q.toLocaleString('th-TH')}</button>)}
+      </div>
     </div>
+    <p class="amount" data-amount hidden></p>
   </section>
 
   <LabelSummary />
@@ -116,10 +125,10 @@ const site = await getSite();
 </form>
 
 <script>
-  import { SHAPES } from '../../lib/labels/catalog';
+  import { MATERIALS, SHAPES } from '../../lib/labels/catalog';
   import { fillRequest, readRequest, syncShape } from '../../lib/labels/form';
   import { sheetSvg } from '../../lib/labels/preview';
-  import { findMaterial, formatNumber as n, fromQuery, quoteLabel, REASON_TEXT } from '../../lib/labels/quote';
+  import { findMaterial, formatNumber as n, fromQuery, quoteLabel, REASON_TEXT, type LabelQuote, type QuantityUnit } from '../../lib/labels/quote';
 
   const form = document.querySelector<HTMLFormElement>('[data-label-order]');
   if (form) {
@@ -143,35 +152,82 @@ const site = await getSite();
       part('free-note').hidden = request.shape !== 'free';
       text('material', material.name);
       text('size', request.shape === 'circle' ? `วงกลม ${typed(request.widthCm)} ซม.` : `${typed(request.widthCm)} × ${typed(request.heightCm)} ซม. ${shapeName}`);
-      text('quantity', Number.isNaN(request.quantity) ? '–' : `${n(request.quantity)} ดวง`);
+      const bySheet = request.unit === 'sheet';
+      text('q-label', bySheet ? 'จำนวน (แผ่น)' : 'จำนวน (ดวง)');
+      form.querySelectorAll<HTMLElement>('[data-chips]').forEach((chips) => (chips.hidden = chips.dataset.chips !== request.unit));
+      // say the same order in the other unit, right under the box
+      show('amount', !quote ? '' : bySheet ? `${n(quote.sheets)} แผ่น ได้ ${n(quote.capacity)} ดวง` : `${n(request.quantity)} ดวง ใช้ ${n(quote.sheets)} แผ่น`);
+      text('quantity', Number.isNaN(request.quantity) ? '–' : bySheet ? `${n(request.quantity)} แผ่น${quote ? ` (${n(quote.capacity)} ดวง)` : ''}` : `${n(request.quantity)} ดวง`);
       text('sheet-size', `แผ่นขนาด ${n(sheet.widthCm, 1)} × ${n(sheet.lengthCm, 1)} ซม.${quote?.layout.staggered ? ' วางแบบสลับฟันปลา' : ''}`);
       text('pps', quote ? n(quote.piecesPerSheet) : '–');
-      text('sheets', quote ? `${n(quote.sheets)} แผ่น (วางได้ถึง ${n(quote.capacity)} ดวง)` : '–');
+      text('sheets', !quote ? '–' : bySheet ? `${n(quote.sheets)} แผ่น` : `${n(quote.sheets)} แผ่น (วางได้ถึง ${n(quote.capacity)} ดวง)`);
       text('unit', quote ? `${n(quote.pricePerSheet)} บาท` : '–');
       text('total', quote ? `${n(quote.total)} บาท` : '–');
       part('preview').innerHTML = quote ? sheetSvg(sheet, quote.layout, request.shape) : '';
       show('problem', result.ok ? '' : REASON_TEXT[result.reason]);
 
-      // Only mention the next price step when it is within reach
-      const next = quote?.next;
-      const near = !!quote && !!next && next.moreSheets <= Math.max(5, quote.sheets * 0.25);
-      show('nudge', near ? `สั่งเพิ่มอีก ${n(next!.moreSheets)} แผ่น ราคาเหลือแผ่นละ ${n(next!.price)} บาท` : '');
-
-      part('tiers').innerHTML = material.tiers
-        .map((tier, i) => {
-          const upTo = material.tiers[i + 1]?.minSheets;
-          const range = upTo ? `${n(tier.minSheets)}–${n(upTo - 1)}` : `${n(tier.minSheets)}+`;
-          const active = quote?.pricePerSheet === tier.price && quote.sheets >= tier.minSheets && (!upTo || quote.sheets < upTo);
-          return `<li${active ? ' class="is-active"' : ''}>${range} แผ่น<b>${n(tier.price)}</b>บาท</li>`;
-        })
-        .join('');
+      renderTiers(material.tiers, quote, bySheet);
     };
+
+    // Price steps. A step starts at a number of sheets. When the customer orders by the label, each step shows the
+    // smallest number of labels that reaches it at this label size. The orange marker slides to the order's step.
+    const steps = part('tiers');
+    const marker = document.createElement('span');
+    marker.className = 'marker';
+    const renderTiers = (tiers: typeof MATERIALS[number]['tiers'], quote: LabelQuote | null, bySheet: boolean) => {
+      /** fewest labels that need this many sheets */
+      const labelsFor = (sheets: number) => (sheets - 1) * quote!.piecesPerSheet + 1;
+      const active = quote ? tiers.findLastIndex((tier) => quote.sheets >= tier.minSheets) : -1;
+      steps.replaceChildren(
+        marker,
+        ...tiers.map((tier, i) => {
+          const step = document.createElement('li');
+          step.className = i === active ? 'is-active' : '';
+          step.innerHTML = quote && !bySheet
+            ? `<strong>${n(labelsFor(tier.minSheets))}</strong>ดวงขึ้นไป<b>${n(tier.price)}</b>บาท/แผ่น`
+            : `<strong>${n(tier.minSheets)}</strong>แผ่นขึ้นไป<b>${n(tier.price)}</b>บาท/แผ่น`;
+          return step;
+        }),
+      );
+      steps.style.setProperty('--steps', String(tiers.length));
+      if (active >= 0) steps.style.setProperty('--active', String(active));
+      else steps.style.removeProperty('--active');
+
+      const next = quote?.next;
+      const nextSheets = quote && next ? quote.sheets + next.moreSheets : 0;
+      show(
+        'next',
+        !quote ? '' : !next ? 'จำนวนนี้ได้ราคาต่อแผ่นต่ำสุดแล้ว'
+          : bySheet ? `สั่ง ${n(nextSheets)} แผ่นขึ้นไป ราคาเหลือแผ่นละ ${n(next.price)} บาท`
+          : `สั่ง ${n(labelsFor(nextSheets))} ดวงขึ้นไป (${n(nextSheets)} แผ่น) ราคาเหลือแผ่นละ ${n(next.price)} บาท`,
+      );
+    };
+
+    // Switching between labels and sheets keeps the same order: 100 labels become the 3 sheets they need.
+    // Switching straight back brings back what was typed (100, not the 120 that 3 sheets hold).
+    const quantity = form.querySelector<HTMLInputElement>('[name="q"]')!;
+    let before: { unit: QuantityUnit; value: string } | null = null;
+    quantity.addEventListener('input', () => (before = null));
+    form.querySelectorAll<HTMLInputElement>('[name="u"]').forEach((radio) =>
+      radio.addEventListener('change', () => {
+        const to: QuantityUnit = radio.value === 'sheet' ? 'sheet' : 'label';
+        const from: QuantityUnit = to === 'sheet' ? 'label' : 'sheet';
+        const typed = quantity.value;
+        // what the number in the box meant in the unit it was typed in
+        const meant = quoteLabel({ ...readRequest(form), unit: from });
+        if (before?.unit === to) quantity.value = before.value;
+        else if (meant.ok) quantity.value = String(to === 'sheet' ? meant.quote.sheets : meant.quote.capacity);
+        before = { unit: from, value: typed };
+        render();
+      }),
+    );
 
     fillRequest(form, fromQuery(location.search));
     form.addEventListener('input', render);
     form.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((chip) =>
       chip.addEventListener('click', () => {
-        form.querySelector<HTMLInputElement>('[name="q"]')!.value = chip.dataset.q!;
+        quantity.value = chip.dataset.q!;
+        before = null;
         render();
       }),
     );
@@ -208,6 +264,7 @@ const site = await getSite();
   .segments span { display: block; padding: 7px 20px; border-radius: 999px; font-size: 16.5px; color: var(--muted); cursor: pointer; }
   .segments input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
   .hint { margin: -6px 0 16px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+  .amount { margin: 14px 0 0; font-size: 16px; color: var(--muted); }
 
   /* ---------- number and text boxes ---------- */
   .sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
@@ -220,6 +277,7 @@ const site = await getSite();
   input[type="text"]:focus-visible, input[type="tel"]:focus-visible { outline: 2px solid var(--orange); outline-offset: 0; border-color: var(--orange); }
   .number input { width: 140px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 7px; }
+  .chips[hidden] { display: none; }
   .chips button { height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--gray); color: var(--ink); font: inherit; font-size: 15.5px; cursor: pointer; }
   .chips button:hover { background: #e8e8ed; }
 
