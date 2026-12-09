@@ -1,9 +1,13 @@
 import { getPublishedPosts } from './blog';
+import { LABEL_ORDER_URL } from './labels/catalog';
 import { getCategories, categoryUrl } from './services';
+import { getSite } from './settings';
 
 export interface NavItem {
   label: string;
   href: string;
+  /** Opens in a new tab (LINE) */
+  external?: boolean;
   children?: NavItem[];
 }
 
@@ -18,34 +22,36 @@ async function blogLinks(): Promise<NavItem[]> {
 
 export async function getMainNav(): Promise<NavItem[]> {
   return [
-    { label: 'เกี่ยวกับเรา', href: '/about/' },
     { label: 'บริการ', href: '/services/', children: await categoryLinks() },
     { label: 'ผลงาน', href: '/work/' },
     ...(await blogLinks()),
+    { label: 'สั่งฉลากออนไลน์', href: LABEL_ORDER_URL },
     { label: 'ขั้นตอนสั่งงาน', href: '/how-to-order/' },
+    { label: 'เกี่ยวกับเรา', href: '/about/' },
     { label: 'ติดต่อเรา', href: '/contact/' },
   ];
 }
 
 export async function getFooterNav(): Promise<{ title: string; links: NavItem[] }[]> {
-  const categories = await getCategories();
+  const site = await getSite();
   return [
+    { title: 'บริการ', links: [...(await categoryLinks()), { label: 'บริการทั้งหมด', href: '/services/' }] },
     {
-      title: 'เกี่ยวกับเรา',
+      title: 'สั่งงาน',
       links: [
-        { label: 'รู้จักบี-สมาร์ท', href: '/about/' },
-        { label: 'เครื่องจักรของเรา', href: '/about/#machines' },
-        ...(await blogLinks()),
+        { label: 'สั่งฉลากออนไลน์', href: LABEL_ORDER_URL },
         { label: 'ขั้นตอนสั่งงาน', href: '/how-to-order/' },
-        { label: 'ติดต่อเรา', href: '/contact/' },
+        { label: 'ขอใบเสนอราคา', href: site.line, external: true },
       ],
     },
-    { title: 'บริการ', links: [{ label: 'บริการทั้งหมด', href: '/services/' }, ...(await categoryLinks())] },
     {
-      title: 'ผลงาน',
+      title: site.nameTh,
       links: [
-        { label: 'ผลงานทั้งหมด', href: '/work/' },
-        ...categories.map((c) => ({ label: c.data.name, href: `/work/#${c.id}` })),
+        { label: 'เกี่ยวกับเรา', href: '/about/' },
+        { label: 'เครื่องจักรของเรา', href: '/about/#machines' },
+        { label: 'ผลงาน', href: '/work/' },
+        ...(await blogLinks()),
+        { label: 'ติดต่อเรา', href: '/contact/' },
       ],
     },
   ];

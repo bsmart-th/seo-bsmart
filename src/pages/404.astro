@@ -3,22 +3,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/ui/Button.astro';
 ---
 <BaseLayout title="ไม่พบหน้านี้ | บี-สมาร์ท" description="ไม่พบหน้าที่คุณกำลังหา" noindex>
-  <section class="notfound dark">
+  <section class="notfound">
     <div class="wrap">
       <p class="code">404</p>
       <h1 class="display">ไม่พบหน้าที่คุณกำลังหา</h1>
       <p>หน้านี้อาจถูกย้ายหรือไม่มีอยู่แล้ว ลองดูบริการทั้งหมดหรือกลับไปหน้าแรก</p>
       <div class="btn-row">
         <Button href="/">กลับหน้าแรก</Button>
-        <Button href="/services/" variant="white">ดูบริการทั้งหมด</Button>
+        <Button href="/services/" variant="outline">ดูบริการทั้งหมด</Button>
       </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .notfound { padding: 120px 0 140px; }
-  .code { margin: 0; font-family: var(--font-number); font-size: clamp(96px, 16vw, 200px); line-height: 1; color: var(--orange); }
-  h1 { font-size: clamp(32px, 4vw, 52px); margin: 10px 0 12px; }
-  p { color: var(--soft); margin: 0 0 28px; }
+  .notfound { padding: 96px 0 40px; text-align: center; }
+  .code { margin: 0; font-size: clamp(96px, 16vw, 180px); font-weight: 700; line-height: 1; letter-spacing: -.03em; color: var(--orange); }
+  h1 { font-size: clamp(30px, 4vw, 48px); margin: 10px 0 12px; }
+  p { color: var(--muted); margin: 0 0 28px; font-size: 19px; }
+  .btn-row { justify-content: center; }
 </style>

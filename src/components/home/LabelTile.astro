@@ -1,0 +1,109 @@
+---
+// The label tile on the home page: words and the price check on the left; on the right, product photos
+// with their backgrounds cut away, one at a time (swipe, or use the arrows and dots).
+// Photos: หลังบ้าน → หน้าแรก → รูปในช่องสั่งฉลาก.
+import { Image } from 'astro:assets';
+import LabelPriceCheck from '../labels/LabelPriceCheck.astro';
+import { getHome } from '../../lib/settings';
+
+const { labelShots } = await getHome();
+/** Cut-outs are shown at their own size at most, so a small photo is never blown up and blurred */
+const MAX_SHOT_WIDTH = 640;
+---
+<article class:list={['label-tile', { 'no-shots': labelShots.length === 0 }]}>
+  <div class="copy">
+    <span class="badge">ใหม่</span>
+    <h2 class="display">ฉลากสินค้า<br />สั่งออนไลน์ได้แล้ว</h2>
+    <p>ใส่ขนาดและจำนวน รู้ราคาทันที</p>
+    <LabelPriceCheck />
+    <a class="more-link" href="/services/labels-stickers/">อ่านเรื่องฉลากสินค้า&nbsp;›</a>
+  </div>
+
+  {labelShots.length > 0 && (
+    <div class="shots-box" data-slider>
+      <div class="shots" tabindex="0" aria-label="ตัวอย่างฉลากสินค้า เลื่อนดูได้">
+        {labelShots.map((shot, i) => (
+          <div class="shot">
+            <Image src={shot.image} alt={shot.alt} width={Math.min(shot.image.width, MAX_SHOT_WIDTH)} densities={[1, 2]} loading={i === 0 ? 'eager' : 'lazy'} />
+          </div>
+        ))}
+      </div>
+      {labelShots.length > 1 && (
+        <div class="shot-nav">
+          <button type="button" class="arrow" data-step="-1" aria-label="รูปก่อนหน้า"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
+          <span class="dots">
+            {labelShots.map((_, i) => <button type="button" class:list={['dot', { on: i === 0 }]} aria-label={`รูปที่ ${i + 1}`}></button>)}
+          </span>
+          <button type="button" class="arrow" data-step="1" aria-label="รูปถัดไป"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
+        </div>
+      )}
+    </div>
+  )}
+</article>
+
+<script>
+  // The row of photos already scrolls sideways by itself (swipe or trackpad). This adds the arrows, the dots
+  // and the arrow keys, and keeps the dots in step with the photo on show.
+  for (const slider of document.querySelectorAll<HTMLElement>('[data-slider]')) {
+    const shots = slider.querySelector<HTMLElement>('.shots')!;
+    const dots = [...slider.querySelectorAll<HTMLButtonElement>('.dot')];
+    const count = shots.children.length;
+    const current = () => Math.round(shots.scrollLeft / shots.clientWidth);
+    // past the last photo comes the first again, and the other way round
+    const show = (index: number) => shots.scrollTo({ left: ((index + count) % count) * shots.clientWidth, behavior: 'smooth' });
+
+    slider.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) =>
+      button.addEventListener('click', () => show(current() + Number(button.dataset.step))),
+    );
+    dots.forEach((dot, index) => dot.addEventListener('click', () => show(index)));
+    shots.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') show(current() + 1);
+      if (event.key === 'ArrowLeft') show(current() - 1);
+    });
+    shots.addEventListener('scroll', () => dots.forEach((dot, index) => dot.classList.toggle('on', index === current())), { passive: true });
+  }
+</script>
+
+<style>
+  .label-tile {
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); height: 560px;
+    border-radius: var(--radius); overflow: hidden; background: var(--gray);
+  }
+  .no-shots { grid-template-columns: minmax(0, 760px); justify-content: center; }
+  .copy { align-self: center; min-width: 0; padding: 0 52px 0 60px; }
+  .badge { display: inline-block; margin-bottom: 14px; padding: 2px 14px; border-radius: 999px; background: var(--orange); font-size: 18px; font-weight: 600; line-height: 1.45; }
+  h2 { font-size: 44px; }
+  .copy > p { margin: 8px 0 28px; font-size: 21px; line-height: 1.45; color: var(--muted); }
+  .more-link { margin-top: 18px; }
+
+  .shots-box { position: relative; min-width: 0; min-height: 0; }
+  .shots { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .shots::-webkit-scrollbar { display: none; }
+  .shot { flex: 0 0 100%; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 30px 56px 78px 8px; }
+  .shot :global(img) { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 26px 32px rgba(0, 0, 0, .2)); }
+  .shot-nav { position: absolute; left: 0; right: 48px; bottom: 22px; display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .07); color: var(--ink); cursor: pointer; }
+  .arrow:hover { background: rgba(0, 0, 0, .13); }
+  .arrow svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .dots { display: flex; gap: 8px; }
+  .dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: #c7c7cc; cursor: pointer; transition: background-color .2s; }
+  .dot.on { background: var(--ink); }
+
+  @media (max-width: 1400px) {
+    .copy { padding: 0 36px 0 44px; }
+  }
+  @media (max-width: 900px) {
+    h2 { font-size: 36px; }
+    .copy { padding: 0 24px 0 32px; }
+  }
+  @media (max-width: 700px) {
+    .label-tile { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; }
+    .copy { padding: 34px 18px 22px; }
+    .badge { margin-bottom: 12px; font-size: 16px; }
+    h2 { font-size: 32px; }
+    .copy > p { margin-bottom: 22px; font-size: 18px; }
+    .shots-box { height: 350px; }
+    .shot { padding: 4px 28px 66px; }
+    .shot-nav { right: 0; bottom: 18px; }
+  }
+</style>

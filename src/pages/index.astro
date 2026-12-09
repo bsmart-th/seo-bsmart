@@ -1,13 +1,13 @@
 ---
+// Home page: who we are → order labels online → one photo tile per kind of work → numbers and clients → contact.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Ribbon from '../components/layout/Ribbon.astro';
 import Hero from '../components/home/Hero.astro';
-import ServicePanels from '../components/home/ServicePanels.astro';
-import AboutBlock from '../components/home/AboutBlock.astro';
+import LabelTile from '../components/home/LabelTile.astro';
+import ServiceTiles from '../components/home/ServiceTiles.astro';
 import Stats from '../components/home/Stats.astro';
-import WorkCarousel from '../components/home/WorkCarousel.astro';
-import WhyTiles from '../components/home/WhyTiles.astro';
 import ClientLogos from '../components/home/ClientLogos.astro';
-import CtaProcess from '../components/shared/CtaProcess.astro';
+import ContactPanel from '../components/shared/ContactPanel.astro';
 import { getPageText } from '../lib/settings';
 
 const text = await getPageText('home');
@@ -16,12 +16,20 @@ const text = await getPageText('home');
   title={text.title}
   description={text.description}
 >
+  <Ribbon />
   <Hero />
-  <ServicePanels />
-  <AboutBlock />
+  <div class="tiles wrap-wide">
+    <LabelTile />
+    <ServiceTiles />
+  </div>
   <Stats />
-  <WorkCarousel />
-  <WhyTiles />
   <ClientLogos />
-  <CtaProcess />
+  <ContactPanel />
 </BaseLayout>
+
+<style>
+  .tiles { display: grid; gap: 14px; }
+  @media (max-width: 700px) {
+    .tiles { gap: 10px; }
+  }
+</style>

@@ -5,7 +5,7 @@ import PageHeader from '../../components/ui/PageHeader.astro';
 import ContactButtons from '../../components/ui/ContactButtons.astro';
 import Lightbox from '../../components/ui/Lightbox.astro';
 import Gallery from '../../components/service/Gallery.astro';
-import CtaProcess from '../../components/shared/CtaProcess.astro';
+import ContactPanel from '../../components/shared/ContactPanel.astro';
 import { breadcrumbList } from '../../lib/schema';
 import { getServicesByCategory, serviceUrl } from '../../lib/services';
 import { getPublishedWork } from '../../lib/work';
@@ -39,13 +39,13 @@ const text = await getPageText('work');
     summary={text.summary}
     breadcrumbs={crumbs}
   >
-    <ContactButtons lineVariant="white" />
+    <ContactButtons />
   </PageHeader>
 
   <nav class="filter light" aria-label="หมวดผลงาน">
     <div class="wrap">
-      {sections.map(({ category }) => <a href={`#${category.id}`}>{category.data.name}</a>)}
-      {others.length > 0 && <a href="#others">งานอื่นๆ</a>}
+      {sections.map(({ category }) => <a class="chip" href={`#${category.id}`}>{category.data.name}</a>)}
+      {others.length > 0 && <a class="chip" href="#others">งานอื่นๆ</a>}
     </div>
   </nav>
 
@@ -77,25 +77,20 @@ const text = await getPageText('work');
     </section>
   )}
 
-  <CtaProcess />
+  <ContactPanel />
   <Lightbox />
 </BaseLayout>
 
 <style>
-  .filter { position: sticky; top: var(--header-h); z-index: 10; border-bottom: 1px solid #E4DED7; }
-  .filter .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0; scrollbar-width: none; }
-  .filter a {
-    flex: none; padding: 6px 16px; border: 1px solid #CFC7BF; text-decoration: none; white-space: nowrap;
-    font-family: var(--font-display); font-stretch: 85%; font-size: 17px;
-  }
-  .filter a:hover { border-color: var(--orange); background: var(--orange-soft); }
+  .filter { position: sticky; top: var(--header-h); z-index: 10; border-bottom: 1px solid rgba(0, 0, 0, .08); background: rgba(255, 255, 255, .88); backdrop-filter: saturate(180%) blur(20px); }
+  .filter .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0; scrollbar-width: none; }
   .group { padding: 64px 0 24px; scroll-margin-top: calc(var(--header-h) + 64px); }
-  h2 { font-size: clamp(32px, 3.4vw, 46px); margin-bottom: 24px; }
+  h2 { font-size: clamp(30px, 3.4vw, 44px); margin-bottom: 24px; }
   .service { margin-bottom: 44px; scroll-margin-top: calc(var(--header-h) + 72px); }
-  h3 { margin: 0 0 12px; font-family: var(--font-display); font-stretch: 80%; font-weight: 500; font-size: 23px; }
+  h3 { margin: 0 0 12px; font-size: 21px; font-weight: 600; }
   h3 a { text-decoration: none; }
   h3 a:hover { color: var(--orange-text); }
-  h3 a::after { content: " →"; color: var(--orange); }
+  h3 a::after { content: " ›"; color: var(--orange-text); }
   .service :global(.gallery) { grid-template-columns: repeat(6, 1fr); }
   @media (max-width: 900px) { .service :global(.gallery) { grid-template-columns: repeat(3, 1fr); } }
 </style>

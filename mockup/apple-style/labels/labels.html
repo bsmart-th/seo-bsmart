@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ฉลากตัวอย่างจากโลโก้ B-smart</title>
+<!-- Sample labels drawn from the shop's logo, one kind of label per picture. render.mjs turns each .shot into a
+     picture with a see-through background for the label tile on the home page. -->
+<style>
+  html, body { margin: 0; background: transparent; }
+  body { display: grid; gap: 20px; }
+  .shot { position: relative; width: 640px; height: 560px; }
+  .label { position: absolute; display: grid; place-items: center; box-sizing: border-box; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .2)); }
+  .logo { position: relative; aspect-ratio: 932 / 330; }
+  .logo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .round { border-radius: 50%; }
+  /* printed full-colour orange with the white edge a die-cut sticker has */
+  .orange { background: #F6921E; border: 14px solid #fff; }
+  .white { background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .07); }
+  /* a soft sheen, as on a glossy sticker */
+  .gloss::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(125deg, rgba(255, 255, 255, .46) 0%, rgba(255, 255, 255, .1) 26%, rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, .13) 100%); }
+  /* brown kraft paper: a flat colour with two layers of grain */
+  .kraft {
+    background-color: #C7A16A;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .19 0 0 0 0 .08 0 0 0 .42 -.13'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.06 .22' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .78 0 0 0 .3 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    box-shadow: inset 0 0 0 1px rgba(60, 40, 10, .18);
+  }
+  .kraft .logo { opacity: .92; }
+  /* a see-through sticker: a thin film with a bright edge and a sheen */
+  .clear {
+    background: linear-gradient(135deg, rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, .2) 40%, rgba(255, 255, 255, .12) 62%, rgba(255, 255, 255, .34) 100%);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .95), inset 0 0 0 2.5px rgba(0, 0, 0, .05), inset 0 0 22px rgba(255, 255, 255, .5);
+    filter: drop-shadow(0 6px 9px rgba(0, 0, 0, .16));
+  }
+  .cut { filter: drop-shadow(0 0 .6px rgba(0, 0, 0, .55)) drop-shadow(0 2px 3px rgba(0, 0, 0, .16)) drop-shadow(0 10px 14px rgba(0, 0, 0, .2)); }
+  .frame { position: absolute; inset: 13px; border: 2px solid #F6921E; border-radius: 15px; }
+  .kraft .frame { border: 1.5px solid rgba(74, 51, 31, .75); border-radius: 50%; inset: 15px; }
+
+  /* a sheet of small round labels, one of them peeled off */
+  .sheet { align-content: center; justify-content: center; grid-template-columns: repeat(3, 80px); gap: 14px 12px; padding: 0; border-radius: 8px; background: #fbfbfc; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+  .dot { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 50%; background: #F6921E; box-shadow: 0 0 0 1px rgba(0, 0, 0, .16); }
+  .dot.gone { background: #eeeef1; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1), inset 0 2px 4px rgba(0, 0, 0, .06); }
+</style>
+</head>
+<body>
+
+<div class="shot" id="round">
+  <div class="label round white gloss" style="width: 214px; height: 214px; left: 392px; top: 306px; transform: rotate(13deg);">
+    <div class="logo" style="width: 78%;"><img src="light-orange.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+  <div class="label round orange gloss" style="width: 400px; height: 400px; left: 46px; top: 44px; transform: rotate(-8deg);">
+    <div class="logo" style="width: 82%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+</div>
+
+<div class="shot" id="rect">
+  <div class="label orange gloss" style="width: 262px; height: 150px; left: 44px; top: 356px; border-width: 9px; border-radius: 20px; transform: rotate(-10deg);">
+    <div class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+  <div class="label white gloss" style="width: 440px; height: 262px; left: 150px; top: 84px; border-radius: 28px; transform: rotate(5deg);">
+    <span class="frame"></span>
+    <div class="logo" style="width: 74%;"><img src="light-orange.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+</div>
+
+<div class="shot" id="kraft">
+  <div class="label round kraft" style="width: 168px; height: 168px; left: 430px; top: 46px; transform: rotate(12deg);">
+    <div class="logo" style="width: 80%;"><img src="light-brown.png" alt=""><img src="dark-brown.png" alt=""></div>
+  </div>
+  <div class="label round kraft" style="width: 470px; height: 310px; left: 54px; top: 178px; transform: rotate(-6deg);">
+    <span class="frame"></span>
+    <div class="logo" style="width: 70%;"><img src="light-brown.png" alt=""><img src="dark-brown.png" alt=""></div>
+  </div>
+</div>
+
+<div class="shot" id="clear">
+  <div class="label round clear" style="width: 176px; height: 176px; left: 52px; top: 340px; transform: rotate(-12deg);">
+    <div class="logo" style="width: 80%;"><img src="light-orange.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+  <div class="label clear" style="width: 440px; height: 256px; left: 150px; top: 92px; border-radius: 30px; transform: rotate(6deg);">
+    <div class="logo" style="width: 76%;"><img src="light-orange.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+</div>
+
+<div class="shot" id="contour">
+  <div class="label cut" style="width: 240px; left: 356px; top: 372px; aspect-ratio: 1012 / 410; transform: rotate(9deg);">
+    <img src="contour-white.png" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%;">
+    <div class="logo" style="position: absolute; left: 3.953%; top: 9.756%; width: 92.095%;"><img src="light-orange.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+  <div class="label cut" style="width: 560px; left: 40px; top: 120px; aspect-ratio: 1012 / 410; transform: rotate(-6deg);">
+    <img src="contour-white.png" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%;">
+    <div class="logo" style="position: absolute; left: 3.953%; top: 9.756%; width: 92.095%;"><img src="light-orange.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+</div>
+
+<div class="shot" id="sheet">
+  <div class="label sheet" style="width: 318px; height: 448px; left: 62px; top: 56px; transform: rotate(-7deg);">
+    <span class="dot"><span class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></span></span>
+    <span class="dot"><span class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></span></span>
+    <span class="dot gone"></span>
+    <span class="dot"><span class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></span></span>
+    <span class="dot"><span class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></span></span>
+    <span class="dot"><span class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></span></span>
+    <span class="dot"><span class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></span></span>
+    <span class="dot"><span class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></span></span>
+    <span class="dot"><span class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></span></span>
+    <span class="dot"><span class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></span></span>
+    <span class="dot"><span class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></span></span>
+    <span class="dot"><span class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></span></span>
+  </div>
+  <div class="label round orange gloss" style="width: 168px; height: 168px; left: 408px; top: 196px; border-width: 0; transform: rotate(16deg); filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .28));">
+    <div class="logo" style="width: 80%;"><img src="light-white.png" alt=""><img src="dark-ink.png" alt=""></div>
+  </div>
+</div>
+
+</body>
+</html>

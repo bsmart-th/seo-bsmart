@@ -1,0 +1,44 @@
+---
+// "Why B-Smart": a heading and six photo tiles (about page). Tiles: หลังบ้าน → หน้าแรก → ทำไมต้องบี-สมาร์ท.
+import { Image } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import { getHome } from '../../lib/settings';
+
+const { whyTiles } = await getHome();
+---
+<section class="why paper">
+  <div class="wrap">
+    <SectionHeading eyebrow="ทำไมต้องบี-สมาร์ท">สื่อดีๆ ครบในที่เดียว<br />ตั้งแต่ไอเดียจนติดตั้งเสร็จ</SectionHeading>
+    <p class="text">เราผลิตด้วยเครื่องพิมพ์และเทคโนโลยีที่ทันสมัย ให้คำปรึกษาได้ในทุกงานพิมพ์ และให้ความสำคัญเรื่องคุณภาพมาเป็นอันดับหนึ่ง</p>
+    <div class="tiles">
+      {whyTiles.map((tile) => (
+        <div class="tile">
+          <Image src={tile.image} alt="" widths={[400, 700]} sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 400px" />
+          <span class="icon"><Icon name={tile.icon} size={30} /></span>
+          <h3>{tile.line1}{tile.line2 && <><br />{tile.line2}</>}</h3>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .why { padding: 96px 0; }
+  .text { max-width: 640px; margin: 14px 0 0; font-size: 19px; color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 44px; }
+  .tile { position: relative; overflow: hidden; aspect-ratio: 1 / 1.1; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; border-radius: var(--radius); color: #fff; }
+  .tile > :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tile::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0, 0, 0, .3) 0%, rgba(0, 0, 0, .2) 40%, rgba(0, 0, 0, .78) 100%); }
+  .icon { position: relative; z-index: 2; width: 60px; height: 60px; border-radius: 50%; background: var(--orange); color: var(--ink); display: grid; place-items: center; }
+  h3 { position: relative; z-index: 2; margin: 0; font-size: 26px; font-weight: 700; line-height: 1.3; }
+
+  @media (max-width: 900px) {
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .why { padding: 64px 0; }
+    .tiles { grid-template-columns: 1fr; gap: 10px; }
+    .tile { aspect-ratio: 16 / 11; }
+  }
+</style>

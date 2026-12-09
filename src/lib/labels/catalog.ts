@@ -1,0 +1,61 @@
+// PROTOTYPE DATA for the online label order.
+// Copied by hand from the ERP's local database (product "ฉลากสินค้า"): option names, sheet size,
+// spacing and the general-customer price per sheet. The real build must read these from the ERP,
+// so sizes and prices are changed in one place only.
+
+export type LabelShape = 'rect' | 'circle' | 'free';
+
+/** Baht per sheet once the order reaches this many sheets */
+export interface PriceTier {
+  minSheets: number;
+  price: number;
+}
+
+export interface Sheet {
+  widthCm: number;
+  lengthCm: number;
+  /** Unprinted edge on every side */
+  marginMm: number;
+  /** Space between two labels */
+  gapMm: number;
+}
+
+export interface LabelMaterial {
+  id: string;
+  name: string;
+  hint: string;
+  sheet: Sheet;
+  tiers: PriceTier[];
+}
+
+export const LABEL_ORDER_URL = '/order/labels/';
+
+const A3: Sheet = { widthCm: 29.7, lengthCm: 42, marginMm: 0, gapMm: 2 };
+
+const tiers = (...prices: number[]): PriceTier[] =>
+  [1, 100, 500, 1000, 2000].map((minSheets, i) => ({ minSheets, price: prices[i] }));
+
+export const MATERIALS: LabelMaterial[] = [
+  { id: 'pp-gloss', name: 'PP ขาวเงา', hint: 'กันน้ำ ผิวมันเงา สีสด', sheet: A3, tiers: tiers(55, 50, 45, 40, 35) },
+  { id: 'pp-matte', name: 'PP ขาวด้าน', hint: 'กันน้ำ ผิวด้าน ไม่สะท้อนแสง', sheet: A3, tiers: tiers(55, 50, 45, 40, 35) },
+  { id: 'pp-clear', name: 'PP ใส', hint: 'กันน้ำ เนื้อใส เห็นสีบรรจุภัณฑ์', sheet: A3, tiers: tiers(55, 50, 45, 40, 35) },
+  { id: 'paper-gloss', name: 'กระดาษขาวเงา', hint: 'สินค้าแห้ง เก็บในอุณหภูมิห้อง', sheet: A3, tiers: tiers(40, 35, 30, 25, 23) },
+  { id: 'kraft', name: 'คราฟท์ 70 แกรม', hint: 'กระดาษสีน้ำตาล โทนธรรมชาติ', sheet: A3, tiers: tiers(45, 40, 35, 30, 28) },
+];
+
+export const SHAPES: { id: LabelShape; name: string }[] = [
+  { id: 'rect', name: 'สี่เหลี่ยม' },
+  { id: 'circle', name: 'วงกลม' },
+  { id: 'free', name: 'ตามรูปงาน' },
+];
+
+export const CUTS = [
+  { id: 'diecut', name: 'ไดคัทตามแบบ', hint: 'ตัดตามรูปทรง ลอกใช้ได้ทีละดวง' },
+  { id: 'pieces', name: 'ตัดเป็นชิ้น', hint: 'ตัดแยกออกมาเป็นดวง' },
+  { id: 'none', name: 'ไม่ไดคัท', hint: 'พิมพ์เต็มแผ่น ไม่ตัด' },
+] as const;
+
+/** Same limits as the ERP's material calculator */
+export const LIMITS = { sizeMinCm: 0.1, sizeMaxCm: 10_000, quantityMax: 1_000_000 };
+
+export const DEFAULT_REQUEST = { materialId: 'pp-gloss', shape: 'rect' as LabelShape, widthCm: 5, heightCm: 5, quantity: 100 };

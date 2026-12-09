@@ -2,12 +2,12 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/ui/PageHeader.astro';
 import ContactButtons from '../../components/ui/ContactButtons.astro';
-import AboutBlock from '../../components/home/AboutBlock.astro';
+import AboutBlock from '../../components/about/AboutBlock.astro';
 import Stats from '../../components/home/Stats.astro';
-import WhyTiles from '../../components/home/WhyTiles.astro';
+import WhyTiles from '../../components/about/WhyTiles.astro';
 import AboutVideo from '../../components/about/AboutVideo.astro';
 import MachineGrid from '../../components/about/MachineGrid.astro';
-import CtaProcess from '../../components/shared/CtaProcess.astro';
+import ContactPanel from '../../components/shared/ContactPanel.astro';
 import { breadcrumbList } from '../../lib/schema';
 import { getHome, getSite, getPageText } from '../../lib/settings';
 
@@ -24,12 +24,12 @@ const text = await getPageText('about');
   schema={[breadcrumbList(crumbs)]}
 >
   <PageHeader title={text.h1} eyebrow={site.tagline} summary={site.description} breadcrumbs={crumbs} image={home.aboutImage}>
-    <ContactButtons lineVariant="white" />
+    <ContactButtons />
   </PageHeader>
-  <AboutBlock showButton={false} />
+  <AboutBlock />
   <AboutVideo />
   <Stats />
   <MachineGrid />
   <WhyTiles />
-  <CtaProcess />
+  <ContactPanel />
 </BaseLayout>

@@ -1,0 +1,74 @@
+---
+// PROTOTYPE. The price box of the label order page. The numbers are filled in by the script in
+// LabelConfigurator.astro (they depend on what the customer types, so nothing is known at build time).
+---
+<aside class="label-summary" aria-label="สรุปราคา" aria-live="polite">
+  <h2>สรุปราคา</h2>
+
+  <div class="sheet">
+    <div class="drawing" data-preview></div>
+    <p class="fit">
+      <span>1 แผ่นวางได้</span>
+      <strong><b data-pps>–</b> ดวง</strong>
+      <small data-sheet-size></small>
+    </p>
+  </div>
+
+  <dl>
+    <div><dt>วัสดุ</dt><dd data-material>–</dd></div>
+    <div><dt>ขนาด</dt><dd data-size>–</dd></div>
+    <div><dt>จำนวนที่สั่ง</dt><dd data-quantity>–</dd></div>
+    <div><dt>ใช้วัสดุ</dt><dd data-sheets>–</dd></div>
+    <div><dt>ราคาต่อแผ่น</dt><dd data-unit>–</dd></div>
+  </dl>
+
+  <p class="total"><span>ราคารวมประมาณ</span><strong data-total>–</strong></p>
+  <p class="problem" data-problem hidden></p>
+  <p class="nudge" data-nudge hidden></p>
+
+  <div class="tiers">
+    <h3>ยิ่งสั่งมาก ราคาต่อแผ่นยิ่งถูก</h3>
+    <ol data-tiers></ol>
+  </div>
+
+  <p class="fine">ราคาจากระบบ ทีมงานตรวจไฟล์งานและยืนยันอีกครั้งก่อนผลิต</p>
+</aside>
+
+<style>
+  .label-summary { padding: 26px 26px 22px; border-radius: var(--radius-card); background: #fff; box-shadow: 0 14px 40px rgba(0, 0, 0, .08); }
+  h2 { margin: 0 0 18px; font-size: 24px; font-weight: 700; line-height: 1.2; }
+
+  .sheet { display: grid; grid-template-columns: 132px 1fr; gap: 20px; align-items: center; margin-bottom: 18px; }
+  .drawing { display: grid; place-items: center; min-height: 187px; }
+  .drawing :global(svg) { display: block; width: 100%; height: auto; box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(0, 0, 0, .12); }
+  .fit { margin: 0; display: grid; gap: 2px; }
+  .fit span, .fit small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+  .fit strong { font-size: 18px; font-weight: 400; line-height: 1.1; }
+  .fit b { font-size: 50px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+
+  dl { margin: 0; }
+  dl div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid #e8e8ed; font-size: 16px; line-height: 1.5; }
+  dt { color: var(--muted); white-space: nowrap; }
+  dd { margin: 0; text-align: right; }
+
+  .total { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0; padding: 14px 0 4px; border-top: 2px solid var(--ink); }
+  .total span { font-size: 16px; }
+  .total strong { font-size: 38px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; }
+  .problem { margin: 10px 0 0; padding: 10px 14px; border-radius: var(--radius-small); background: #FDECEA; color: #8C1D18; font-size: 15.5px; line-height: 1.6; }
+  .nudge { margin: 8px 0 0; padding: 8px 12px; border-radius: var(--radius-small); background: var(--orange-soft); color: var(--orange-text); font-size: 15px; line-height: 1.6; }
+
+  .tiers { margin-top: 20px; }
+  h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  ol :global(li) { display: grid; gap: 1px; padding: 7px 4px; border-radius: 10px; text-align: center; background: var(--gray); font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+  ol :global(li b) { font-size: 19px; font-weight: 700; color: var(--ink); }
+  ol :global(li.is-active) { background: var(--orange); color: var(--ink); }
+
+  .fine { margin: 16px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+
+  @media (max-width: 420px) {
+    .label-summary { padding: 22px 18px 18px; }
+    .sheet { grid-template-columns: 104px 1fr; gap: 16px; }
+    .drawing { min-height: 147px; }
+  }
+</style>

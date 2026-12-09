@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B-Smart: ตัวอย่างหน้าแรกแบบเรียบ</title>
+<!-- A sample of a calmer home page. Not part of the site: it reads photos and fonts from the project. -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#"><img src="../../src/assets/brand/logo.webp" alt="B-smart"></a>
+    <nav>
+      <a href="#">บริการ</a><a href="#">ผลงาน</a><a href="#">บทความ</a><a href="#">สั่งฉลากออนไลน์</a><a href="#">ขั้นตอนสั่งงาน</a><a href="#">เกี่ยวกับเรา</a><a href="#">ติดต่อเรา</a>
+    </nav>
+    <a class="pill small ink" href="#">ขอใบเสนอราคา</a>
+    <span class="burger"><i></i><i></i></span>
+  </div>
+</header>
+
+<p class="ribbon"><b>ใหม่</b> สั่งฉลากสินค้าออนไลน์ ใส่ขนาดและจำนวน รู้ราคาทันที <a href="#">สั่งเลย&nbsp;›</a></p>
+
+<!-- First: who we are, in words only, straight on the white page. -->
+<section class="hero">
+  <p class="eyebrow">บี-สมาร์ท พิษณุโลก</p>
+  <h1>ป้ายและงานพิมพ์<br>ครบจบในที่เดียว</h1>
+  <p class="lead">ออกแบบ ผลิต และติดตั้ง <span class="nowrap">โดยทีมงานของเราเอง</span> <span class="nowrap">ด้วยประสบการณ์มากกว่า 20 ปี</span></p>
+  <div class="actions"><a class="pill" href="#">แอด LINE</a><a class="pill ghost" href="#">โทร 080-419-4562</a></div>
+</section>
+
+<!-- Straight under it: order labels online, with the price check.
+     Then one picture per kind of work: a name, one line, two links. -->
+<section class="tiles">
+  <article class="tile label-tile">
+    <div class="label-copy">
+      <span class="badge">ใหม่</span>
+      <h2>ฉลากสินค้า<br>สั่งออนไลน์ได้แล้ว</h2>
+      <p>ใส่ขนาดและจำนวน รู้ราคาทันที</p>
+      <div class="calc">
+        <div class="field"><span>วัสดุ</span><b>PP ขาวเงา <i class="down"></i></b></div>
+        <div class="field"><span>รูปทรง</span><b class="seg"><em class="on">สี่เหลี่ยม</em><em>วงกลม</em></b></div>
+        <div class="field"><span>ขนาด (ซม.)</span><b>5 × 5</b></div>
+        <div class="field"><span>จำนวน</span><b>100 ดวง</b></div>
+        <i class="rule"></i>
+        <div class="price"><span>ราคาประมาณ</span><b>165 บาท</b><small>40 ดวงต่อแผ่น · ใช้ 3 แผ่น</small></div>
+        <a class="pill" href="#">สั่งเลย</a>
+      </div>
+      <a class="more" href="#">อ่านเรื่องฉลากสินค้า&nbsp;›</a>
+    </div>
+    <!-- Label photos with their backgrounds cut away. Swipe, or use the arrows and dots (label-slider.js). -->
+    <div class="label-shots" data-slider>
+      <div class="shots" tabindex="0" aria-label="ตัวอย่างฉลากสินค้า เลื่อนดูได้">
+        <img class="label-shot" src="assets/label-bottles-cutout.webp" alt="ฉลากสินค้าบนขวดเครื่องดื่ม">
+        <img class="label-shot" src="assets/label-round-yellow-cutout.webp" alt="ฉลากสินค้าทรงกลม">
+        <img class="label-shot wide" src="assets/label-sheet-keto-cutout.webp" alt="ฉลากสินค้าบนแผ่น ลอกใช้ได้ทีละดวง">
+        <img class="label-shot small" src="assets/label-round-banana-cutout.webp" alt="ฉลากสินค้าไดคัทตามรูป">
+      </div>
+      <div class="shot-nav">
+        <button type="button" data-step="-1" aria-label="รูปก่อนหน้า"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+        <span class="dots"><i class="on"></i><i></i><i></i><i></i></span>
+        <button type="button" data-step="1" aria-label="รูปถัดไป"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+    </div>
+  </article>
+
+  <div class="pair">
+    <article class="tile photo-tile">
+      <div class="photo-copy">
+        <h2>ป้ายไฟและป้ายหน้าร้าน</h2>
+        <p>หน้าร้านโดดเด่นทั้งกลางวันและกลางคืน</p>
+        <div class="actions"><a class="pill" href="#">ดูบริการ</a><a class="pill ghost on-photo" href="#">ดูผลงาน</a></div>
+      </div>
+      <img src="../../src/assets/uploads/laser-cut-signs-02.webp" alt="">
+    </article>
+    <article class="tile photo-tile">
+      <div class="photo-copy">
+        <h2>ป้ายโฆษณา</h2>
+        <p>ให้แบรนด์ของคุณถูกมองเห็น</p>
+        <div class="actions"><a class="pill" href="#">ดูบริการ</a><a class="pill ghost on-photo" href="#">ดูผลงาน</a></div>
+      </div>
+      <img src="../../src/assets/uploads/billboards-01.webp" alt="">
+    </article>
+  </div>
+
+  <div class="pair">
+    <article class="tile photo-tile">
+      <div class="photo-copy">
+        <h2>สื่อสิ่งพิมพ์</h2>
+        <p>งานพิมพ์ทุกชิ้นที่ธุรกิจต้องใช้</p>
+        <div class="actions"><a class="pill" href="#">ดูบริการ</a><a class="pill ghost on-photo" href="#">ดูผลงาน</a></div>
+      </div>
+      <img src="../../src/assets/uploads/bills-coupons-01.webp" alt="">
+    </article>
+    <article class="tile photo-tile">
+      <div class="photo-copy">
+        <h2>บริการติดตั้งและอื่นๆ</h2>
+        <p>ดูแลครบจนงานเสร็จ</p>
+        <div class="actions"><a class="pill" href="#">ดูบริการ</a><a class="pill ghost on-photo" href="#">ดูผลงาน</a></div>
+      </div>
+      <img src="../../src/assets/uploads/installation-01.webp" alt="">
+    </article>
+  </div>
+</section>
+
+<section class="trust">
+  <div class="wrap">
+    <dl class="stats">
+      <div><dt>20<sup>+</sup></dt><dd>ปีประสบการณ์</dd></div>
+      <div><dt>30<sup>+</sup></dt><dd>บริการงานพิมพ์และป้าย</dd></div>
+      <div><dt>8</dt><dd>ระบบเครื่องจักรการผลิต</dd></div>
+      <div><dt>5</dt><dd>ขั้นตอน สั่งงานง่าย</dd></div>
+    </dl>
+    <h2>แบรนด์ที่ไว้วางใจบี-สมาร์ท</h2>
+    <div class="logos">
+      <img src="../../src/assets/uploads/client-toyota.webp" alt=""><img src="../../src/assets/uploads/client-pitsanuvej.webp" alt=""><img src="../../src/assets/uploads/client-bangkok-bank.webp" alt=""><img src="../../src/assets/uploads/client-pride-hotel.webp" alt=""><img src="../../src/assets/uploads/client-ford.webp" alt=""><img src="../../src/assets/uploads/client-true.webp" alt=""><img src="../../src/assets/uploads/client-cpf.webp" alt=""><img src="../../src/assets/uploads/client-krungthai.webp" alt="">
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <div class="panel">
+      <figure><img src="../../src/assets/uploads/home-about-shop.webp" alt=""></figure>
+      <div>
+        <h2>พร้อมเริ่มงานแล้ว?</h2>
+        <p>ส่งรายละเอียดมาได้เลย ทีมงานประเมินราคาและส่งแบบให้ดูก่อนผลิต</p>
+        <div class="actions">
+          <a class="pill" href="#">แอด LINE</a>
+          <a class="pill ghost" href="#">โทร 080-419-4562</a>
+        </div>
+        <a class="more" href="#">ดูขั้นตอนสั่งงาน&nbsp;›</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><h4>บริการ</h4><a>ป้ายไฟและป้ายหน้าร้าน</a><a>ป้ายโฆษณา</a><a>สื่อสิ่งพิมพ์</a><a>บริการติดตั้งและอื่นๆ</a></div>
+      <div><h4>สั่งงาน</h4><a>สั่งฉลากออนไลน์</a><a>ขั้นตอนสั่งงาน</a><a>ขอใบเสนอราคา</a></div>
+      <div><h4>บี-สมาร์ท</h4><a>เกี่ยวกับเรา</a><a>เครื่องจักรของเรา</a><a>ผลงาน</a><a>บทความ</a></div>
+      <div><h4>ติดต่อเรา</h4><a>มือถือ 080-419-4562</a><a>โทรศัพท์ 055-302123</a><a>LINE</a><a>Facebook</a></div>
+    </div>
+    <p class="legal">© 2026 B-Smart Print สงวนลิขสิทธิ์ · 276/20 ถนนพิชัยสงคราม ตำบลในเมือง อำเภอเมือง พิษณุโลก 65000</p>
+  </div>
+</footer>
+
+<script src="label-slider.js" defer></script>
+
+</body>
+</html>

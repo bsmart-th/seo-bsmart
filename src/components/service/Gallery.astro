@@ -43,14 +43,15 @@ const hidden = images.length - shown.length;
 {hidden > 0 && moreHref && <a class="more" href={moreHref}>ดูผลงาน{name}ทั้งหมด {images.length} ภาพ →</a>}
 
 <style>
-  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .few { grid-template-columns: repeat(var(--cols), minmax(0, 300px)); }
-  a:not(.more) { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: #ddd; }
-  .big { grid-column: span 2; grid-row: span 2; }
+  a:not(.more) { position: relative; display: block; aspect-ratio: 1; border-radius: var(--radius-small); overflow: hidden; background: #e8e8ed; }
+  .big { grid-column: span 2; grid-row: span 2; border-radius: var(--radius-card) !important; }
   .gallery :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
   .gallery a:hover :global(img) { transform: scale(1.05); }
-  .more { display: inline-block; margin-top: 14px; font-family: var(--font-display); font-stretch: 85%; font-size: 18px; color: var(--orange-text); }
+  .more { display: inline-block; margin-top: 16px; font-size: 18px; color: var(--orange-text); text-decoration: none; }
+  .more:hover { text-decoration: underline; }
   @media (max-width: 600px) {
-    .gallery, .few { grid-template-columns: repeat(2, 1fr); }
+    .gallery, .few { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   }
 </style>

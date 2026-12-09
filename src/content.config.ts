@@ -149,8 +149,10 @@ const home = defineCollection({
       whyTiles: z.array(
         z.object({ icon: z.enum(ICONS), line1: z.string(), line2: z.string().default(''), image: image() }),
       ),
-      /** Client logos for the orange band; the section is hidden while this is empty */
+      /** Client logos, shown in grey under the numbers; the section is hidden while this is empty */
       clients: z.array(z.object({ name: z.string(), logo: image() })).default([]),
+      /** Product photos in the label tile of the home page: cut-outs with a transparent background */
+      labelShots: z.array(z.object({ image: image(), alt: z.string().default('') })).default([]),
       aboutImage: image(),
       /** Optional YouTube link shown on the about page */
       aboutVideo: z.string().default(''),

@@ -22,10 +22,10 @@ const machines = await getMachines();
 </section>
 
 <style>
-  .machines { padding: 100px 0; }
-  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 20px; list-style: none; margin: 44px 0 0; padding: 0; }
-  li :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; background: #ddd; }
-  h3 { margin: 14px 0 2px; font-family: "Oswald", sans-serif; font-weight: 500; font-size: 21px; text-transform: uppercase; }
+  .machines { padding: 96px 0; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 20px; list-style: none; margin: 44px 0 0; padding: 0; }
+  li :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-card); background: var(--gray); }
+  h3 { margin: 14px 0 2px; font-size: 19px; font-weight: 600; line-height: 1.35; }
   p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
   @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
 </style>

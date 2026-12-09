@@ -1,32 +1,24 @@
-/* Design tokens: brand colours, fonts and layout sizes. */
+/* Design tokens: brand colours, greys and layout sizes. */
 :root {
-  --orange: #F6921E; /* sampled from the B-smart logo */
-  --orange-deep: #E07C0A;
-  --orange-text: #A55700; /* orange for small text on white/paper (passes WCAG AA contrast) */
+  --orange: #F6921E;       /* sampled from the B-smart logo: buttons and small accents only */
+  --orange-hover: #FFA53A;
+  --orange-text: #A55700;  /* orange for text on white and on --gray (passes WCAG AA contrast) */
   --orange-soft: #FFF3E4;
-  --ink: #1F1C1C;
-  --black: #0C0B0B;
-  --char: #171515;
-  --soft: #E9E4DE;
-  --muted: #6F6862;
-  --paper: #F6F3EF;
-  --line-green: #06C755;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --gray: #f5f5f7;         /* tiles, cards and alternate sections */
+  --line: #d2d2d7;         /* hairlines */
 
-  /* Oswald covers Latin text; Thai falls through to Noto Sans Thai, narrowed with font-stretch. */
-  --font-display: "Oswald", "Noto Sans Thai", system-ui, sans-serif;
   --font-body: "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-number: "Oswald", "Noto Sans Thai", sans-serif;
 
-  --wrap: 1200px;
-  --wide: 1376px;
-  --header-h: 84px;
-  --indent: 96px;
+  --wrap: 1260px;          /* text and card grids */
+  --wide: 1396px;          /* the photo tiles on the home page */
+  --header-h: 56px;
+  --radius: 28px;          /* tiles and large photos */
+  --radius-card: 20px;
+  --radius-small: 12px;    /* thumbnails and form fields */
 }
 
-@media (max-width: 1080px) {
-  :root { --indent: 0px; }
-}
-
-@media (max-width: 900px) {
-  :root { --header-h: 68px; }
+@media (max-width: 700px) {
+  :root { --header-h: 52px; --radius: 22px; --radius-card: 18px; }
 }

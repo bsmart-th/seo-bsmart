@@ -1,0 +1,251 @@
+---
+// PROTOTYPE. The online label order: pick the material, shape, size and quantity and see at once
+// how many labels fit on a sheet, how many sheets are needed and the price.
+// Nothing is sent yet: the last three steps (cutting, artwork, contact) only show how the page would look.
+import Icon from '../ui/Icon.astro';
+import LabelSummary from './LabelSummary.astro';
+import { CUTS, MATERIALS, SHAPES } from '../../lib/labels/catalog';
+---
+<form class="label-order" data-label-order novalidate>
+  <section class="step">
+    <h2><b>1</b>เลือกวัสดุ</h2>
+    <div class="options">
+      {MATERIALS.map((m, i) => (
+        <label class="option">
+          <input class="sr-only" type="radio" name="m" value={m.id} checked={i === 0} />
+          <span class="box">
+            <strong>{m.name}</strong>
+            <small>{m.hint}</small>
+            <em>แผ่นละ {m.tiers.at(-1)!.price}–{m.tiers[0].price} บาท</em>
+          </span>
+        </label>
+      ))}
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><b>2</b>รูปทรงและขนาด</h2>
+    <div class="segments" role="radiogroup" aria-label="รูปทรง">
+      {SHAPES.map((s, i) => (
+        <label>
+          <input class="sr-only" type="radio" name="s" value={s.id} checked={i === 0} />
+          <span>{s.name}</span>
+        </label>
+      ))}
+    </div>
+    <p class="hint" data-free-note hidden>ใส่ขนาดกรอบของลายที่กว้างและสูงที่สุด แล้วแนบรูปงานในข้อ 5 ทีมงานจะวางเส้นตัดตามรูปให้</p>
+    <div class="sizes">
+      <label class="number">
+        <span data-w-label data-rect="กว้าง (ซม.)" data-circle="เส้นผ่านศูนย์กลาง (ซม.)">กว้าง (ซม.)</span>
+        <input name="w" type="text" inputmode="decimal" />
+      </label>
+      <span class="pair" data-h-field>
+        <i aria-hidden="true">×</i>
+        <label class="number">
+          <span>สูง (ซม.)</span>
+          <input name="h" type="text" inputmode="decimal" />
+        </label>
+      </span>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><b>3</b>จำนวน</h2>
+    <div class="sizes">
+      <label class="number">
+        <span>จำนวน (ดวง)</span>
+        <input name="q" type="text" inputmode="numeric" />
+      </label>
+      <div class="chips" aria-label="จำนวนที่สั่งบ่อย">
+        {[100, 300, 500, 1000, 3000].map((q) => <button type="button" data-q={q}>{q.toLocaleString('th-TH')}</button>)}
+      </div>
+    </div>
+  </section>
+
+  <LabelSummary />
+
+  <section class="step">
+    <h2><b>4</b>การตัด</h2>
+    <div class="options">
+      {CUTS.map((c, i) => (
+        <label class="option">
+          <input class="sr-only" type="radio" name="cut" value={c.id} checked={i === 0} />
+          <span class="box"><strong>{c.name}</strong><small>{c.hint}</small></span>
+        </label>
+      ))}
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><b>5</b>ไฟล์งาน</h2>
+    <label class="drop">
+      <input class="sr-only" type="file" name="files" accept="image/jpeg,image/png,image/webp,application/pdf" multiple />
+      <strong data-file-name>เลือกไฟล์งาน หรือลากมาวางตรงนี้</strong>
+      <small>รูป JPG PNG WEBP หรือไฟล์ PDF</small>
+    </label>
+    <label class="check"><input type="checkbox" name="design" /> ยังไม่มีแบบ อยากให้ทีมงานช่วยออกแบบ</label>
+  </section>
+
+  <section class="step">
+    <h2><b>6</b>ผู้สั่งและการรับงาน</h2>
+    <div class="contact">
+      <label class="text"><span>ชื่อผู้ติดต่อ</span><input name="name" type="text" autocomplete="name" /></label>
+      <label class="text"><span>เบอร์โทร</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0XX-XXX-XXXX" /></label>
+    </div>
+    <div class="options two">
+      <label class="option">
+        <input class="sr-only" type="radio" name="receive" value="pickup" checked />
+        <span class="box"><strong>รับเองที่ร้าน</strong><small>บี-สมาร์ท พิษณุโลก</small></span>
+      </label>
+      <label class="option">
+        <input class="sr-only" type="radio" name="receive" value="post" />
+        <span class="box"><strong>จัดส่งทางไปรษณีย์</strong><small>ทีมงานแจ้งค่าส่งให้ทราบ</small></span>
+      </label>
+    </div>
+    <label class="check"><input type="checkbox" name="consent" /> ยินยอมให้บี-สมาร์ทเก็บชื่อ เบอร์โทร และข้อมูลงานที่ส่ง เพื่อติดต่อกลับเรื่องงานนี้</label>
+  </section>
+
+  <div class="submit">
+    <button class="btn btn-solid" type="submit">ยืนยันสั่งทำฉลาก <Icon name="arrow" /></button>
+    <p>ส่งแล้วทีมงานจะตรวจไฟล์และส่งแบบให้ดูก่อนผลิต</p>
+    <p class="sent" data-sent hidden><Icon name="check" size={22} /> นี่เป็นหน้าตัวอย่าง ยังไม่ได้ส่งคำสั่งจริง</p>
+  </div>
+</form>
+
+<script>
+  import { SHAPES } from '../../lib/labels/catalog';
+  import { fillRequest, readRequest, syncShape } from '../../lib/labels/form';
+  import { sheetSvg } from '../../lib/labels/preview';
+  import { findMaterial, formatNumber as n, fromQuery, quoteLabel, REASON_TEXT } from '../../lib/labels/quote';
+
+  const form = document.querySelector<HTMLFormElement>('[data-label-order]');
+  if (form) {
+    const part = (name: string) => form.querySelector<HTMLElement>(`[data-${name}]`)!;
+    const text = (name: string, value: string) => (part(name).textContent = value);
+    const show = (name: string, message: string) => {
+      part(name).hidden = !message;
+      part(name).textContent = message;
+    };
+
+    const render = () => {
+      syncShape(form);
+      const request = readRequest(form);
+      const material = findMaterial(request.materialId);
+      const result = quoteLabel(request);
+      const quote = result.ok ? result.quote : null;
+      const { sheet } = material;
+      const shapeName = SHAPES.find((s) => s.id === request.shape)!.name;
+      const typed = (value: number) => (Number.isNaN(value) ? '–' : n(value, 2));
+
+      part('free-note').hidden = request.shape !== 'free';
+      text('material', material.name);
+      text('size', request.shape === 'circle' ? `วงกลม ${typed(request.widthCm)} ซม.` : `${typed(request.widthCm)} × ${typed(request.heightCm)} ซม. ${shapeName}`);
+      text('quantity', Number.isNaN(request.quantity) ? '–' : `${n(request.quantity)} ดวง`);
+      text('sheet-size', `แผ่นขนาด ${n(sheet.widthCm, 1)} × ${n(sheet.lengthCm, 1)} ซม.${quote?.layout.staggered ? ' วางแบบสลับฟันปลา' : ''}`);
+      text('pps', quote ? n(quote.piecesPerSheet) : '–');
+      text('sheets', quote ? `${n(quote.sheets)} แผ่น (วางได้ถึง ${n(quote.capacity)} ดวง)` : '–');
+      text('unit', quote ? `${n(quote.pricePerSheet)} บาท` : '–');
+      text('total', quote ? `${n(quote.total)} บาท` : '–');
+      part('preview').innerHTML = quote ? sheetSvg(sheet, quote.layout, request.shape) : '';
+      show('problem', result.ok ? '' : REASON_TEXT[result.reason]);
+
+      // Only mention the next price step when it is within reach
+      const next = quote?.next;
+      const near = !!quote && !!next && next.moreSheets <= Math.max(5, quote.sheets * 0.25);
+      show('nudge', near ? `สั่งเพิ่มอีก ${n(next!.moreSheets)} แผ่น ราคาเหลือแผ่นละ ${n(next!.price)} บาท` : '');
+
+      part('tiers').innerHTML = material.tiers
+        .map((tier, i) => {
+          const upTo = material.tiers[i + 1]?.minSheets;
+          const range = upTo ? `${n(tier.minSheets)}–${n(upTo - 1)}` : `${n(tier.minSheets)}+`;
+          const active = quote?.pricePerSheet === tier.price && quote.sheets >= tier.minSheets && (!upTo || quote.sheets < upTo);
+          return `<li${active ? ' class="is-active"' : ''}>${range} แผ่น<b>${n(tier.price)}</b>บาท</li>`;
+        })
+        .join('');
+    };
+
+    fillRequest(form, fromQuery(location.search));
+    form.addEventListener('input', render);
+    form.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((chip) =>
+      chip.addEventListener('click', () => {
+        form.querySelector<HTMLInputElement>('[name="q"]')!.value = chip.dataset.q!;
+        render();
+      }),
+    );
+    form.querySelector<HTMLInputElement>('[name="files"]')!.addEventListener('change', (event) => {
+      const files = [...((event.target as HTMLInputElement).files ?? [])];
+      if (files.length > 0) text('file-name', files.map((file) => file.name).join(', '));
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      part('sent').hidden = false;
+    });
+    render();
+  }
+</script>
+
+<style>
+  .label-order { display: flex; flex-direction: column; gap: 14px; }
+  .step { padding: 24px 22px 26px; border-radius: var(--radius-card); background: #fff; }
+  h2 { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; font-size: 24px; font-weight: 700; line-height: 1.2; }
+  h2 b { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 16px; font-weight: 600; }
+
+  /* ---------- choice cards ---------- */
+  .options { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .options.two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; }
+  .box { display: grid; align-content: start; gap: 3px; height: 100%; padding: 14px 16px; border-radius: 14px; background: var(--gray); cursor: pointer; transition: background-color .15s, box-shadow .15s; }
+  .box:hover { background: #e8e8ed; }
+  .box strong { font-size: 18px; font-weight: 600; line-height: 1.4; }
+  .box small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+  .box em { margin-top: 5px; font-style: normal; font-size: 14.5px; color: var(--orange-text); }
+  input:checked + .box { background: var(--orange-soft); box-shadow: inset 0 0 0 2px var(--orange); }
+  input:focus-visible + .box, input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+  .segments { display: inline-flex; flex-wrap: wrap; margin-bottom: 18px; padding: 3px; border-radius: 999px; background: var(--gray); }
+  .segments span { display: block; padding: 7px 20px; border-radius: 999px; font-size: 16.5px; color: var(--muted); cursor: pointer; }
+  .segments input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
+  .hint { margin: -6px 0 16px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+
+  /* ---------- number and text boxes ---------- */
+  .sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+  .pair { display: flex; align-items: flex-end; gap: 14px; }
+  .pair[hidden] { display: none; }
+  .pair i { padding-bottom: 12px; font-style: normal; font-size: 20px; color: var(--muted); }
+  .number, .text { display: grid; gap: 6px; }
+  .number span, .text span { font-size: 15px; line-height: 1.3; color: var(--muted); }
+  input[type="text"], input[type="tel"] { width: 100%; height: 50px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-small); background: #fff; color: var(--ink); font: inherit; font-size: 19px; }
+  input[type="text"]:focus-visible, input[type="tel"]:focus-visible { outline: 2px solid var(--orange); outline-offset: 0; border-color: var(--orange); }
+  .number input { width: 140px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 7px; }
+  .chips button { height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--gray); color: var(--ink); font: inherit; font-size: 15.5px; cursor: pointer; }
+  .chips button:hover { background: #e8e8ed; }
+
+  .drop { display: grid; justify-items: center; gap: 4px; padding: 30px 20px; border: 2px dashed var(--line); border-radius: 14px; text-align: center; cursor: pointer; }
+  .drop:hover { border-color: var(--orange); background: var(--orange-soft); }
+  .drop strong { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+  .drop small { font-size: 14.5px; color: var(--muted); }
+  .check { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; font-size: 16px; line-height: 1.6; cursor: pointer; }
+  .check input { flex: none; width: 20px; height: 20px; margin-top: 3px; accent-color: var(--orange); }
+  .contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+  .submit .btn { height: 56px; padding: 0 32px; font-size: 20px; }
+  .submit p { margin: 12px 0 0; font-size: 15.5px; color: var(--muted); }
+  .submit .sent { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 17px; }
+  .submit .sent[hidden] { display: none; }
+
+  /* ---------- wide screens: the price box stays in view beside the steps ---------- */
+  @media (min-width: 1000px) {
+    .label-order { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 14px 28px; align-items: start; }
+    .step, .submit { grid-column: 1; }
+    .step { padding: 28px 30px 30px; }
+    .label-order > :global(.label-summary) { grid-column: 2; grid-row: 1 / span 7; position: sticky; top: calc(var(--header-h) + 20px); }
+  }
+  @media (max-width: 560px) {
+    .contact, .options.two { grid-template-columns: minmax(0, 1fr); }
+    .options { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+    .box { padding: 12px; }
+    .box strong { font-size: 17px; }
+    .number input { width: 118px; }
+    .submit .btn { width: 100%; }
+  }
+</style>

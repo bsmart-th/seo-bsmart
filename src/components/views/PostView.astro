@@ -8,7 +8,7 @@ import ServiceCard from '../shared/ServiceCard.astro';
 import QuoteCard from '../service/QuoteCard.astro';
 import RelatedPosts from '../blog/RelatedPosts.astro';
 import PostVideos from '../blog/PostVideos.astro';
-import CtaProcess from '../shared/CtaProcess.astro';
+import ContactPanel from '../shared/ContactPanel.astro';
 import { blogPosting, breadcrumbList } from '../../lib/schema';
 import { POST_TYPE_LABEL, formatThaiDate, getPublishedPosts, isLive, postUrl, type Post } from '../../lib/blog';
 import { getSite } from '../../lib/settings';
@@ -91,16 +91,16 @@ const pending = isLive(post)
   )}
 
   <RelatedPosts title="บทความอื่น" posts={others} />
-  <CtaProcess />
+  <ContactPanel />
   <PostVideos />
 </BaseLayout>
 
 <style>
   .pending { margin: 0; padding: 12px 20px; background: var(--orange); color: var(--ink); text-align: center; font-weight: 600; }
-  .post { padding: 56px 0 80px; }
+  .post { padding: 8px 0 80px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 64px; align-items: start; }
   article { max-width: 760px; }
-  article :global(.cover) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 36px; }
+  article :global(.cover) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 36px; border-radius: var(--radius); }
   /* Photos keep their shape but stay short enough that the text around them is still on screen */
   .prose :global(img) { display: block; width: auto; max-width: 100%; height: auto; max-height: 460px; margin: 1.6em 0; }
   .services { padding: 72px 0; }

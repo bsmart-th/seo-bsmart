@@ -1,10 +1,11 @@
 ---
+// A row of big numbers (home and about pages). Numbers: หลังบ้าน → หน้าแรก → ตัวเลขเด่น.
 import { getHome } from '../../lib/settings';
 
 const { stats } = await getHome();
 ---
-<section class="stats dark" aria-label="บี-สมาร์ทในตัวเลข">
-  <div class="wrap grid">
+<section class="stats" aria-label="บี-สมาร์ทในตัวเลข">
+  <div class="wrap grid" style={`--count:${stats.length}`}>
     {stats.map((s) => (
       <div>
         <strong>{s.value}{s.suffix && <em>{s.suffix}</em>}</strong>
@@ -15,12 +16,18 @@ const { stats } = await getHome();
 </section>
 
 <style>
-  .stats { padding: 90px 0 30px; }
-  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: center; }
-  strong { display: block; font-family: var(--font-number); font-weight: 400; font-size: clamp(64px, 8vw, 112px); line-height: 1; }
-  em { font-style: normal; color: var(--orange); }
-  span { display: block; margin-top: 12px; font-size: 19px; color: var(--soft); }
-  @media (max-width: 900px) {
-    .grid { grid-template-columns: repeat(2, 1fr); row-gap: 44px; }
+  .stats { padding: 100px 0 0; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(var(--count), 1fr); }
+  .grid div { padding: 0 20px; border-left: 1px solid var(--line); }
+  .grid div:first-child { border-left: 0; }
+  strong { display: block; font-size: 76px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; }
+  em { position: relative; top: .25em; margin-left: 2px; font-style: normal; font-size: .5em; color: var(--orange); vertical-align: top; }
+  span { display: block; margin-top: 4px; font-size: 17px; color: var(--muted); }
+  @media (max-width: 700px) {
+    .stats { padding-top: 64px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 34px 0; }
+    .grid div:nth-child(odd) { border-left: 0; }
+    strong { font-size: 56px; }
+    span { font-size: 15.5px; }
   }
 </style>

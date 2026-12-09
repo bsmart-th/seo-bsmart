@@ -10,9 +10,9 @@ const path = Astro.url.pathname;
 const isCurrent = (href: string) => href !== '/' && !href.includes('#') && path.startsWith(href);
 ---
 <header class="site-header">
-  <div class="wrap-wide inner">
+  <div class="wrap inner">
     <a class="brand" href="/" aria-label={`${site.name} ${site.nameTh} หน้าแรก`}>
-      <Image src={logo} alt={`${site.name} ${site.nameTh}`} height={56} densities={[1, 2]} loading="eager" />
+      <Image src={logo} alt={`${site.name} ${site.nameTh}`} height={36} densities={[1, 2, 3]} loading="eager" />
     </a>
 
     <nav class="main-nav" aria-label="เมนูหลัก">
@@ -30,8 +30,8 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && path.
       </ul>
     </nav>
 
-    <Button href={site.line} class="cta" external>ขอใบเสนอราคา</Button>
-    <button class="nav-toggle" aria-label="เปิดเมนู" aria-expanded="false"><span></span><span></span><span></span></button>
+    <Button href={site.line} class="cta" variant="ink" small external>ขอใบเสนอราคา</Button>
+    <button class="nav-toggle" aria-label="เปิดเมนู" aria-expanded="false"><span></span><span></span></button>
   </div>
 </header>
 
@@ -47,51 +47,49 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && path.
 </script>
 
 <style>
-  .site-header { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid #000; }
-  .inner { display: flex; align-items: center; gap: 32px; height: var(--header-h); }
-  .brand img { height: 56px; width: auto; }
-  .main-nav { margin-inline: auto; }
-  .main-nav > ul { display: flex; gap: 34px; list-style: none; margin: 0; padding: 0; }
-  .main-nav li { position: relative; }
-  .main-nav a {
-    display: inline-flex; align-items: center; gap: 8px; padding: 26px 0;
-    font-family: var(--font-display); font-stretch: 80%; font-weight: 500; font-size: 19px;
-    color: var(--ink); text-decoration: none;
+  .site-header {
+    position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(0, 0, 0, .08);
+    background: rgba(255, 255, 255, .82); backdrop-filter: saturate(180%) blur(20px);
   }
-  .main-nav > ul > li > a:hover, .main-nav a[aria-current] { color: var(--orange-text); }
-  .has-sub > a::after { content: ""; border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; margin-top: 2px; }
+  .inner { display: flex; align-items: center; gap: 28px; height: var(--header-h); }
+  .brand img { height: 36px; width: auto; }
+  .main-nav { margin-inline: auto; }
+  .main-nav > ul { display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; }
+  .main-nav li { position: relative; }
+  .main-nav a { display: inline-flex; align-items: center; gap: 6px; padding: 16px 0; font-size: 14.5px; color: #333336; text-decoration: none; }
+  .main-nav a:hover, .main-nav a[aria-current] { color: var(--orange-text); }
+  .has-sub > a::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.4px 1.4px 0; transform: rotate(45deg); }
   .sub {
-    position: absolute; top: 100%; left: -20px; min-width: 250px; list-style: none; margin: 0; padding: 10px 0;
-    background: #fff; border: 1px solid #000; border-top: 3px solid var(--orange);
+    position: absolute; top: 100%; left: -18px; min-width: 240px; list-style: none; margin: 0; padding: 8px;
+    border-radius: 16px; background: #fff; box-shadow: 0 18px 44px rgba(0, 0, 0, .16);
     opacity: 0; visibility: hidden; transform: translateY(6px); transition: .2s;
   }
   .has-sub:hover .sub, .has-sub:focus-within .sub { opacity: 1; visibility: visible; transform: none; }
-  .sub a { display: block; padding: 8px 20px; font-size: 17px; }
-  .sub a:hover { background: var(--orange-soft); }
-  .cta { padding: 14px 20px; }
-  .nav-toggle { display: none; background: none; border: 0; padding: 8px; cursor: pointer; }
-  .nav-toggle span { display: block; width: 26px; height: 2px; background: var(--ink); margin: 6px 0; transition: .2s; }
+  .sub a { display: block; padding: 9px 12px; border-radius: 10px; font-size: 15px; }
+  .sub a:hover { background: var(--gray); color: var(--ink); }
+  .nav-toggle { display: none; padding: 10px 4px; border: 0; background: none; cursor: pointer; }
+  .nav-toggle span { display: block; width: 20px; height: 1.6px; background: var(--ink); transition: .2s; }
+  .nav-toggle span + span { margin-top: 6px; }
 
   @media (max-width: 1080px) {
-    .inner { gap: 20px; }
-    .main-nav > ul { gap: 22px; }
+    .inner { gap: 18px; }
+    .main-nav > ul { gap: 20px; }
   }
   @media (max-width: 900px) {
-    .brand img { height: 44px; }
+    .brand img { height: 28px; }
     .nav-toggle { display: block; margin-left: auto; }
     .cta { display: none; }
     .main-nav {
       display: none; position: absolute; top: 100%; left: 0; right: 0; margin: 0;
-      background: #fff; border-bottom: 1px solid #000; max-height: calc(100vh - var(--header-h)); overflow-y: auto;
+      border-bottom: 1px solid rgba(0, 0, 0, .08); background: #fff; max-height: calc(100vh - var(--header-h)); overflow-y: auto;
     }
     :global(.nav-open) .main-nav { display: block; }
-    :global(.nav-open) .nav-toggle span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
-    :global(.nav-open) .nav-toggle span:nth-child(2) { opacity: 0; }
-    :global(.nav-open) .nav-toggle span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
-    .main-nav > ul { flex-direction: column; gap: 0; padding: 8px 24px 18px; }
-    .main-nav a { padding: 12px 0; font-size: 20px; }
-    .sub { position: static; opacity: 1; visibility: visible; transform: none; border: 0; padding: 0 0 6px 14px; min-width: 0; }
-    .sub a { padding: 6px 0; }
+    :global(.nav-open) .nav-toggle span:nth-child(1) { transform: translateY(3.8px) rotate(45deg); }
+    :global(.nav-open) .nav-toggle span:nth-child(2) { transform: translateY(-3.8px) rotate(-45deg); }
+    .main-nav > ul { flex-direction: column; gap: 0; padding: 8px 20px 20px; }
+    .main-nav a { padding: 11px 0; font-size: 19px; color: var(--ink); }
+    .sub { position: static; min-width: 0; padding: 0 0 6px 14px; border-radius: 0; box-shadow: none; opacity: 1; visibility: visible; transform: none; }
+    .sub a { padding: 6px 0; font-size: 16px; color: var(--muted); }
     .has-sub > a::after { display: none; }
   }
 </style>

@@ -1,0 +1,128 @@
+---
+// PROTOTYPE numbers (see lib/labels/catalog.ts). The price check card in the label tile of the home page:
+// pick the material, shape, size and quantity, see the price at once, and "สั่งเลย" carries the values to the order page.
+import { DEFAULT_REQUEST, LABEL_ORDER_URL, MATERIALS } from '../../lib/labels/catalog';
+import { formatNumber, quoteLabel } from '../../lib/labels/quote';
+
+const first = quoteLabel(DEFAULT_REQUEST);
+const quote = first.ok ? first.quote : null;
+---
+<form class="price-check" action={LABEL_ORDER_URL} method="get" aria-label="เช็กราคาฉลากสินค้า" data-label-check>
+  <label class="field">
+    <span>วัสดุ</span>
+    <select name="m">
+      {MATERIALS.map((m) => <option value={m.id} selected={m.id === DEFAULT_REQUEST.materialId}>{m.name}</option>)}
+    </select>
+  </label>
+
+  <div class="field" role="radiogroup" aria-label="รูปทรง">
+    <span>รูปทรง</span>
+    <div class="seg">
+      <label><input class="sr-only" type="radio" name="s" value="rect" checked /><em>สี่เหลี่ยม</em></label>
+      <label><input class="sr-only" type="radio" name="s" value="circle" /><em>วงกลม</em></label>
+    </div>
+  </div>
+
+  <div class="field">
+    <span data-w-label data-rect="กว้าง × สูง (ซม.)" data-circle="เส้นผ่านศูนย์กลาง (ซม.)">กว้าง × สูง (ซม.)</span>
+    <div class="size">
+      <input name="w" type="text" inputmode="decimal" value={DEFAULT_REQUEST.widthCm} aria-label="กว้าง (ซม.)" />
+      <span class="pair" data-h-field>
+        <i aria-hidden="true">×</i>
+        <input name="h" type="text" inputmode="decimal" value={DEFAULT_REQUEST.heightCm} aria-label="สูง (ซม.)" />
+      </span>
+    </div>
+  </div>
+
+  <label class="field quantity">
+    <span>จำนวน (ดวง)</span>
+    <input name="q" type="text" inputmode="numeric" value={DEFAULT_REQUEST.quantity} />
+  </label>
+
+  <i class="rule"></i>
+
+  <p class="price" aria-live="polite">
+    <span>ราคาประมาณ</span>
+    <b data-total>{quote ? `${formatNumber(quote.total)} บาท` : '–'}</b>
+    <small data-detail>{quote && `${formatNumber(quote.piecesPerSheet)} ดวงต่อแผ่น · ใช้ ${formatNumber(quote.sheets)} แผ่น`}</small>
+  </p>
+  <button class="btn btn-solid" type="submit">สั่งเลย</button>
+</form>
+
+<script>
+  import { readRequest, syncShape } from '../../lib/labels/form';
+  import { formatNumber, quoteLabel } from '../../lib/labels/quote';
+
+  const form = document.querySelector<HTMLFormElement>('[data-label-check]');
+  if (form) {
+    const total = form.querySelector('[data-total]')!;
+    const detail = form.querySelector('[data-detail]')!;
+    const update = () => {
+      syncShape(form);
+      const result = quoteLabel(readRequest(form));
+      if (result.ok) {
+        const { quote } = result;
+        total.textContent = `${formatNumber(quote.total)} บาท`;
+        detail.textContent = `${formatNumber(quote.piecesPerSheet)} ดวงต่อแผ่น · ใช้ ${formatNumber(quote.sheets)} แผ่น`;
+      } else {
+        total.textContent = '–';
+        detail.textContent = result.reason === 'too-large' ? 'ใหญ่กว่าแผ่นวัสดุ ลองลดขนาด' : 'ใส่ขนาดและจำนวน';
+      }
+    };
+    form.addEventListener('input', update);
+    update();
+  }
+</script>
+
+<style>
+  .price-check {
+    display: flex; flex-wrap: wrap; align-items: center; row-gap: 14px; padding: 18px 6px;
+    border-radius: 22px; background: #fff; box-shadow: 0 14px 40px rgba(0, 0, 0, .08);
+  }
+  .field { flex: 1 1 auto; display: grid; gap: 4px; min-width: 0; padding: 2px 10px; border-right: 1px solid #e8e8ed; }
+  .field:first-child { padding-left: 14px; }
+  .quantity { border-right: 0; }
+  .field > :not(span) { justify-self: start; }
+  .field > span, .price span, .price small { font-size: 13.5px; line-height: 1.5; color: var(--muted); white-space: nowrap; }
+
+  /* the controls look like plain values, on a soft grey chip so it is clear they can be changed */
+  select, input[type="text"] {
+    height: 34px; border: 0; border-radius: 10px; background: var(--gray); color: var(--ink);
+    font: inherit; font-size: 17px; font-weight: 500;
+  }
+  select {
+    appearance: none; max-width: 100%; padding: 0 28px 0 10px; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%236e6e73' stroke-width='1.6'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 11px center; background-size: 11px;
+  }
+  input[type="text"] { width: 44px; padding: 0 4px; text-align: center; }
+  .quantity input { width: 66px; }
+  select:focus-visible, input:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
+  .size, .pair { display: flex; align-items: center; gap: 6px; }
+  .pair[hidden] { display: none; }
+  .pair i { font-style: normal; color: var(--muted); }
+
+  .seg { display: flex; padding: 3px; border-radius: 999px; background: var(--gray); }
+  .seg em { display: block; padding: 0 10px; border-radius: 999px; font-style: normal; font-size: 14.5px; line-height: 28px; color: var(--muted); white-space: nowrap; cursor: pointer; }
+  .seg input:checked + em { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
+  .seg input:focus-visible + em { outline: 2px solid var(--orange); }
+
+  .rule { flex: 0 0 calc(100% - 28px); height: 1px; margin: 0 14px; background: #e8e8ed; }
+  .price { display: grid; margin: 0; padding: 0 14px; }
+  .price b { font-size: 30px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+  .btn { margin: 0 12px 0 auto; padding: 0 28px; }
+
+  /* When the four fields no longer fit in one row: two by two */
+  @media (max-width: 1400px) {
+    .price-check { display: grid; grid-template-columns: 1fr 1fr; padding: 18px 4px; }
+    .field, .field:first-child { padding: 2px 14px; }
+    .field:nth-child(2) { border-right: 0; }
+    .rule { grid-column: 1 / -1; margin-top: 2px; }
+    .price { grid-column: 1; }
+    .btn { grid-column: 2; align-self: center; justify-self: end; margin: 0 14px 0 0; }
+  }
+  @media (max-width: 700px) {
+    .price { grid-column: 1 / -1; }
+    .btn { grid-column: 1 / -1; justify-self: stretch; margin: 4px 14px 0; }
+  }
+</style>

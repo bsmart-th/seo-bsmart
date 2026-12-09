@@ -1,0 +1,28 @@
+---
+// The short company story on the about page: heading on the left, text on the right.
+import SectionHeading from '../ui/SectionHeading.astro';
+import { getSite } from '../../lib/settings';
+
+const site = await getSite();
+---
+<section class="about" id="about">
+  <div class="wrap layout">
+    <SectionHeading eyebrow="เกี่ยวกับเรา">บี-สมาร์ท ผู้ผลิต<span class="nowrap">สื่อสิ่งพิมพ์</span> ป้ายโฆษณา และงานป้ายโครงสร้าง<span class="nowrap">ครบวงจร</span>ในพิษณุโลก</SectionHeading>
+    <div class="text">
+      <p>ด้วยประสบการณ์มากกว่า 20 ปี เรามีศักยภาพในการผลิตและการบริการใน<span class="nowrap">ระดับแนวหน้า</span> ผลิตด้วยเครื่องพิมพ์และเทคโนโลยีที่ทันสมัย โดยทีมงานที่เชี่ยวชาญ ให้คำปรึกษาได้ในทุกงานพิมพ์</p>
+      <p>เราให้ความสำคัญเรื่องคุณภาพมาเป็นอันดับหนึ่ง พร้อมทีมงานติดตั้งมืออาชีพ ดูแลตั้งแต่รับบรีฟจนติดตั้งเสร็จหน้างาน</p>
+      <p class="tagline">{site.tagline}<small>{site.taglineEn}</small></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about { padding: 24px 0 0; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; padding-top: 64px; border-top: 1px solid var(--line); }
+  .text p { margin: 0 0 18px; font-size: 19px; line-height: 1.7; color: #424245; }
+  .tagline { margin-top: 30px !important; font-size: 22px !important; font-weight: 600; color: var(--ink) !important; }
+  .tagline small { display: block; font-size: 14px; font-weight: 500; letter-spacing: .1em; color: var(--orange-text); }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; gap: 28px; padding-top: 44px; }
+  }
+</style>

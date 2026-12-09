@@ -3,7 +3,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/ui/PageHeader.astro';
 import PostCard from '../../components/blog/PostCard.astro';
-import CtaProcess from '../../components/shared/CtaProcess.astro';
+import ContactPanel from '../../components/shared/ContactPanel.astro';
 import { breadcrumbList } from '../../lib/schema';
 import { POST_TYPE_LABEL, getPublishedPosts, type PostType } from '../../lib/blog';
 import { getPageText } from '../../lib/settings';
@@ -37,7 +37,7 @@ const text = await getPageText('blog');
       {active && (
         <div class="filter" role="group" aria-label="ประเภทบทความ">
           {types.map((t) => (
-            <button type="button" data-filter={t} aria-pressed={t === active ? 'true' : 'false'}>{POST_TYPE_LABEL[t]}</button>
+            <button type="button" class="chip" data-filter={t} aria-pressed={t === active ? 'true' : 'false'}>{POST_TYPE_LABEL[t]}</button>
           ))}
         </div>
       )}
@@ -51,7 +51,7 @@ const text = await getPageText('blog');
     </div>
   </section>
 
-  <CtaProcess />
+  <ContactPanel />
 </BaseLayout>
 
 <script>
@@ -68,14 +68,8 @@ const text = await getPageText('blog');
 </script>
 
 <style>
-  .list { padding: 56px 0 80px; }
+  .list { padding: 8px 0 40px; }
   .filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
-  .filter button {
-    padding: 7px 18px; border: 1px solid #CFC7BF; background: #fff; color: var(--ink); cursor: pointer;
-    font-family: var(--font-display); font-stretch: 85%; font-size: 17px;
-  }
-  .filter button:hover { border-color: var(--orange); }
-  .filter button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: #fff; }
   .grid :global(.post-card[hidden]) { display: none; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
   .empty { margin: 0; color: var(--muted); }

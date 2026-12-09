@@ -194,14 +194,22 @@ const home: SingletonDef = {
       ],
     },
     {
-      type: 'list', name: 'clients', label: 'โลโก้ลูกค้า (แถบสีส้มหน้าแรก)', optional: true, bulkImage: 'logo',
-      hint: 'ใส่เฉพาะลูกค้าที่อนุญาตให้แสดงโลโก้แล้ว ไฟล์ PNG พื้นใสดีที่สุด ถ้ายังไม่มีโลโก้ ส่วนนี้จะไม่แสดง ตั้งแต่ 6 โลโก้ขึ้นไป แถบจะเลื่อนเอง',
+      type: 'list', name: 'clients', label: 'โลโก้ลูกค้า (หน้าแรก)', optional: true, bulkImage: 'logo',
+      hint: 'ใส่เฉพาะลูกค้าที่อนุญาตให้แสดงโลโก้แล้ว ไฟล์ PNG พื้นใสดีที่สุด โลโก้จะแสดงเป็นสีเทา ถ้ายังไม่มีโลโก้ ส่วนนี้จะไม่แสดง',
       fields: [
         { type: 'string', name: 'name', label: 'ชื่อลูกค้า', hint: 'ไม่แสดงบนหน้าเว็บ ใช้เป็นคำอธิบายรูปให้ Google และโปรแกรมอ่านหน้าจอ' },
         { type: 'image', name: 'logo', label: 'โลโก้' },
       ],
     },
-    { type: 'image', name: 'aboutImage', label: 'รูปส่วนเกี่ยวกับเรา' },
+    {
+      type: 'list', name: 'labelShots', label: 'รูปในช่องสั่งฉลาก (เลื่อนดูได้)', optional: true, bulkImage: 'image',
+      hint: 'ใช้รูปสินค้าที่ตัดพื้นหลังออกแล้ว (ไฟล์ PNG หรือ WebP พื้นใส) รูปจะวางบนพื้นสีเทาอ่อนของช่อง ถ้าไม่ใส่รูป ช่องนี้จะแสดงแต่ข้อความกับตัวเช็กราคา',
+      fields: [
+        { type: 'image', name: 'image', label: 'รูป' },
+        { type: 'string', name: 'alt', label: 'คำอธิบายรูป', optional: true, hint: 'ไม่แสดงบนหน้าเว็บ ใช้บอก Google และโปรแกรมอ่านหน้าจอว่ารูปคืออะไร' },
+      ],
+    },
+    { type: 'image', name: 'aboutImage', label: 'รูปร้าน (ส่วนติดต่อท้ายทุกหน้า และหน้าเกี่ยวกับเรา)' },
     { type: 'string', name: 'aboutVideo', label: 'ลิงก์ YouTube (แสดงในหน้าเกี่ยวกับเรา)', optional: true, hint: 'ถ้าไม่ใส่ ส่วนวิดีโอจะไม่แสดง' },
     { type: 'image', name: 'ctaImage', label: 'รูปพื้นหลังส่วนท้ายหน้า' },
   ],
@@ -274,7 +282,7 @@ const pages: SingletonDef = {
   name: 'pages', label: 'ข้อความและ SEO ของแต่ละหน้า', file: 'src/content/settings/pages.yml', format: 'yaml',
   description: 'Title และ Description คือข้อความที่ขึ้นในผลค้นหา Google ใส่ {mobile} หรือ {phone} เพื่อแทรกเบอร์โทรจากข้อมูลร้านได้',
   fields: [
-    pageText('home', 'หน้าแรก', []),
+    pageText('home', 'หน้าแรก', [h1, eyebrow, summary]),
     pageText('about', 'หน้าเกี่ยวกับเรา', [h1]),
     pageText('services', 'หน้ารวมบริการ', [h1, summary]),
     pageText('work', 'หน้าผลงาน', [h1, eyebrow, summary]),

@@ -26,13 +26,13 @@ const image = await getServiceCover(service);
 </a>
 
 <style>
-  .service-card { display: flex; flex-direction: column; height: 100%; background: #fff; color: var(--ink); text-decoration: none; border: 1px solid #E4DED7; transition: border-color .2s, transform .2s; }
-  .service-card:hover { border-color: var(--orange); transform: translateY(-3px); }
-  .thumb { aspect-ratio: 4 / 3; overflow: hidden; background: #ddd; }
+  .service-card { display: flex; flex-direction: column; height: 100%; border-radius: var(--radius-card); overflow: hidden; background: var(--card); color: var(--ink); text-decoration: none; transition: transform .2s, box-shadow .2s; }
+  .service-card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(0, 0, 0, .1); }
+  .thumb { aspect-ratio: 4 / 3; overflow: hidden; background: #e8e8ed; }
   .thumb :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
   .service-card:hover .thumb :global(img) { transform: scale(1.05); }
   .text { display: flex; flex-direction: column; flex: 1; padding: 20px 22px 22px; }
-  .name { margin: 0 0 6px; font-family: var(--font-display); font-stretch: 80%; font-weight: 600; font-size: 24px; line-height: 1.3; }
-  p { margin: 0 0 14px; font-size: 15.5px; line-height: 1.65; color: var(--muted); }
-  .more { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-stretch: 85%; color: var(--orange-text); }
+  .name { margin: 0 0 6px; font-size: 22px; font-weight: 600; line-height: 1.3; }
+  p { margin: 0 0 14px; font-size: 15.5px; line-height: 1.6; color: var(--muted); }
+  .more { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 16px; color: var(--orange-text); }
 </style>

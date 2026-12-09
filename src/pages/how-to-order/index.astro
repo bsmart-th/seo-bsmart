@@ -5,6 +5,7 @@ import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/ui/PageHeader.astro';
 import ContactButtons from '../../components/ui/ContactButtons.astro';
+import ContactPanel from '../../components/shared/ContactPanel.astro';
 import OrderSteps from '../../components/order/OrderSteps.astro';
 import PrepareCards from '../../components/order/PrepareCards.astro';
 import Faq from '../../components/service/Faq.astro';
@@ -21,7 +22,7 @@ const crumbs = [
 ---
 <BaseLayout title={data.title} description={data.description} schema={[breadcrumbList(crumbs)]}>
   <PageHeader title={data.h1} eyebrow={`สั่งงานง่ายใน ${site.process.length} ขั้นตอน`} summary={data.summary} breadcrumbs={crumbs}>
-    <ContactButtons lineVariant="white" />
+    <ContactButtons />
   </PageHeader>
 
   <section class="steps light">
@@ -47,23 +48,15 @@ const crumbs = [
 
   {data.faq.length > 0 && <Faq items={data.faq} />}
 
-  <section class="ready">
-    <div class="wrap narrow">
-      <h2 class="display">พร้อมสั่งงานแล้ว? ส่งรายละเอียดมาได้เลย</h2>
-      <p>ทีมงานบี-สมาร์ท พิษณุโลก ประเมินราคาและส่งแบบให้ดูก่อนผลิต</p>
-      <ContactButtons lineVariant="white" />
-    </div>
-  </section>
+  <ContactPanel />
 </BaseLayout>
 
 <style>
   /* Same width as the FAQ block (Faq.astro) so every section lines up */
   .narrow { max-width: 880px; }
-  .steps { padding: 64px 0 72px; }
+  .steps { padding: 8px 0 72px; }
   .prepare { padding: 72px 0; }
   .more { padding: 72px 0 40px; }
-  h2 { font-size: clamp(30px, 3vw, 42px); margin-bottom: 24px; }
-  .lead { margin: -10px 0 26px; color: var(--muted); }
-  .ready { padding: 80px 0; background: var(--black); color: #fff; }
-  .ready p { margin: -8px 0 26px; color: #D6D0CA; }
+  h2 { font-size: clamp(28px, 3vw, 40px); margin-bottom: 24px; }
+  .lead { margin: -10px 0 26px; font-size: 19px; }
 </style>

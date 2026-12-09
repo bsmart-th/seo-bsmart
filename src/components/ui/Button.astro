@@ -4,18 +4,20 @@ import Icon from './Icon.astro';
 
 interface Props extends Omit<HTMLAttributes<'a'>, 'href'> {
   href: string;
-  variant?: 'solid' | 'ink' | 'white' | 'outline';
+  /** solid = orange, ink = black, outline = orange line on a light background, white = solid white, for on top of a photo */
+  variant?: 'solid' | 'ink' | 'outline' | 'white';
+  small?: boolean;
   icon?: string;
   /** Opens in a new tab (LINE, Facebook, maps) */
   external?: boolean;
 }
 
 // Extra attributes (aria-*, data-*, and the parent's style scope) pass through to the <a>.
-const { href, variant = 'solid', icon, external = false, class: className, ...attrs } = Astro.props;
+const { href, variant = 'solid', small = false, icon, external = false, class: className, ...attrs } = Astro.props;
 ---
 <a
   {...attrs}
-  class:list={['btn', `btn-${variant}`, className]}
+  class:list={['btn', `btn-${variant}`, { 'btn-small': small }, className]}
   href={href}
   target={external ? '_blank' : undefined}
   rel={external ? 'noopener' : undefined}

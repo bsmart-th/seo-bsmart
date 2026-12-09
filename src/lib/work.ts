@@ -1,6 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { getCategory, type Service } from './services';
+import { getCategory, getServices, type Service } from './services';
 
 export type WorkItem = CollectionEntry<'work'>;
 export interface WorkImage {
@@ -23,4 +23,11 @@ export async function getWorkImages(serviceId: string): Promise<WorkImage[]> {
 export async function getServiceCover(service: Service): Promise<ImageMetadata> {
   const [first] = await getWorkImages(service.id);
   return first?.image ?? (await getCategory(service.data.category.id)).data.cover;
+}
+
+/** Up to `limit` photos for a category: the newest photo of each of its services, in service order. */
+export async function getCategoryPhotos(categoryId: string, limit: number): Promise<WorkImage[]> {
+  const services = (await getServices()).filter((service) => service.data.category.id === categoryId);
+  const newest = await Promise.all(services.map(async (service) => (await getWorkImages(service.id))[0]));
+  return newest.filter((photo): photo is WorkImage => photo !== undefined).slice(0, limit);
 }

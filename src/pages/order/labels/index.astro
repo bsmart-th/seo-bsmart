@@ -1,0 +1,44 @@
+---
+// PROTOTYPE of the online label order, for the shop to look at before it is built for real.
+// It works out labels per sheet and the price in the browser and sends nothing.
+// Kept out of search engines until the order really reaches the ERP.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../components/ui/PageHeader.astro';
+import ContactPanel from '../../../components/shared/ContactPanel.astro';
+import LabelConfigurator from '../../../components/labels/LabelConfigurator.astro';
+import { LABEL_ORDER_URL } from '../../../lib/labels/catalog';
+import { breadcrumbList } from '../../../lib/schema';
+
+const crumbs = [
+  { name: 'หน้าแรก', href: '/' },
+  { name: 'สั่งฉลากสินค้าออนไลน์', href: LABEL_ORDER_URL },
+];
+---
+<BaseLayout
+  title="สั่งทำฉลากสินค้าออนไลน์ คำนวณราคาเองได้ทันที | บี-สมาร์ท"
+  description="สั่งทำฉลากสินค้าและสติกเกอร์ฉลากกับบี-สมาร์ท พิษณุโลก เลือกวัสดุ ใส่ขนาดและจำนวน รู้ราคาทันที แล้วส่งไฟล์งานสั่งทำได้เลย"
+  schema={[breadcrumbList(crumbs)]}
+  noindex
+>
+  <PageHeader
+    title="สั่งทำฉลากสินค้าออนไลน์"
+    eyebrow="คำนวณราคาเองได้ทันที"
+    summary="เลือกวัสดุ ใส่ขนาดและจำนวน ระบบบอกทันทีว่า 1 แผ่นวางได้กี่ดวง ใช้กี่แผ่น และราคาเท่าไหร่ แล้วส่งไฟล์งานสั่งทำได้เลย"
+    breadcrumbs={crumbs}
+  >
+    <a class="more-link" href="/services/labels-stickers/">อ่านวิธีเลือกฉลากสินค้า&nbsp;›</a>
+  </PageHeader>
+
+  <section class="order paper">
+    <div class="wrap"><LabelConfigurator /></div>
+  </section>
+
+  <ContactPanel />
+</BaseLayout>
+
+<style>
+  .order { padding: 40px 0 80px; }
+  @media (max-width: 600px) {
+    .order { padding: 24px 0 56px; }
+  }
+</style>

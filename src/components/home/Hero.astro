@@ -1,152 +1,30 @@
 ---
-// Full-screen hero. With a video set in the admin: the first slide is the cover image, and the video
-// fades in on top of it on larger screens (phones keep the image to save data).
-// Without a video: a photo slideshow.
-import { Image, getImage } from 'astro:assets';
+// First block of the home page: who we are, in words only. Texts: หลังบ้าน → ข้อความและ SEO → หน้าแรก.
 import ContactButtons from '../ui/ContactButtons.astro';
-import { videoUrl } from '../../lib/media';
-import { getHome } from '../../lib/settings';
+import { getPageText } from '../../lib/settings';
 
-const { heroVideo, heroSlides } = await getHome();
-const video = heroVideo ? videoUrl(heroVideo) : '';
-const widths = [960, 1440, 1920];
-const [first, ...rest] = heroSlides;
-// Later slides load after the page has finished loading, so they don't compete with the first image.
-const laterSlides = video
-  ? []
-  : await Promise.all(
-      rest.map(async (slide) => {
-        const image = await getImage({ src: slide.image, widths, sizes: '100vw' });
-        return { ...slide, src: image.src, srcset: image.srcSet.attribute };
-      }),
-    );
+const text = await getPageText('home');
 ---
-<section class:list={['hero', { 'is-static': !video && laterSlides.length === 0 }]} aria-label="บี-สมาร์ท ผลิตป้ายและงานพิมพ์ครบวงจร">
-  <div class="media" aria-hidden="true">
-    <Image
-      class="is-active"
-      src={first.image}
-      alt=""
-      widths={widths}
-      sizes="100vw"
-      loading="eager"
-      fetchpriority="high"
-      style={`object-position:${first.position}`}
-    />
-    {laterSlides.map((slide) => (
-      <img
-        data-src={slide.src}
-        data-srcset={slide.srcset}
-        sizes="100vw"
-        width={slide.image.width}
-        height={slide.image.height}
-        alt=""
-        style={`object-position:${slide.position}`}
-      />
-    ))}
-    {video && <video data-src={video} muted loop playsinline preload="none"></video>}
-  </div>
-
-  <div class="wrap-wide inner">
-    <div class="card">
-      <h1>ผลิตป้ายและงานพิมพ์<br />ครบวงจร <span>พิษณุโลก</span></h1>
-      <p>ป้ายโฆษณา ป้ายไฟ ป้ายหน้าร้าน และสื่อสิ่งพิมพ์ทุกชนิด ออกแบบ ผลิต และติดตั้งโดยทีมงานของเราเอง ด้วยประสบการณ์<span class="nowrap">มากกว่า 20 ปี</span></p>
-      <ContactButtons />
-    </div>
-  </div>
-
-  <button class="pause" aria-label="หยุดภาพเคลื่อนไหว">
-    <svg class="i-pause" viewBox="0 0 12 12"><rect x="2" y="1" width="3" height="10" /><rect x="7" y="1" width="3" height="10" /></svg>
-    <svg class="i-play" viewBox="0 0 12 12"><path d="M3 1l8 5-8 5z" /></svg>
-  </button>
+<section class="hero">
+  <!-- The small line is part of the H1, so the heading names the shop and the city for search engines -->
+  <h1><span class="eyebrow">{text.eyebrow}</span> <span class="title">{text.h1}</span></h1>
+  <p class="lead">{text.summary}</p>
+  <ContactButtons />
 </section>
 
-<script>
-  const hero = document.querySelector<HTMLElement>('.hero')!;
-  const pauseButton = hero.querySelector<HTMLButtonElement>('.pause')!;
-  const video = hero.querySelector('video');
-  const slides = [...hero.querySelectorAll<HTMLImageElement>('.media img')];
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Only larger screens on normal connections download the video; phones keep the cover image.
-  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-  const useVideo = !!video && matchMedia('(min-width: 901px)').matches && !saveData;
-  let current = 0;
-  let timer: ReturnType<typeof setInterval> | undefined;
-
-  const show = (n: number) => {
-    slides[current].classList.remove('is-active');
-    current = (n + slides.length) % slides.length;
-    slides[current].classList.add('is-active');
-  };
-  const play = () => {
-    if (useVideo) video!.play().catch(() => {});
-    else if (!video && slides.length > 1) timer = setInterval(() => show(current + 1), 6000);
-  };
-  const stop = () => {
-    if (useVideo) video!.pause();
-    clearInterval(timer);
-  };
-
-  if (useVideo) {
-    video!.addEventListener('playing', () => video!.classList.add('is-playing'), { once: true });
-    video!.src = video!.dataset.src!;
-  }
-  addEventListener('load', () => {
-    for (const img of slides) {
-      if (img.dataset.srcset) img.srcset = img.dataset.srcset;
-      if (img.dataset.src) img.src = img.dataset.src;
-    }
-  });
-
-  pauseButton.addEventListener('click', () => {
-    const paused = hero.classList.toggle('is-paused');
-    if (paused) stop(); else play();
-    pauseButton.setAttribute('aria-label', paused ? 'เล่นภาพเคลื่อนไหวต่อ' : 'หยุดภาพเคลื่อนไหว');
-  });
-
-  if (reduceMotion) { hero.classList.add('is-paused'); stop(); }
-  else play();
-</script>
-
 <style>
-  .hero {
-    position: relative; overflow: hidden; background: #000;
-    height: clamp(580px, calc(100vh - var(--header-h)), 860px);
-  }
-  .media :global(img), .media video {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; opacity: 0; transition: opacity 1.4s ease;
-  }
-  .media :global(img.is-active), .media video.is-playing { opacity: 1; }
-  .media :global(img.is-active) { animation: kenburns 9s ease-out both; }
-  .is-paused .media :global(img) { animation-play-state: paused; }
-  @keyframes kenburns { from { transform: scale(1.14); } to { transform: scale(1.02); } }
-  .hero::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(180deg, rgba(0, 0, 0, .25) 0%, rgba(0, 0, 0, 0) 35%, rgba(12, 11, 11, .35) 75%, var(--black) 100%);
-  }
-  .inner { position: relative; z-index: 2; height: 100%; display: flex; align-items: flex-end; padding-bottom: 52px; }
-  .card { max-width: 660px; padding: 40px 44px; background: rgba(255, 255, 255, .88); backdrop-filter: blur(6px); }
-  h1 {
-    font-family: var(--font-display); font-stretch: 75%; font-weight: 600;
-    font-size: clamp(34px, 4.2vw, 56px); line-height: 1.22; margin: 0 0 14px;
-  }
-  h1 span { color: #C46A00; } /* a shade darker than the brand orange so the large text keeps 3:1 contrast */
-  .card p { margin: 0 0 24px; font-size: 18px; }
-  .pause {
-    position: absolute; right: 22px; bottom: 26px; z-index: 3; width: 30px; height: 30px; border-radius: 50%;
-    border: 0; background: #fff; cursor: pointer; display: grid; place-items: center;
-  }
-  .is-static .pause { display: none; }
-  .pause svg { width: 12px; height: 12px; fill: #111; }
-  .i-play, .is-paused .i-pause { display: none; }
-  .is-paused .i-play { display: block; }
-
-  @media (max-width: 900px) {
-    .hero { height: auto; min-height: 640px; display: flex; }
-    .inner { padding: 260px 0 28px; }
-    .card { padding: 26px 22px; }
-    .card p { font-size: 16.5px; }
-    .pause { top: 16px; bottom: auto; }
+  .hero { width: min(var(--wide), 100% - 28px); margin: 14px auto 0; padding: 64px 28px 52px; text-align: center; }
+  h1 { margin: 0; font-weight: inherit; }
+  .eyebrow { display: block; margin: 0; font-size: 21px; line-height: 1.45; }
+  .title { display: block; max-width: 11em; margin: 4px auto 10px; font-size: 66px; font-weight: 700; line-height: 1.16; letter-spacing: -.01em; text-wrap: balance; }
+  .lead { margin: 0 0 24px; line-height: 1.45; text-wrap: balance; }
+  .hero :global(.btn-row) { justify-content: center; }
+  @media (max-width: 700px) {
+    .hero { width: calc(100% - 20px); margin-top: 10px; padding: 36px 18px 34px; }
+    .eyebrow { font-size: 18px; }
+    .title { font-size: 40px; line-height: 1.2; }
+    .lead { margin-bottom: 20px; font-size: 18px; }
+    .hero :global(.btn-row) { gap: 10px; }
+    .hero :global(.btn) { height: 46px; padding: 0 20px; font-size: 17px; }
   }
 </style>
