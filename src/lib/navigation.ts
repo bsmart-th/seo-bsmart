@@ -51,7 +51,6 @@ async function serviceGroups(): Promise<NavGroup[]> {
 async function orderLinks(): Promise<NavItem[]> {
   return [
     { label: 'สั่งฉลากออนไลน์', href: LABEL_ORDER_URL },
-    { label: 'ขั้นตอนสั่งงาน', href: '/how-to-order/' },
     { label: 'ขอใบเสนอราคา', href: (await getSite()).line, external: true },
   ];
 }
@@ -76,7 +75,6 @@ export async function getMainNav(): Promise<NavItem[]> {
     { label: 'ผลงาน', href: '/work/' },
     ...(await blogLinks()),
     { label: 'สั่งฉลากออนไลน์', href: LABEL_ORDER_URL, accent: true },
-    { label: 'ขั้นตอนสั่งงาน', href: '/how-to-order/' },
     { label: 'เกี่ยวกับเรา', href: '/about/' },
     { label: 'ติดต่อเรา', href: '/contact/' },
   ];
