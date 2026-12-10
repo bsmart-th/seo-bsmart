@@ -235,7 +235,7 @@ const home: SingletonDef = {
 
 const site: SingletonDef = {
   name: 'site', label: 'ข้อมูลร้าน', file: 'src/content/settings/site.yml', format: 'yaml', preview: '/contact/',
-  description: 'เบอร์โทร LINE ที่อยู่ และขั้นตอนสั่งงาน แก้ที่นี่แล้วเปลี่ยนทุกหน้าของเว็บ',
+  description: 'เบอร์โทร LINE และที่อยู่ แก้ที่นี่แล้วเปลี่ยนทุกหน้าของเว็บ',
   fields: [
     { type: 'string', name: 'name', label: 'ชื่อร้าน (อังกฤษ)' },
     { type: 'string', name: 'nameTh', label: 'ชื่อร้าน (ไทย)' },
@@ -261,35 +261,6 @@ const site: SingletonDef = {
     { type: 'text', name: 'hours', label: 'เวลาทำการ', optional: true, hint: 'เช่น จันทร์–เสาร์ 08:30–17:30 น. แสดงในหน้าติดต่อเรา ถ้าเว้นว่างจะไม่แสดง' },
     { type: 'string', name: 'closedDays', label: 'วันหยุด', optional: true, hint: 'เช่น วันอาทิตย์และวันหยุดนักขัตฤกษ์ ถ้าเว้นว่างจะไม่แสดง' },
     { type: 'string', name: 'deliveryNote', label: 'ข้อความเรื่องจัดส่งและติดตั้ง', optional: true, hint: 'บรรทัดเล็กใต้ที่อยู่ในหน้าติดต่อเรา' },
-    {
-      type: 'list', name: 'process', label: 'ขั้นตอนสั่งงาน', min: 1, hint: 'แสดงท้ายทุกหน้า และในหน้าขั้นตอนสั่งงาน',
-      fields: [
-        { type: 'string', name: 'title', label: 'ขั้นตอน' },
-        { type: 'string', name: 'text', label: 'รายละเอียดสั้น (ท้ายทุกหน้า)' },
-        { type: 'text', name: 'detail', label: 'รายละเอียดเต็ม (หน้าขั้นตอนสั่งงาน)', optional: true, hint: 'ถ้าว่างจะใช้รายละเอียดสั้นแทน' },
-      ],
-    },
-  ],
-};
-
-const orderPage: SingletonDef = {
-  name: 'how-to-order', label: 'หน้าขั้นตอนสั่งงาน', file: 'src/content/settings/how-to-order.md', format: 'markdown', preview: '/how-to-order/',
-  description: 'ขั้นตอน 5 ข้อแก้ได้ที่ ข้อมูลร้าน → ขั้นตอนสั่งงาน',
-  fields: [
-    seoTitle(),
-    seoDescription(),
-    { type: 'string', name: 'h1', label: 'หัวข้อใหญ่' },
-    { type: 'text', name: 'summary', label: 'ข้อความใต้หัวข้อ' },
-    {
-      type: 'list', name: 'prepare', label: 'สิ่งที่ควรเตรียม (การ์ดแยกตามประเภทงาน)', optional: true,
-      fields: [
-        { type: 'string', name: 'title', label: 'ประเภทงาน' },
-        { type: 'relation', name: 'category', label: 'ลิงก์ไปหมวดบริการ', collection: 'categories', optional: true },
-        { type: 'list', name: 'items', label: 'สิ่งที่ควรเตรียม', min: 1, item: { type: 'string', name: 'item', label: 'ข้อ' } },
-      ],
-    },
-    faq,
-    { type: 'markdown', name: 'body', label: 'เนื้อหาเพิ่มเติม (การเตรียมไฟล์ การรับงาน ฯลฯ)', hint: 'ห้ามใส่ราคา ระยะเวลาผลิต มัดจำ หรือเงื่อนไขที่ร้านยังไม่ได้ยืนยัน' },
   ],
 };
 
@@ -314,7 +285,7 @@ const pages: SingletonDef = {
 };
 
 export const COLLECTIONS: CollectionDef[] = [work, blog, services, categories, machines];
-export const SINGLETONS: SingletonDef[] = [home, site, orderPage, pages];
+export const SINGLETONS: SingletonDef[] = [home, site, pages];
 
 export const getCollection = (name: string) => COLLECTIONS.find((c) => c.name === name);
 export const getSingleton = (name: string) => SINGLETONS.find((s) => s.name === name);

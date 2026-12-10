@@ -17,13 +17,6 @@ export async function getHome(): Promise<Home> {
   return entry.data;
 }
 
-/** The /how-to-order/ page from src/content/settings/how-to-order.md (the entry, so its Markdown can be rendered) */
-export async function getOrderPage(): Promise<CollectionEntry<'orderPage'>> {
-  const entry = await getEntry('orderPage', 'how-to-order');
-  if (!entry) throw new Error('Missing src/content/settings/how-to-order.md');
-  return entry;
-}
-
 export type PageName = keyof CollectionEntry<'pages'>['data'];
 
 /** Texts of a fixed page from src/content/settings/pages.yml, with {mobile} and {phone} filled in */

@@ -31,7 +31,7 @@ src/
 │  ├─ categories/           หมวดบริการ 4 หมวด
 │  ├─ work/                 ผลงาน 1 ไฟล์ต่อ 1 งาน (งานที่ draft: true จะยังไม่แสดง)
 │  ├─ machines/             เครื่องจักร
-│  └─ settings/             site.yml (ข้อมูลร้าน, ขั้นตอนสั่งงาน), home.yml (หน้าแรก)
+│  └─ settings/             site.yml (ข้อมูลร้าน), home.yml (หน้าแรก)
 ├─ content.config.ts        schema ของเนื้อหา ต้องตรงกับ src/admin/schema/collections.ts
 ├─ assets/
 │  ├─ uploads/              รูปและวิดีโอทั้งหมดที่เนื้อหาใช้ อ้างถึงด้วย "@assets/uploads/<ไฟล์>"

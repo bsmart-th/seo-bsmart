@@ -121,26 +121,6 @@ const site = defineCollection({
     closedDays: z.string().default(''),
     /** One line under the address on the contact page: where the shop delivers and installs */
     deliveryNote: z.string().default(''),
-    /** Ordering steps: "text" is the one-liner at the end of every page, "detail" the longer text on /how-to-order/ */
-    process: z.array(z.object({ title: z.string(), text: z.string(), detail: z.string().default('') })).min(1),
-  }),
-});
-
-// The /how-to-order/ page; its steps come from site.yml "process"
-const orderPage = defineCollection({
-  loader: glob({ pattern: 'how-to-order.md', base: './src/content/settings' }),
-  schema: z.object({
-    /** <title> — keep it under ~60 characters */
-    title: z.string().max(70),
-    /** Meta description — roughly 90–160 characters */
-    description: z.string().min(60).max(180),
-    h1: z.string(),
-    summary: z.string(),
-    /** "What to prepare" cards, one per kind of job */
-    prepare: z
-      .array(z.object({ title: z.string(), category: optional(reference('categories')), items: z.array(z.string()).min(1) }))
-      .default([]),
-    faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
   }),
 });
 
@@ -200,4 +180,4 @@ const pages = defineCollection({
   schema: z.object({ home: pageText, about: pageText, services: pageText, work: pageText, blog: pageText, contact: pageText }),
 });
 
-export const collections = { categories, services, work, blog, machines, site, home, orderPage, pages };
+export const collections = { categories, services, work, blog, machines, site, home, pages };
