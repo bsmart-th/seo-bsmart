@@ -240,6 +240,7 @@ const site: SingletonDef = {
     { type: 'string', name: 'mobile', label: 'เบอร์มือถือ', hint: 'เช่น 080-419-4562' },
     { type: 'string', name: 'phone', label: 'เบอร์โทรศัพท์' },
     { type: 'string', name: 'line', label: 'ลิงก์ LINE OA', pattern: ['^https?://\\S+$', 'ต้องเป็นลิงก์ที่ขึ้นต้นด้วย https://'] },
+    { type: 'image', name: 'lineQr', label: 'รูป QR ของ LINE', optional: true, hint: 'แสดงในการ์ด LINE ของหน้าติดต่อเรา (บนคอมและแท็บเล็ต) ใช้รูป QR จาก LINE Official Account ได้ ถ้าเปลี่ยนลิงก์ LINE ต้องเปลี่ยนรูปนี้ด้วย ถ้าไม่ใส่ จะไม่แสดง QR' },
     { type: 'string', name: 'facebook', label: 'ลิงก์ Facebook', pattern: ['^https?://\\S+$', 'ต้องเป็นลิงก์ที่ขึ้นต้นด้วย https://'] },
     { type: 'string', name: 'mapUrl', label: 'ลิงก์ Google Maps', pattern: ['^https?://\\S+$', 'ต้องเป็นลิงก์ที่ขึ้นต้นด้วย https://'] },
     {
@@ -252,6 +253,9 @@ const site: SingletonDef = {
         { type: 'string', name: 'postalCode', label: 'รหัสไปรษณีย์' },
       ],
     },
+    { type: 'text', name: 'hours', label: 'เวลาทำการ', optional: true, hint: 'เช่น จันทร์–เสาร์ 08:30–17:30 น. แสดงในหน้าติดต่อเรา ถ้าเว้นว่างจะไม่แสดง' },
+    { type: 'string', name: 'closedDays', label: 'วันหยุด', optional: true, hint: 'เช่น วันอาทิตย์และวันหยุดนักขัตฤกษ์ ถ้าเว้นว่างจะไม่แสดง' },
+    { type: 'string', name: 'deliveryNote', label: 'ข้อความเรื่องจัดส่งและติดตั้ง', optional: true, hint: 'บรรทัดเล็กใต้ที่อยู่ในหน้าติดต่อเรา' },
     {
       type: 'list', name: 'process', label: 'ขั้นตอนสั่งงาน', min: 1, hint: 'แสดงท้ายทุกหน้า และในหน้าขั้นตอนสั่งงาน',
       fields: [

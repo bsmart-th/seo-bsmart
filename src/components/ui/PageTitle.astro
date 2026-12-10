@@ -1,0 +1,25 @@
+---
+// Title of a page set in the middle, with one line under it. For pages that open with cards instead of a photo.
+interface Props {
+  title: string;
+  eyebrow?: string;
+  summary?: string;
+}
+
+const { title, eyebrow, summary } = Astro.props;
+---
+<header class="page-title wrap">
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <h1 class="display">{title}</h1>
+  {summary && <p class="summary">{summary}</p>}
+</header>
+
+<style>
+  .page-title { padding: 88px 0 72px; text-align: center; }
+  h1 { font-size: clamp(40px, 4.6vw, 62px); line-height: 1.16; letter-spacing: -.01em; }
+  .summary { max-width: 720px; margin: 16px auto 0; font-size: 21px; line-height: 1.5; color: var(--muted); text-wrap: balance; }
+  @media (max-width: 700px) {
+    .page-title { padding: 44px 0 36px; }
+    .summary { font-size: 19px; }
+  }
+</style>

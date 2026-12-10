@@ -6,6 +6,7 @@ description: "ผู้ผลิตสื่อสิ่งพิมพ์ ป�
 mobile: "080-419-4562"
 phone: "055-302123"
 line: "https://lin.ee/sHuhyrv"
+lineQr: "@assets/uploads/line-qr.png"
 facebook: "https://www.facebook.com/Bsmart2002"
 mapUrl: "https://maps.app.goo.gl/iXAVWC3Z7szAR9jx9"
 address:
@@ -14,6 +15,9 @@ address:
   district: "อำเภอเมือง"
   province: "พิษณุโลก"
   postalCode: "65000"
+hours: ""
+closedDays: ""
+deliveryNote: "จัดส่งงานได้ทั่วประเทศ ส่วนงานติดตั้ง แจ้งสถานที่ให้ทีมงานยืนยันก่อน"
 process:
   - title: "ติดต่อ"
     text: "ติดต่อเข้ามาทางโทรศัพท์หรือ LINE"

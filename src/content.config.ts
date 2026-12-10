@@ -96,7 +96,7 @@ const machines = defineCollection({
 // Single-file settings
 const site = defineCollection({
   loader: glob({ pattern: 'site.yml', base: './src/content/settings' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     name: z.string(),
     nameTh: z.string(),
     tagline: z.string(),
@@ -105,6 +105,8 @@ const site = defineCollection({
     mobile: z.string(),
     phone: z.string(),
     line: z.url(),
+    /** QR picture of the LINE link, shown on the contact page from tablet size up. Replace it when the link changes. */
+    lineQr: optional(image()),
     facebook: z.url(),
     mapUrl: z.url(),
     address: z.object({
@@ -114,6 +116,11 @@ const site = defineCollection({
       province: z.string(),
       postalCode: z.string(),
     }),
+    /** Opening hours and days off, as the shop writes them. Empty = not shown on the contact page. */
+    hours: z.string().default(''),
+    closedDays: z.string().default(''),
+    /** One line under the address on the contact page: where the shop delivers and installs */
+    deliveryNote: z.string().default(''),
     /** Ordering steps: "text" is the one-liner at the end of every page, "detail" the longer text on /how-to-order/ */
     process: z.array(z.object({ title: z.string(), text: z.string(), detail: z.string().default('') })).min(1),
   }),

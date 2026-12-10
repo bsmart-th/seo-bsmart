@@ -1,0 +1,45 @@
+---
+// Where the shop is and when it is open. Hours and days off show only when the shop has filled them in (ข้อมูลร้าน).
+import Button from '../ui/Button.astro';
+import { getSite, addressLines } from '../../lib/settings';
+
+const site = await getSite();
+const times = [
+  { label: 'เวลาทำการ', value: site.hours },
+  { label: 'วันหยุด', value: site.closedDays },
+].filter((row) => row.value);
+---
+<div class="place">
+  <h2 class="display">{times.length ? 'ที่ตั้งและเวลาทำการ' : 'ที่ตั้ง'}</h2>
+  <address>
+    {site.nameTh} ({site.name})<br />
+    {addressLines(site).map((line) => <>{line}<br /></>)}
+  </address>
+  {site.deliveryNote && <p class="note">{site.deliveryNote}</p>}
+  {times.length > 0 && (
+    <dl>
+      {times.map((row) => <div><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
+    </dl>
+  )}
+  <div class="actions">
+    <Button href={site.mapUrl} external>เปิดใน Google Maps</Button>
+    <a class="more-link" href="/how-to-order/">ดูขั้นตอนสั่งงาน&nbsp;›</a>
+  </div>
+</div>
+
+<style>
+  .place { display: flex; flex-direction: column; padding: 44px; border-radius: var(--radius); background: var(--gray); }
+  h2 { font-size: clamp(28px, 2.9vw, 36px); }
+  address { margin-top: 16px; font-style: normal; font-size: 19px; line-height: 1.7; }
+  .note { margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: var(--muted); }
+  dl { margin: 26px 0 0; }
+  dl div { padding: 18px 0; border-top: 1px solid var(--line); }
+  dt { font-size: 15px; color: var(--muted); }
+  /* the shop may write the hours on more than one line */
+  dd { margin: 2px 0 0; font-size: 19px; font-weight: 500; white-space: pre-line; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: auto; padding-top: 32px; }
+  @media (max-width: 700px) {
+    .place { padding: 28px 22px; }
+    address { font-size: 18px; }
+  }
+</style>

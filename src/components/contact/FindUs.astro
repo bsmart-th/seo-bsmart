@@ -1,0 +1,41 @@
+---
+// How to find the shop: the address card, the map, and a photo of the building to look for.
+import { Image } from 'astro:assets';
+import PlaceCard from './PlaceCard.astro';
+import { getHome, getSite, mapEmbedUrl } from '../../lib/settings';
+
+const [home, site] = await Promise.all([getHome(), getSite()]);
+---
+<section class="find-us wrap">
+  <PlaceCard />
+  <div class="side">
+    <iframe class="map" src={mapEmbedUrl(site)} title={`แผนที่${site.nameTh}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <figure>
+      <Image src={home.aboutImage} alt={`อาคารสำนักงานและโรงพิมพ์${site.nameTh}`} widths={[640, 1000, 1400]} sizes="(max-width: 900px) 100vw, 680px" />
+      <figcaption>หน้าร้าน{site.nameTh} มองหาอาคารสีส้ม</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .find-us { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 22px; margin-top: 96px; margin-bottom: 96px; }
+  .side { display: grid; gap: 22px; }
+  .map { display: block; width: 100%; height: 300px; border: 0; border-radius: var(--radius); background: var(--gray); }
+  figure { position: relative; height: 260px; margin: 0; border-radius: var(--radius); overflow: hidden; background: var(--gray); }
+  figure :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  figcaption {
+    position: absolute; inset: auto 0 0; padding: 64px 26px 22px;
+    background: linear-gradient(transparent, rgb(0 0 0 / .66));
+    color: #fff; font-size: 18px; font-weight: 600; line-height: 1.4;
+  }
+  @media (max-width: 900px) {
+    .find-us { grid-template-columns: minmax(0, 1fr); margin-top: 64px; margin-bottom: 72px; }
+  }
+  @media (max-width: 700px) {
+    .find-us, .side { gap: 12px; }
+    .find-us { margin-top: 48px; margin-bottom: 56px; }
+    .map { height: 260px; }
+    figure { height: 200px; }
+    figcaption { padding: 48px 20px 16px; font-size: 16px; }
+  }
+</style>

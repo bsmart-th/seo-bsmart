@@ -1,22 +1,15 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHeader from '../../components/ui/PageHeader.astro';
-import Icon from '../../components/ui/Icon.astro';
-import ContactPanel from '../../components/shared/ContactPanel.astro';
+import Ribbon from '../../components/layout/Ribbon.astro';
+import PageTitle from '../../components/ui/PageTitle.astro';
+import ChannelCards from '../../components/contact/ChannelCards.astro';
+import FindUs from '../../components/contact/FindUs.astro';
 import { breadcrumbList } from '../../lib/schema';
-import { getSite, addressLines, mapEmbedUrl, telHref, getPageText } from '../../lib/settings';
+import { getPageText } from '../../lib/settings';
 
-const site = await getSite();
 const crumbs = [
   { name: 'หน้าแรก', href: '/' },
   { name: 'ติดต่อเรา', href: '/contact/' },
-];
-
-const channels = [
-  { icon: 'phone', title: 'มือถือ', value: site.mobile, href: telHref(site.mobile) },
-  { icon: 'phone', title: 'โทรศัพท์', value: site.phone, href: telHref(site.phone) },
-  { icon: 'line', title: 'LINE Official', value: 'แอด LINE เพื่อส่งรายละเอียดงาน', href: site.line, external: true },
-  { icon: 'facebook', title: 'Facebook', value: site.facebook.replace(/^https?:\/\/(www\.)?/, ''), href: site.facebook, external: true },
 ];
 const text = await getPageText('contact');
 ---
@@ -25,55 +18,8 @@ const text = await getPageText('contact');
   description={text.description}
   schema={[breadcrumbList(crumbs)]}
 >
-  <PageHeader
-    title={text.h1}
-    eyebrow={text.eyebrow}
-    summary={text.summary}
-    breadcrumbs={crumbs}
-  />
-
-  <section class="contact light">
-    <div class="wrap layout">
-      <div>
-        <ul class="channels">
-          {channels.map((c) => (
-            <li>
-              <a href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'noopener' : undefined}>
-                <span class="icon"><Icon name={c.icon} size={24} /></span>
-                <span><b>{c.title}</b>{c.value}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div class="address">
-          <h2>ที่อยู่</h2>
-          <address>
-            {site.name} ({site.nameTh})<br />
-            {addressLines(site).map((line) => <>{line}<br /></>)}
-          </address>
-          <a class="map-link" href={site.mapUrl} target="_blank" rel="noopener"><Icon name="pin" size={18} />เปิดใน Google Maps</a>
-        </div>
-      </div>
-      <iframe class="map" src={mapEmbedUrl(site)} title={`แผนที่${site.nameTh}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-    </div>
-  </section>
-
-  <ContactPanel />
+  <Ribbon />
+  <PageTitle title={text.h1} eyebrow={text.eyebrow} summary={text.summary} />
+  <ChannelCards />
+  <FindUs />
 </BaseLayout>
-
-<style>
-  .contact { padding: 8px 0 40px; }
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 48px; align-items: start; }
-  .channels { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  .channels a { display: flex; gap: 16px; align-items: center; padding: 18px 20px; border-radius: var(--radius-card); background: var(--gray); text-decoration: none; transition: background-color .2s; }
-  .channels a:hover { background: #e8e8ed; }
-  .icon { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--orange); color: var(--ink); }
-  .channels b { display: block; font-size: 14.5px; font-weight: 500; color: var(--muted); }
-  .channels a > span:last-child { font-size: 19px; line-height: 1.45; }
-  .address { margin-top: 32px; }
-  h2 { margin: 0 0 8px; font-size: 24px; font-weight: 700; }
-  address { font-style: normal; line-height: 1.8; }
-  .map-link { display: inline-flex; gap: 8px; align-items: center; margin-top: 12px; color: var(--orange-text); }
-  .map { width: 100%; aspect-ratio: 4 / 3.4; border: 0; border-radius: var(--radius); background: var(--gray); }
-  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
-</style>

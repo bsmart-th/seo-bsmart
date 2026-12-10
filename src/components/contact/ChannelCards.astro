@@ -1,0 +1,71 @@
+---
+// The four ways to reach the shop, one card each: LINE (with its QR), mobile, shop phone, Facebook.
+import { Image } from 'astro:assets';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { contactChannels, type Channel } from '../../lib/contact';
+import { getSite } from '../../lib/settings';
+
+const site = await getSite();
+const channels = contactChannels(site);
+// LINE has its own word mark in place of an icon
+const ICONS: Partial<Record<Channel['id'], string>> = { mobile: 'mobile', phone: 'phone', facebook: 'facebook' };
+---
+<section class="channels wrap" aria-label="ช่องทางติดต่อ">
+  <ul>
+    {channels.map((channel) => (
+      <li class:list={['card', channel.id]}>
+        <div class="top">
+          <span class="mark" aria-hidden="true">
+            {ICONS[channel.id] ? <Icon name={ICONS[channel.id]!} size={26} /> : 'LINE'}
+          </span>
+          <h2><span class="label">{channel.label}</span> {channel.value}</h2>
+        </div>
+        <p>{channel.text}</p>
+        <div class="foot">
+          <Button
+            href={channel.href}
+            variant={channel.id === 'line' ? 'solid' : 'outline'}
+            external={channel.external}
+            aria-label={channel.href.startsWith('tel:') ? `${channel.action} ${channel.value}` : undefined}
+          >{channel.action}</Button>
+          {channel.id === 'line' && site.lineQr && (
+            <Image class="qr" src={site.lineQr} alt={`QR สำหรับแอด LINE ของ${site.nameTh}`} widths={[100, 200, 300]} sizes="92px" />
+          )}
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+  .card { display: flex; flex-direction: column; padding: 30px; border-radius: var(--radius); background: var(--gray); }
+  .mark {
+    display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 14px;
+    background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .02em;
+  }
+  .line .mark { background: #06C755; }
+  .facebook .mark { background: #1877F2; }
+  h2 { margin: 22px 0 0; font-size: 24px; font-weight: 700; line-height: 1.3; }
+  .label { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 400; line-height: 1.4; color: var(--muted); }
+  p { margin: 8px 0 0; font-size: 16px; line-height: 1.6; color: var(--muted); }
+  .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 28px; }
+  .qr { flex: none; width: 92px; height: 92px; padding: 6px; border-radius: var(--radius-small); background: #fff; }
+
+  /* narrower than four cards with room for the QR: two by two */
+  @media (max-width: 1279px) {
+    ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* phones: one card per line, the mark beside the name; a QR is no use on the phone that would scan it */
+  @media (max-width: 700px) {
+    ul { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .card { padding: 22px; }
+    .top { display: flex; align-items: center; gap: 14px; }
+    h2 { margin: 0; font-size: 22px; }
+    .label { margin-bottom: 2px; }
+    p { margin-top: 12px; }
+    .foot { padding-top: 18px; }
+    .qr { display: none; }
+  }
+</style>
