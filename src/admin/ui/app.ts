@@ -6,6 +6,8 @@ import type { Option } from './fields';
 import { formView } from './form';
 import { listView } from './list';
 import { publishBox } from './publish';
+// the shop's logo, the same file as in the site's header
+import logoUrl from '../../assets/brand/logo.webp?url';
 
 const main = h('main', { class: 'main' });
 const publish = publishBox();
@@ -80,7 +82,7 @@ window.addEventListener('beforeunload', (event) => {
 
 document.getElementById('admin')?.replaceChildren(
   h('aside', { class: 'side' },
-    h('a', { class: 'brand', href: '#/c/work' }, h('b', {}, 'B-smart'), h('span', {}, 'หลังบ้านเว็บไซต์')),
+    h('a', { class: 'brand', href: '#/c/work' }, h('img', { src: logoUrl, alt: 'B-smart' }), h('span', {}, 'หลังบ้านเว็บไซต์')),
     nav,
     publish.el,
     h('a', { class: 'site-link', href: '/', target: '_blank', rel: 'noopener' }, 'เปิดหน้าเว็บ ↗'),

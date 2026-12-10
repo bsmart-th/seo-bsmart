@@ -155,54 +155,9 @@ const machines: CollectionDef = {
 
 const home: SingletonDef = {
   name: 'home', label: 'หน้าแรก', file: 'src/content/settings/home.yml', format: 'yaml', preview: '/',
+  description: 'รูปและข้อมูลของหน้าแรก เรียงตามลำดับบนหน้า ตามด้วยรูปร้าน และส่วนของหน้าเกี่ยวกับเรา (คลิปร้าน การ์ด "ทำไมต้องบี-สมาร์ท" ลิงก์ YouTube)',
   fields: [
-    { type: 'video', name: 'heroVideo', label: 'คลิปร้าน (เล่นข้างหัวข้อในหน้าเกี่ยวกับเรา)', optional: true, hint: 'ไฟล์ MP4 ตัดให้เหลือ 10–20 วินาที ไม่เกิน 15 MB (แนะนำไม่เกิน 8 MB) เล่นวนแบบไม่มีเสียง ขอบซ้ายขวาของคลิปจะถูกตัดออกเล็กน้อย ถ้าไม่ใส่คลิป หน้านั้นจะแสดงรูปร้านแทน' },
-    {
-      type: 'list', name: 'heroSlides', label: 'ภาพปกของคลิปร้าน', min: 1, bulkImage: 'image',
-      hint: 'ใช้เฉพาะรูปแรก แสดงตอนคลิปกำลังโหลด ควรเป็นภาพแรกของคลิป',
-      fields: [{ type: 'image', name: 'image', label: 'รูป' }, focusPoint('position', 'จุดโฟกัสของรูป')],
-    },
-    {
-      type: 'list', name: 'stats', label: 'ตัวเลขเด่น',
-      fields: [
-        { type: 'string', name: 'value', label: 'ตัวเลข' },
-        { type: 'string', name: 'suffix', label: 'ต่อท้าย เช่น +', optional: true },
-        { type: 'string', name: 'label', label: 'คำอธิบาย' },
-      ],
-    },
-    {
-      type: 'list', name: 'featuredWork', label: 'ผลงานเด่น (รูปบนการ์ดบริการในหน้าแรก และรูปชุดแรกของหน้าผลงาน)',
-      hint: 'ในหน้าแรก การ์ดของแต่ละบริการใช้รูปแรกที่เลือกไว้ที่นี่ บริการที่ไม่ได้เลือกไว้จะใช้รูปผลงานล่าสุดของบริการนั้น รูปในรายการนี้ยังขึ้นเป็นชุดแรกในหน้าผลงานด้วย เลือกรูปที่ไม่มีตัวหนังสือหรือโลโก้ฝังอยู่ในรูป และไม่มีขอบขาว',
-      fields: [
-        { type: 'relation', name: 'service', label: 'บริการ', collection: 'services' },
-        { type: 'image', name: 'image', label: 'รูป' },
-      ],
-    },
-    {
-      type: 'list', name: 'whyTiles', label: 'ทำไมต้องบี-สมาร์ท (การ์ด 6 ช่อง)',
-      fields: [
-        {
-          type: 'select', name: 'icon', label: 'ไอคอน',
-          options: [
-            { label: 'ชั้นซ้อน (ครบวงจร)', value: 'layers' }, { label: 'เครื่องพิมพ์', value: 'printer' },
-            { label: 'เหรียญรางวัล', value: 'award' }, { label: 'ประแจ (ติดตั้ง)', value: 'wrench' },
-            { label: 'แชต (ปรึกษา)', value: 'chat' }, { label: 'ตรารับรอง (คุณภาพ)', value: 'badge' },
-            { label: 'เครื่องหมายถูก', value: 'check' }, { label: 'โทรศัพท์', value: 'phone' }, { label: 'หมุดแผนที่', value: 'pin' },
-          ],
-        },
-        { type: 'string', name: 'line1', label: 'ข้อความบรรทัดแรก' },
-        { type: 'string', name: 'line2', label: 'ข้อความบรรทัดสอง', optional: true },
-        { type: 'image', name: 'image', label: 'รูปพื้นหลัง' },
-      ],
-    },
-    {
-      type: 'list', name: 'clients', label: 'โลโก้ลูกค้า (หน้าแรก)', optional: true, bulkImage: 'logo',
-      hint: 'ใส่เฉพาะลูกค้าที่อนุญาตให้แสดงโลโก้แล้ว ไฟล์ PNG พื้นใสดีที่สุด โลโก้จะแสดงเป็นสีเทา ถ้ายังไม่มีโลโก้ ส่วนนี้จะไม่แสดง',
-      fields: [
-        { type: 'string', name: 'name', label: 'ชื่อลูกค้า', hint: 'ไม่แสดงบนหน้าเว็บ ใช้เป็นคำอธิบายรูปให้ Google และโปรแกรมอ่านหน้าจอ' },
-        { type: 'image', name: 'logo', label: 'โลโก้' },
-      ],
-    },
+    // The home page, in the order of the page
     {
       type: 'list', name: 'labelShots', label: 'รูปในช่องสั่งฉลาก (เลื่อนดูได้)', optional: true, bulkImage: 'image',
       hint: 'ใช้รูปสินค้าที่ตัดพื้นหลังออกแล้ว (ไฟล์ PNG หรือ WebP พื้นใส) รูปจะวางบนพื้นสีส้มอ่อนของช่อง รูปแรกคือรูปที่ลูกค้าเห็นตอนเปิดหน้า (ตอนนี้เป็นรูปรวมฉลากทุกแบบ) ถ้าไม่ใส่รูป ช่องนี้จะแสดงแต่ข้อความกับตัวเช็กราคา',
@@ -222,9 +177,59 @@ const home: SingletonDef = {
         },
       ],
     },
-    { type: 'image', name: 'aboutImage', label: 'รูปร้าน (ส่วนติดต่อท้ายทุกหน้า และหน้าเกี่ยวกับเราเมื่อไม่มีคลิปร้าน)' },
+    {
+      type: 'list', name: 'featuredWork', label: 'ผลงานเด่น (รูปบนการ์ดบริการในหน้าแรก และรูปชุดแรกของหน้าผลงาน)',
+      hint: 'ในหน้าแรก การ์ดของแต่ละบริการใช้รูปแรกที่เลือกไว้ที่นี่ บริการที่ไม่ได้เลือกไว้จะใช้รูปผลงานล่าสุดของบริการนั้น รูปในรายการนี้ยังขึ้นเป็นชุดแรกในหน้าผลงานด้วย เลือกรูปที่ไม่มีตัวหนังสือหรือโลโก้ฝังอยู่ในรูป และไม่มีขอบขาว',
+      fields: [
+        { type: 'relation', name: 'service', label: 'บริการ', collection: 'services' },
+        { type: 'image', name: 'image', label: 'รูป' },
+      ],
+    },
+    {
+      type: 'list', name: 'stats', label: 'ตัวเลขเด่น (หน้าแรก และหน้าเกี่ยวกับเรา)',
+      fields: [
+        { type: 'string', name: 'value', label: 'ตัวเลข' },
+        { type: 'string', name: 'suffix', label: 'ต่อท้าย เช่น +', optional: true },
+        { type: 'string', name: 'label', label: 'คำอธิบาย' },
+      ],
+    },
+    {
+      type: 'list', name: 'clients', label: 'โลโก้ลูกค้า (หน้าแรก)', optional: true, bulkImage: 'logo',
+      hint: 'ใส่เฉพาะลูกค้าที่อนุญาตให้แสดงโลโก้แล้ว ไฟล์ PNG พื้นใสดีที่สุด โลโก้จะแสดงเป็นสีเทา ถ้ายังไม่มีโลโก้ ส่วนนี้จะไม่แสดง',
+      fields: [
+        { type: 'string', name: 'name', label: 'ชื่อลูกค้า', hint: 'ไม่แสดงบนหน้าเว็บ ใช้เป็นคำอธิบายรูปให้ Google และโปรแกรมอ่านหน้าจอ' },
+        { type: 'image', name: 'logo', label: 'โลโก้' },
+      ],
+    },
+    // On every page
+    { type: 'image', name: 'aboutImage', label: 'รูปร้าน', hint: 'แสดงในส่วนติดต่อท้ายทุกหน้า ในหน้าติดต่อเรา และในหน้าเกี่ยวกับเราเมื่อไม่มีคลิปร้าน' },
+    // The about page
+    { type: 'video', name: 'heroVideo', label: 'คลิปร้าน (เล่นข้างหัวข้อในหน้าเกี่ยวกับเรา)', optional: true, hint: 'ไฟล์ MP4 ตัดให้เหลือ 10–20 วินาที ไม่เกิน 15 MB (แนะนำไม่เกิน 8 MB) เล่นวนแบบไม่มีเสียง ขอบซ้ายขวาของคลิปจะถูกตัดออกเล็กน้อย ถ้าไม่ใส่คลิป หน้านั้นจะแสดงรูปร้านแทน' },
+    {
+      type: 'list', name: 'heroSlides', label: 'ภาพปกของคลิปร้าน', min: 1, bulkImage: 'image',
+      hint: 'ใช้เฉพาะรูปแรก แสดงตอนคลิปกำลังโหลด ควรเป็นภาพแรกของคลิป',
+      fields: [{ type: 'image', name: 'image', label: 'รูป' }, focusPoint('position', 'จุดโฟกัสของรูป')],
+    },
+    {
+      type: 'list', name: 'whyTiles', label: 'ทำไมต้องบี-สมาร์ท (การ์ด 6 ช่อง ในหน้าเกี่ยวกับเรา)',
+      fields: [
+        {
+          type: 'select', name: 'icon', label: 'ไอคอน',
+          options: [
+            { label: 'ชั้นซ้อน (ครบวงจร)', value: 'layers' }, { label: 'เครื่องพิมพ์', value: 'printer' },
+            { label: 'เหรียญรางวัล', value: 'award' }, { label: 'ประแจ (ติดตั้ง)', value: 'wrench' },
+            { label: 'แชต (ปรึกษา)', value: 'chat' }, { label: 'ตรารับรอง (คุณภาพ)', value: 'badge' },
+            { label: 'เครื่องหมายถูก', value: 'check' }, { label: 'โทรศัพท์', value: 'phone' }, { label: 'หมุดแผนที่', value: 'pin' },
+          ],
+        },
+        { type: 'string', name: 'line1', label: 'ข้อความบรรทัดแรก' },
+        { type: 'string', name: 'line2', label: 'ข้อความบรรทัดสอง', optional: true },
+        { type: 'image', name: 'image', label: 'รูปพื้นหลัง' },
+      ],
+    },
     { type: 'string', name: 'aboutVideo', label: 'ลิงก์ YouTube (แสดงในหน้าเกี่ยวกับเรา)', optional: true, hint: 'ถ้าไม่ใส่ ส่วนวิดีโอจะไม่แสดง' },
-    { type: 'image', name: 'ctaImage', label: 'รูปพื้นหลังส่วนท้ายหน้า' },
+    // No longer shown anywhere
+    { type: 'image', name: 'ctaImage', label: 'รูปพื้นหลังส่วนท้ายหน้า (ไม่ได้ใช้แล้ว)', hint: 'หน้าตาเว็บแบบใหม่ไม่ได้แสดงรูปนี้ แก้แล้วจะไม่เห็นผลบนหน้าเว็บ' },
   ],
 };
 
