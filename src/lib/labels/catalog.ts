@@ -2,6 +2,7 @@
 // Copied by hand from the ERP's local database (product "ฉลากสินค้า"): option names, sheet size,
 // spacing and the general-customer price per sheet. The real build must read these from the ERP,
 // so sizes and prices are changed in one place only.
+// A real order (order/payload.ts) finds the ERP's material by `name`: it must be spelled as the ERP's option is.
 
 export type LabelShape = 'rect' | 'circle' | 'free';
 

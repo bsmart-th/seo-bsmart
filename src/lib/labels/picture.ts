@@ -37,6 +37,8 @@ export interface PictureCut {
 export interface Picture {
   /** The picture chosen, or null */
   file(): File | null;
+  /** Chooses a picture as if the customer had picked it */
+  choose(file: File): Promise<void>;
   /**
    * Call on every change of the form. `active` = the shape is "cut along the artwork"; widthCm = the real width of
    * the artwork as typed. Shows the cut line on the picture and returns it. null = no picture, or no cut line yet
@@ -171,6 +173,7 @@ export function setUpPicture(step: HTMLElement, onChange: () => void): Picture {
 
   return {
     file: () => chosen?.file ?? null,
+    choose: (file) => take([file]),
     update(active, widthCm) {
       const shown = active && chosen !== null;
       part('box').hidden = !active;

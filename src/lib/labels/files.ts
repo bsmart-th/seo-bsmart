@@ -35,6 +35,12 @@ const sizeText = (bytes: number) => (bytes >= 1_048_576 ? `${formatNumber(bytes 
 export interface OrderFiles {
   /** The picture from step 2, or null when there is none. It heads the list and is taken out in step 2 only. */
   setPicture(file: File | null): void;
+  /** Every file that goes with the order: the picture from step 2 first */
+  all(): File[];
+  /** The files attached by hand, without the picture from step 2 */
+  added(): File[];
+  /** Attaches files as if the customer had picked them */
+  add(files: File[]): void;
 }
 
 export function setUpFiles(step: HTMLElement): OrderFiles {
@@ -101,16 +107,23 @@ export function setUpFiles(step: HTMLElement): OrderFiles {
     }
   };
 
-  onFilesChosen(zone, (files, refused) => {
-    refusedNote.hidden = refused.length === 0;
-    refusedNote.textContent = `แนบ ${refused.map((file) => file.name).join(', ')} ไม่ได้ ใช้รูป JPG PNG WEBP หรือไฟล์ PDF`;
+  const add = (files: File[]) => {
     for (const file of files) {
       if (![picture, ...added].some((other) => other && same(other, file))) added.push(file);
     }
     render();
+  };
+
+  onFilesChosen(zone, (files, refused) => {
+    refusedNote.hidden = refused.length === 0;
+    refusedNote.textContent = `แนบ ${refused.map((file) => file.name).join(', ')} ไม่ได้ ใช้รูป JPG PNG WEBP หรือไฟล์ PDF`;
+    add(files);
   });
 
   return {
+    all: () => [...(picture ? [picture] : []), ...added],
+    added: () => [...added],
+    add,
     setPicture(file) {
       if (file === picture) return;
       if (picture) rows.delete(picture);

@@ -1,12 +1,14 @@
 ---
-// PROTOTYPE of the online label order, for the shop to look at before it is built for real.
-// It works out labels per sheet and the price in the browser and sends nothing.
-// Kept out of search engines until the order really reaches the ERP.
+// The online label order. It works out labels per sheet and the price in the browser (PROTOTYPE numbers).
+// Built without the settings of lib/labels/order/config.ts it is a trial page that sends nothing; with them the
+// customer logs in with LINE and the order goes to the ERP.
+// Kept out of search engines until the shop has confirmed the prices shown here.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHeader from '../../../components/ui/PageHeader.astro';
 import ContactPanel from '../../../components/shared/ContactPanel.astro';
 import LabelConfigurator from '../../../components/labels/LabelConfigurator.astro';
 import { LABEL_ORDER_URL } from '../../../lib/labels/catalog';
+import { orderConfig } from '../../../lib/labels/order/config';
 import { breadcrumbList } from '../../../lib/schema';
 import { getSite, telHref } from '../../../lib/settings';
 
@@ -33,10 +35,17 @@ const crumbs = [
 
   <section class="order paper">
     <div class="wrap">
-      <p class="trial" role="note">
-        <strong>หน้าทดลอง</strong>
-        <span>หน้านี้ยังไม่รับคำสั่งจริง และราคาที่แสดงยังไม่ใช่ราคาที่ร้านยืนยัน ถ้าต้องการสั่งทำฉลาก <a href={site.line} target="_blank" rel="noopener">แอด LINE</a> หรือโทร <a href={telHref(site.mobile)}>{site.mobile}</a></span>
-      </p>
+      {orderConfig ? (
+        <p class="trial" role="note">
+          <strong>ราคาโดยประมาณ</strong>
+          <span>ราคาที่แสดงเป็นราคาโดยประมาณ ทีมงานจะยืนยันราคาและค่าส่งกับคุณอีกครั้งก่อนผลิต</span>
+        </p>
+      ) : (
+        <p class="trial" role="note">
+          <strong>หน้าทดลอง</strong>
+          <span>หน้านี้ยังไม่รับคำสั่งจริง และราคาที่แสดงยังไม่ใช่ราคาที่ร้านยืนยัน ถ้าต้องการสั่งทำฉลาก <a href={site.line} target="_blank" rel="noopener">แอด LINE</a> หรือโทร <a href={telHref(site.mobile)}>{site.mobile}</a></span>
+        </p>
+      )}
       <LabelConfigurator />
     </div>
   </section>

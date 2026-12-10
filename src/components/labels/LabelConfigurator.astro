@@ -1,14 +1,16 @@
 ---
-// PROTOTYPE. The online label order: pick the material, shape, size and quantity and see at once
-// how many labels fit on a sheet, how many sheets are needed and the price.
-// Nothing is sent yet: the cutting, artwork and contact steps only show how the page would look.
+// The online label order: pick the material, shape, size and quantity and see at once
+// how many labels fit on a sheet, how many sheets are needed and the price (PROTOTYPE numbers, see catalog.ts).
+// The order is really sent only when the site is built with the settings of lib/labels/order/config.ts:
+// the customer then logs in with LINE and the order goes to the ERP. Without them nothing leaves the page.
 // The parts every step shares (step card, choice cards, number boxes, drop zone) are styled in label-order.css.
 import './label-order.css';
-import Icon from '../ui/Icon.astro';
 import LabelFiles from './LabelFiles.astro';
+import LabelSend from './LabelSend.astro';
 import LabelShape from './LabelShape.astro';
 import LabelSummary from './LabelSummary.astro';
 import { CUTS, MATERIALS } from '../../lib/labels/catalog';
+import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
 ---
 <form class="label-order" data-label-order novalidate>
   <section class="step">
@@ -70,25 +72,23 @@ import { CUTS, MATERIALS } from '../../lib/labels/catalog';
   <section class="step">
     <h2><b>6</b>ผู้สั่งและที่อยู่จัดส่ง</h2>
     <div class="contact">
-      <label class="text"><span>ชื่อผู้ติดต่อ</span><input name="name" type="text" autocomplete="name" /></label>
+      <label class="text"><span>ชื่อผู้ติดต่อ</span><input name="name" type="text" autocomplete="name" maxlength={ORDER_LIMITS.nameLength} /></label>
       <label class="text"><span>เบอร์โทร</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0XX-XXX-XXXX" /></label>
-      <label class="text wide"><span>ที่อยู่จัดส่ง</span><textarea name="address" rows="3" autocomplete="street-address"></textarea></label>
+      <label class="text wide"><span>ที่อยู่จัดส่ง</span><textarea name="address" rows="3" autocomplete="street-address" maxlength={ORDER_LIMITS.addressLength}></textarea></label>
     </div>
     <p class="hint">จัดส่งทางไปรษณีย์ ทีมงานแจ้งค่าส่งให้ทราบก่อนผลิต</p>
-    <label class="check"><input type="checkbox" name="consent" /> ยินยอมให้บี-สมาร์ทเก็บชื่อ เบอร์โทร ที่อยู่ และข้อมูลงานที่ส่ง เพื่อติดต่อกลับและจัดส่งงานนี้</label>
+    <label class="check"><input type="checkbox" name="consent" /> ยินยอมให้บี-สมาร์ทเก็บชื่อ เบอร์โทร ที่อยู่{orderConfig && ' บัญชี LINE ที่ใช้เข้าสู่ระบบ'} และข้อมูลงานที่ส่ง เพื่อติดต่อกลับและจัดส่งงานนี้</label>
   </section>
 
-  <div class="submit">
-    <button class="btn btn-solid" type="submit">ยืนยันสั่งทำฉลาก <Icon name="arrow" /></button>
-    <p>ส่งแล้วทีมงานจะตรวจไฟล์และส่งแบบให้ดูก่อนผลิต</p>
-    <p class="sent" data-sent hidden><Icon name="check" size={22} /> นี่เป็นหน้าตัวอย่าง ยังไม่ได้ส่งคำสั่งจริง</p>
-  </div>
+  <LabelSend />
 </form>
 
 <script>
   import { MATERIALS, SHAPES } from '../../lib/labels/catalog';
   import { setUpFiles } from '../../lib/labels/files';
   import { fillRequest, readRequest, syncShape } from '../../lib/labels/form';
+  import { orderConfig } from '../../lib/labels/order/config';
+  import { setUpSend } from '../../lib/labels/order/send';
   import { setUpPicture } from '../../lib/labels/picture';
   import { sheetSvg } from '../../lib/labels/preview';
   import { estimateNote, findMaterial, formatNumber as n, fromQuery, quoteLabel, REASON_TEXT, type LabelQuote, type QuantityUnit, type QuoteResult } from '../../lib/labels/quote';
@@ -238,11 +238,13 @@ import { CUTS, MATERIALS } from '../../lib/labels/catalog';
         render();
       }),
     );
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      part('sent').hidden = false;
-    });
     render();
+    // the real order (LINE login, then the ERP), or the trial page that sends nothing
+    if (orderConfig) setUpSend({ form, order, picture, files, render }, orderConfig);
+    else form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      part('send-trial').hidden = false;
+    });
   }
 </script>
 
@@ -256,12 +258,7 @@ import { CUTS, MATERIALS } from '../../lib/labels/catalog';
   .chips button { height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--gray); color: var(--ink); font: inherit; font-size: 15.5px; cursor: pointer; }
   .chips button:hover { background: #e8e8ed; }
 
-  .submit .btn { height: 56px; padding: 0 32px; font-size: 20px; }
-  .submit p { margin: 12px 0 0; font-size: 15.5px; color: var(--muted); }
-  .submit .sent { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 17px; }
-
   @media (max-width: 560px) {
     .contact { grid-template-columns: minmax(0, 1fr); }
-    .submit .btn { width: 100%; }
   }
 </style>
