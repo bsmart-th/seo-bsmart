@@ -20,6 +20,7 @@ export const ORDER_LIMITS = {
   fileBytes: 10 * 1024 * 1024,
   totalBytes: 25 * 1024 * 1024,
   nameLength: 150,
-  /** Ours, not the ERP's: the address travels inside the request's note, which holds 2,000 characters */
+  /** Ours, not the ERP's: the address and the design request travel inside the request's note, which holds 2,000 characters */
   addressLength: 500,
+  briefLength: 700,
 };

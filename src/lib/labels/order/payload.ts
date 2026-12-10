@@ -3,6 +3,7 @@
 import { CUTS } from '../catalog';
 import type { PictureCut } from '../picture';
 import { formatNumber as n, type LabelQuote, type LabelRequest } from '../quote';
+import type { Attached } from './check';
 import type { ErpLabel, ErpRequest, LabelOptions } from './erp';
 
 export interface OrderFacts {
@@ -13,10 +14,15 @@ export interface OrderFacts {
   cut: PictureCut | null;
   /** id of the cutting choice (CUTS) */
   cutting: string;
-  /** The customer has no artwork and asks the team to design it */
-  design: boolean;
+  /** What the customer wants designed, in their words. null = they have their own artwork. */
+  brief: string | null;
+  /** How many example pictures go with the design request */
+  examples: number;
   address: string;
 }
+
+/** Example pictures are sent under a name that starts with this, so the team can tell them from artwork */
+const EXAMPLE_PREFIX = 'ตัวอย่าง-';
 
 const ERP_SHAPE = { rect: 'RECT', circle: 'CIRCLE', free: 'FREE' } as const;
 const round2 = (value: number) => Math.round(value * 100) / 100;
@@ -35,7 +41,7 @@ export function findOption(options: LabelOptions, materialName: string): Pick<Er
 }
 
 /** The note the sales team reads with the request: everything the ERP's request has no field for */
-function detail({ request, quote, cut, cutting, design, address }: OrderFacts): string {
+function detail({ request, quote, cut, cutting, brief, examples, address }: OrderFacts): string {
   const bySheet = request.unit === 'sheet';
   return [
     'สั่งจากหน้าเว็บ (สั่งฉลากออนไลน์)',
@@ -46,9 +52,15 @@ function detail({ request, quote, cut, cutting, design, address }: OrderFacts): 
       : `ลูกค้าสั่งเป็นดวง: ${n(request.quantity)} ดวง (หน้าเว็บคิดได้ ${n(quote.sheets)} แผ่น)`,
     `ราคาที่หน้าเว็บแสดง: ${n(quote.total)} บาท (${n(quote.sheets)} แผ่น × ${n(quote.pricePerSheet)} บาท)`,
     request.shape === 'free' && !cut ? 'ตัดตามรูปงาน แต่ลูกค้ายังไม่ได้ใส่รูป ขนาดที่ส่งมาคือกรอบที่ลูกค้าพิมพ์' : '',
-    design ? 'ลูกค้ายังไม่มีแบบ ขอให้ทีมงานช่วยออกแบบ' : '',
+    brief === null ? '' : `ลูกค้ายังไม่มีแบบ ขอให้ทีมงานช่วยออกแบบ สิ่งที่อยากได้: ${brief}`,
+    brief !== null && examples > 0 ? `รูปตัวอย่างที่แนบ: ${n(examples)} รูป (ไฟล์ที่ชื่อขึ้นต้นด้วย "${EXAMPLE_PREFIX}")` : '',
     `ที่อยู่จัดส่ง: ${address}`,
   ].filter(Boolean).join('\n');
+}
+
+/** The files as they are sent: the artwork first, then the example pictures under their marked names */
+export function orderFiles({ work, examples }: Attached): File[] {
+  return [...work, ...examples.map((file) => new File([file], EXAMPLE_PREFIX + file.name, { type: file.type, lastModified: file.lastModified }))];
 }
 
 export function erpRequest(facts: OrderFacts, ids: Pick<ErpLabel, 'itemId' | 'optionId'>): ErpRequest {

@@ -72,12 +72,12 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
   <section class="step">
     <h2><b>6</b>ผู้สั่งและที่อยู่จัดส่ง</h2>
     <div class="contact">
-      <label class="text"><span>ชื่อผู้ติดต่อ</span><input name="name" type="text" autocomplete="name" maxlength={ORDER_LIMITS.nameLength} /></label>
-      <label class="text"><span>เบอร์โทร</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0XX-XXX-XXXX" /></label>
-      <label class="text wide"><span>ที่อยู่จัดส่ง</span><textarea name="address" rows="3" autocomplete="street-address" maxlength={ORDER_LIMITS.addressLength}></textarea></label>
+      <label class="text"><span>ชื่อผู้ติดต่อ</span><input name="name" type="text" autocomplete="name" maxlength={ORDER_LIMITS.nameLength} required /></label>
+      <label class="text"><span>เบอร์โทร</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0XX-XXX-XXXX" required /></label>
+      <label class="text wide"><span>ที่อยู่จัดส่ง</span><textarea name="address" rows="3" autocomplete="street-address" maxlength={ORDER_LIMITS.addressLength} required></textarea></label>
     </div>
     <p class="hint">จัดส่งทางไปรษณีย์ ทีมงานแจ้งค่าส่งให้ทราบก่อนผลิต</p>
-    <label class="check"><input type="checkbox" name="consent" /> ยินยอมให้บี-สมาร์ทเก็บชื่อ เบอร์โทร ที่อยู่{orderConfig && ' บัญชี LINE ที่ใช้เข้าสู่ระบบ'} และข้อมูลงานที่ส่ง เพื่อติดต่อกลับและจัดส่งงานนี้</label>
+    <label class="check"><input type="checkbox" name="consent" required /> ยินยอมให้บี-สมาร์ทเก็บชื่อ เบอร์โทร ที่อยู่{orderConfig && ' บัญชี LINE ที่ใช้เข้าสู่ระบบ'} และข้อมูลงานที่ส่ง เพื่อติดต่อกลับและจัดส่งงานนี้</label>
   </section>
 
   <LabelSend />
@@ -88,7 +88,9 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
   import { setUpFiles } from '../../lib/labels/files';
   import { fillRequest, readRequest, syncShape } from '../../lib/labels/form';
   import { orderConfig } from '../../lib/labels/order/config';
+  import { setUpPointer } from '../../lib/labels/order/point';
   import { setUpSend } from '../../lib/labels/order/send';
+  import { setUpTrial } from '../../lib/labels/order/trial';
   import { setUpPicture } from '../../lib/labels/picture';
   import { sheetSvg } from '../../lib/labels/preview';
   import { estimateNote, findMaterial, formatNumber as n, fromQuery, quoteLabel, REASON_TEXT, type LabelQuote, type QuantityUnit, type QuoteResult } from '../../lib/labels/quote';
@@ -103,7 +105,11 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
     };
 
     const picture = setUpPicture(form.querySelector<HTMLElement>('[data-shape-step]')!, () => render());
-    const files = setUpFiles(form.querySelector<HTMLElement>('[data-files-step]')!);
+    const pointer = setUpPointer(form);
+    // step 5 keeps two lists: the artwork, and the example pictures of a customer who asks for a design
+    const files = setUpFiles(part('work-files'), () => pointer.show(null));
+    const examples = setUpFiles(part('example-files'), () => pointer.show(null));
+    const brief = form.querySelector<HTMLTextAreaElement>('[name="brief"]')!;
 
     /**
      * The order as the form stands. A label cut along the customer's picture takes its size from the cut line
@@ -129,8 +135,12 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
     // a press on the dark ground round the paper closes it too
     sheetView.addEventListener('click', (event) => event.target === sheetView && sheetView.close());
     const render = () => {
-      const free = new FormData(form).get('s') === 'free';
+      const data = new FormData(form);
+      const free = data.get('s') === 'free';
       syncShape(form, free && picture.file() !== null);
+      // asking for a design opens the box that says what is wanted
+      part('design-box').hidden = !data.has('design');
+      brief.required = data.has('design');
       // the picture of a label cut along the artwork is an artwork file too: it shows up in step 5 by itself
       files.setPicture(free ? picture.file() : null);
       const { request, cut, result } = order();
@@ -240,11 +250,9 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
     );
     render();
     // the real order (LINE login, then the ERP), or the trial page that sends nothing
-    if (orderConfig) setUpSend({ form, order, picture, files, render }, orderConfig);
-    else form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      part('send-trial').hidden = false;
-    });
+    const page = { form, order, picture, files, examples, pointer, render };
+    if (orderConfig) setUpSend(page, orderConfig);
+    else setUpTrial(page);
   }
 </script>
 

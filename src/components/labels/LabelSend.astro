@@ -1,7 +1,8 @@
 ---
 // The end of the label order: the confirm button and everything said after it is pressed.
 // With the two settings of lib/labels/order/config.ts the order really goes to the ERP (lib/labels/order/send.ts
-// fills these parts in). Without them this is the trial page: the button only says that nothing was sent.
+// fills these parts in). Without them this is the trial page: the button checks the form, then says that nothing
+// was sent (lib/labels/order/trial.ts).
 import Icon from '../ui/Icon.astro';
 import { LABEL_ORDER_URL } from '../../lib/labels/catalog';
 import { orderConfig } from '../../lib/labels/order/config';
@@ -29,6 +30,7 @@ const site = await getSite();
   ) : (
     <>
       <p>ส่งแล้วทีมงานจะตรวจไฟล์และส่งแบบให้ดูก่อนผลิต</p>
+      <p class="problem" data-send-problem role="alert" hidden></p>
       <p class="sent" data-send-trial hidden><Icon name="check" size={22} /> นี่เป็นหน้าตัวอย่าง ยังไม่ได้ส่งคำสั่งจริง</p>
     </>
   )}

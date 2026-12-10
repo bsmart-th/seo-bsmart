@@ -6,20 +6,25 @@
 import type { OrderFiles } from '../files';
 import type { Picture, PictureCut } from '../picture';
 import type { LabelRequest, QuoteResult } from '../quote';
-import { checkOrder, type Problem } from './check';
+import { attached, checkOrder, type Problem } from './check';
 import type { OrderConfig } from './config';
 import { dropDraft, fillFields, keepDraft, readDraft, readFields, type Draft } from './draft';
 import { erpClient, OrderError } from './erp';
 import { backFromLine, idToken, line, logIn, type Liff } from './line';
-import { erpRequest, findOption, type OrderFacts } from './payload';
+import { erpRequest, findOption, orderFiles, type OrderFacts } from './payload';
+import type { Pointer } from './point';
 
-/** What the order form (LabelConfigurator.astro) lends to this module */
+/** What the order form (LabelConfigurator.astro) lends to this module and to the trial page (trial.ts) */
 export interface OrderPage {
   form: HTMLFormElement;
   /** The order as the form stands */
   order(): { request: LabelRequest; cut: PictureCut | null; result: QuoteResult };
   picture: Picture;
+  /** The artwork files of step 5 */
   files: OrderFiles;
+  /** The example pictures of step 5 */
+  examples: OrderFiles;
+  pointer: Pointer;
   /** Works the page out again after its fields were filled in from here */
   render(): void;
 }
@@ -74,11 +79,8 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
   /** After coming back from LINE the page opens at its top: bring the button and its messages into view */
   const reveal = () => part('box').scrollIntoView({ block: 'center' });
 
-  const point = ({ message, field }: Problem) => {
-    stop(message);
-    const target = field ? form.elements.namedItem(field) : null;
-    if (target instanceof HTMLElement) target.focus();
-  };
+  /** A problem with a field of its own is shown beside that field; any other is said here, by the button */
+  const point = (problem: Problem) => stop(page.pointer.show(problem) ? '' : problem.message);
 
   const done = (code: string) => {
     sending = false;
@@ -92,7 +94,7 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
 
   const toLine = async (liff: Liff) => {
     say(TEXT.toLine);
-    await keepDraft({ fields: readFields(form), files: page.files.added(), picture: page.picture.file() });
+    await keepDraft({ fields: readFields(form), files: page.files.added(), examples: page.examples.added(), picture: page.picture.file() });
     logIn(liff);
   };
 
@@ -102,13 +104,15 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
   /** `afterLogin`: the customer has just been to LINE's login page, so they are not sent there a second time */
   const send = async (afterLogin: boolean) => {
     const { request, cut, result } = page.order();
-    const files = page.files.all();
+    const files = attached(form, page.files, page.examples);
     const problem = checkOrder(form, result, files);
     if (problem) return point(problem);
+    page.pointer.show(null);
     if (!result.ok) return;
     const data = new FormData(form);
     const text = (name: string) => String(data.get(name) ?? '').trim();
-    const facts: OrderFacts = { request, quote: result.quote, cut, cutting: text('cut'), design: data.has('design'), address: text('address') };
+    const brief = data.has('design') ? text('brief') : null;
+    const facts: OrderFacts = { request, quote: result.quote, cut, cutting: text('cut'), brief, examples: files.examples.length, address: text('address') };
 
     busy(TEXT.checking);
     try {
@@ -130,7 +134,7 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
 
         say(TEXT.sending);
         window.addEventListener('beforeunload', holdPage);
-        const { code } = await erp.send(token, erpRequest(facts, ids), files);
+        const { code } = await erp.send(token, erpRequest(facts, ids), orderFiles(files));
         void dropDraft();
         done(code);
       } catch (error) {
@@ -149,6 +153,7 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
     fillFields(form, draft.fields);
     if (draft.picture) await page.picture.choose(draft.picture);
     page.files.add(draft.files);
+    page.examples.add(draft.examples);
     page.render();
   };
 

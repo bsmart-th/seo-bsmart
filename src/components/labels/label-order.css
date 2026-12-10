@@ -39,6 +39,12 @@
 .label-order .step input[type="text"]:focus-visible, .label-order .step input[type="tel"]:focus-visible, .label-order .step textarea:focus-visible { outline: 2px solid var(--orange); outline-offset: 0; border-color: var(--orange); }
 .label-order .step .number input { width: 140px; }
 
+/* a typed field's label keeps its parts at the top when the field beside it grows taller (a problem note under it) */
+.label-order .text { align-content: start; }
+/* what cannot go on: a file that was refused, a field that still stops the order (lib/labels/order/point.ts) */
+.label-order .warn { display: block; margin: 10px 0 0; padding: 10px 14px; border-radius: var(--radius-small); background: #FDECEA; color: #8C1D18; font-size: 15.5px; line-height: 1.6; overflow-wrap: anywhere; cursor: default; }
+.label-order .text > .warn { margin-top: 2px; }
+
 /* ---------- file drop zone ---------- */
 .label-order .drop { display: grid; justify-items: center; gap: 4px; padding: 30px 20px; border: 2px dashed var(--line); border-radius: 14px; text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
 .label-order .drop:hover, .label-order .drop.is-over { border-color: var(--orange); background: var(--orange-soft); }

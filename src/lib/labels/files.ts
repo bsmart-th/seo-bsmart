@@ -1,5 +1,6 @@
-// Step 5 of the label order (LabelFiles.astro): the artwork files that go with the order.
-// The picture chosen in step 2 for a label cut along the artwork is listed here by itself,
+// Step 5 of the label order (LabelFiles.astro): the files that go with the order. The step has two lists, each
+// with its own drop zone: the artwork files, and the example pictures of a customer who asks for a design.
+// The picture chosen in step 2 for a label cut along the artwork is listed among the artwork by itself,
 // so the customer never has to attach it a second time.
 import { formatNumber } from './quote';
 
@@ -43,11 +44,15 @@ export interface OrderFiles {
   add(files: File[]): void;
 }
 
-export function setUpFiles(step: HTMLElement): OrderFiles {
-  const zone = step.querySelector<HTMLElement>('[data-file-drop]')!;
+/**
+ * `block` holds one drop zone, its list and its "cannot attach" note.
+ * `changed` is called when the customer attaches a file or takes one out.
+ */
+export function setUpFiles(block: HTMLElement, changed: () => void = () => {}): OrderFiles {
+  const zone = block.querySelector<HTMLElement>('[data-file-drop]')!;
   const input = zone.querySelector<HTMLInputElement>('input[type="file"]')!;
-  const list = step.querySelector<HTMLElement>('[data-file-list]')!;
-  const refusedNote = step.querySelector<HTMLElement>('[data-file-refused]')!;
+  const list = block.querySelector<HTMLElement>('[data-file-list]')!;
+  const refusedNote = block.querySelector<HTMLElement>('[data-file-refused]')!;
   const rows = new Map<File, HTMLLIElement>();
   let picture: File | null = null;
   let added: File[] = [];
@@ -84,6 +89,7 @@ export function setUpFiles(step: HTMLElement): OrderFiles {
       remove.addEventListener('click', () => {
         added = added.filter((other) => other !== file);
         render();
+        changed();
       });
       item.append(remove);
     }
@@ -116,8 +122,10 @@ export function setUpFiles(step: HTMLElement): OrderFiles {
 
   onFilesChosen(zone, (files, refused) => {
     refusedNote.hidden = refused.length === 0;
-    refusedNote.textContent = `แนบ ${refused.map((file) => file.name).join(', ')} ไม่ได้ ใช้รูป JPG PNG WEBP หรือไฟล์ PDF`;
+    // the kinds this zone takes are written in the markup, beside the zone
+    refusedNote.textContent = `แนบ ${refused.map((file) => file.name).join(', ')} ไม่ได้ ใช้${refusedNote.dataset.kinds}`;
     add(files);
+    changed();
   });
 
   return {
