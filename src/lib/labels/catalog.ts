@@ -1,7 +1,8 @@
-// PROTOTYPE DATA for the online label order.
-// Copied by hand from the ERP's local database (product "ฉลากสินค้า"): option names, sheet size,
-// spacing and the general-customer price per sheet. The real build must read these from the ERP,
-// so sizes and prices are changed in one place only.
+// The ERP's settings for the online label order, COPIED BY HAND from the production ERP on 2026-12-10
+// (product "ฉลากสินค้า"): option names, sheet size, spacing and the general-customer price per sheet.
+// The ERP lays every order out again with its own settings, so a number changed there must be changed here
+// too, or the page shows the customer another count than the ERP gives the sales team.
+// The real build must read these from the ERP, so sizes and prices are changed in one place only.
 // A real order (order/payload.ts) finds the ERP's material by `name`: it must be spelled as the ERP's option is.
 
 export type LabelShape = 'rect' | 'circle' | 'free';
@@ -36,7 +37,8 @@ export interface LabelMaterial {
 
 export const LABEL_ORDER_URL = '/order/labels/';
 
-const A3: Sheet = { widthCm: 29.7, lengthCm: 42, marginMm: 0, gapMm: 2 };
+// ERP: วัสดุ → ขนาดวัสดุ / ขอบ / ระยะห่าง, the same for all five materials
+const A3: Sheet = { widthCm: 29.7, lengthCm: 42, marginMm: 0, gapMm: 3 };
 
 const tiers = (...prices: number[]): PriceTier[] =>
   [1, 100, 500, 1000, 2000].map((minSheets, i) => ({ minSheets, price: prices[i] }));
