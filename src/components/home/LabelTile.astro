@@ -1,7 +1,8 @@
 ---
 // The label tile on the home page: words and the price check on the left; on the right, product photos
 // with their backgrounds cut away, one at a time (swipe, or use the arrows and dots). The first is the one a
-// visitor sees on arriving: the picture of every kind together.
+// visitor sees on arriving: the picture of every kind together. On a phone the photos come between the words
+// and the price check.
 // Picking a material in the price check brings up the photo of that material, which has the material's name
 // and a few words about it underneath.
 // Photos, and what each one shows: หลังบ้าน → หน้าแรก → รูปในช่องสั่งฉลาก.
@@ -137,15 +138,23 @@ const shots = labelShots.map((shot) => ({ ...shot, of: MATERIALS.find((material)
     h2 { font-size: 36px; }
     .copy { padding: 0 24px 0 32px; }
   }
+  /* Phones: one column, and the photos sit between the words and the price check, right above the material
+     that changes them. For that the parts of .copy become rows of the tile itself and are put in order;
+     in the page's code the order stays words, price check, photos. */
   @media (max-width: 700px) {
     .label-tile { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; }
-    .copy { padding: 34px 18px 22px; }
-    .badge { margin-bottom: 12px; font-size: 16px; }
-    h2 { font-size: 32px; }
-    .copy > p { margin-bottom: 22px; font-size: 18px; }
-    .shots-box { height: 380px; }
-    .shot { padding: 4px 28px 96px; }
-    figcaption { left: 16px; right: 16px; bottom: 64px; font-size: 15px; }
-    .shot-nav { bottom: 18px; }
+    .copy { display: contents; }
+    .badge, h2, .copy > p, .copy > :global(.price-check), .more-link { margin-inline: 18px; }
+    .badge { order: 1; justify-self: start; margin-top: 34px; margin-bottom: 12px; font-size: 16px; }
+    h2 { order: 2; font-size: 32px; }
+    .copy > p { order: 3; margin-bottom: 0; font-size: 18px; }
+    .shots-box { order: 4; height: 290px; }
+    .copy > :global(.price-check) { order: 5; }
+    .more-link { order: 6; justify-self: start; margin-bottom: 26px; }
+    .shot { padding: 10px 28px 72px; }
+    figcaption { left: 16px; right: 16px; bottom: 40px; font-size: 15px; }
+    .shot-nav { bottom: 14px; }
+    /* a phone swipes; the dots still show which photo is up */
+    .arrow { display: none; }
   }
 </style>
