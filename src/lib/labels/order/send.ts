@@ -1,11 +1,13 @@
 // Runs a real label order from the confirm button to the request number (the markup is LabelSend.astro):
 //   1. check the form  2. ask LINE who the customer is, sending them to LINE's login page when needed
 //   3. save their contact details in the ERP  4. hand over the order with its files  5. show the request number
+// A customer who is already logged in sees it above the button (account.ts).
 // The trip to LINE's login page reloads this page, so the form is kept first (draft.ts) and the order carries on
 // by itself when the customer comes back.
 import type { OrderFiles } from '../files';
 import type { Picture, PictureCut } from '../picture';
 import type { LabelRequest, QuoteResult } from '../quote';
+import { loggedInBefore, setUpAccount } from './account';
 import { attached, checkOrder, type Problem } from './check';
 import type { OrderConfig } from './config';
 import { dropDraft, fillFields, keepDraft, readDraft, readFields, type Draft } from './draft';
@@ -57,6 +59,7 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
   const erp = erpClient(config.api);
   const part = (name: string) => form.querySelector<HTMLElement>(`[data-send-${name}]`)!;
   const button = part('button') as HTMLButtonElement;
+  const who = setUpAccount(form);
   let sending = false;
 
   const say = (status: string, problem = '') => {
@@ -69,11 +72,13 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
   const busy = (status: string) => {
     sending = true;
     button.disabled = true;
+    who.lock(true);
     say(status);
   };
   const stop = (problem = '') => {
     sending = false;
     button.disabled = false;
+    who.lock(false);
     say('', problem);
   };
   /** After coming back from LINE the page opens at its top: bring the button and its messages into view */
@@ -82,12 +87,16 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
   /** A problem with a field of its own is shown beside that field; any other is said here, by the button */
   const point = (problem: Problem) => stop(page.pointer.show(problem) ? '' : problem.message);
 
-  const done = (code: string) => {
+  /** `name` = the LINE display name the order went out with, when LINE gave one */
+  const done = (code: string, name: string | null) => {
     sending = false;
+    who.lock(false);
     say('');
     button.hidden = true;
     part('note').hidden = true;
     part('code').textContent = code;
+    part('sent-as').hidden = !name;
+    part('sent-as').textContent = name ? `ส่งด้วยบัญชี LINE ${name}` : '';
     part('sent').hidden = false;
     reveal();
   };
@@ -121,6 +130,7 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
       const liff = await line(config.liffId).catch(() => null);
       if (!liff) return stop(TEXT.lineFailed);
       const token = idToken(liff);
+      const name = who.show(liff);
       if (!token) return afterLogin ? stop(TEXT.notLoggedIn) : await toLine(liff);
 
       try {
@@ -136,7 +146,7 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
         window.addEventListener('beforeunload', holdPage);
         const { code } = await erp.send(token, erpRequest(facts, ids), orderFiles(files));
         void dropDraft();
-        done(code);
+        done(code, name);
       } catch (error) {
         // LINE's token was refused (run out, or logged out elsewhere): one fresh login, then the order carries on
         if (error instanceof OrderError && error.status === 401 && !afterLogin) return await toLine(liff);
@@ -166,6 +176,7 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
     // the form has grown back to its full height
     reveal();
     const liff = await line(config.liffId).catch(() => null);
+    if (liff) who.show(liff);
     // LINE's own values leave the address bar, so opening the page again starts a new order.
     // The draft stays until the order is in: on some phones LINE's script opens this page a second time.
     history.replaceState(history.state, '', location.pathname);
@@ -183,6 +194,8 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
   // coming back with the browser's back button shows the page as it was left: free the button again
   window.addEventListener('pageshow', (event) => event.persisted && stop());
 
-  if (backFromLine()) void resume();
-  else void dropDraft();
+  if (backFromLine()) return void resume();
+  void dropDraft();
+  // a browser that was logged in last time: say so at once, without waiting for the confirm button
+  if (loggedInBefore()) void line(config.liffId).then(who.show, () => {});
 }

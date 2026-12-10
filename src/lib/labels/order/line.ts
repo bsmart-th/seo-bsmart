@@ -1,5 +1,7 @@
 // LINE login for the label order. The customer is asked to log in only when they confirm an order, so LINE's
-// script (LIFF) is loaded at that moment and not with the page. The ERP checks the ID token with LINE on every call.
+// script (LIFF) is loaded at that moment and not with the page. The one exception is a browser that has logged in
+// here before: there the page asks LINE at once, to say who is logged in (account.ts).
+// The ERP checks the ID token with LINE on every call.
 
 /** The parts of LINE's LIFF script this page uses */
 export interface Liff {
@@ -9,7 +11,8 @@ export interface Liff {
   login(options?: { redirectUri?: string }): void;
   logout(): void;
   getIDToken(): string | null;
-  getDecodedIDToken(): { exp?: number } | null;
+  /** `name` is there only when the LIFF app asks for the customer's profile */
+  getDecodedIDToken(): { exp?: number; name?: string } | null;
 }
 
 declare global {
@@ -54,11 +57,29 @@ export function line(liffId: string): Promise<Liff> {
   return ready;
 }
 
-/** The customer's ID token, or null when they have to log in (never logged in, or the token is about to run out) */
+/** Seconds for which the customer's ID token can still be used. 0 = never logged in, or the token is about to run out. */
+function secondsLeft(liff: Liff): number {
+  if (!liff.isLoggedIn()) return 0;
+  return Math.max(0, (liff.getDecodedIDToken()?.exp ?? 0) - Date.now() / 1000 - MIN_SECONDS_LEFT);
+}
+
+/** The customer's ID token, or null when they have to log in */
 export function idToken(liff: Liff): string | null {
-  if (!liff.isLoggedIn()) return null;
-  const left = (liff.getDecodedIDToken()?.exp ?? 0) - Date.now() / 1000;
-  return left > MIN_SECONDS_LEFT ? liff.getIDToken() : null;
+  return secondsLeft(liff) > 0 ? liff.getIDToken() : null;
+}
+
+export interface LineAccount {
+  /** The LINE display name, or null when LINE gave none */
+  name: string | null;
+  /** How long this login can still send an order */
+  msLeft: number;
+}
+
+/** The LINE account an order would go out with right now, or null when the customer has to log in first */
+export function account(liff: Liff): LineAccount | null {
+  if (!idToken(liff)) return null;
+  const name = (liff.getDecodedIDToken()?.name ?? '').trim().slice(0, 60);
+  return { name: name || null, msLeft: secondsLeft(liff) * 1000 };
 }
 
 /** Set in the tab that is opened again inside the LINE app for a new token */

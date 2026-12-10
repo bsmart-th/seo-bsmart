@@ -11,10 +11,22 @@ import { getSite, telHref } from '../../lib/settings';
 const site = await getSite();
 ---
 <div class="submit" data-send-box>
+  <!-- the first line is shown to a customer who is already logged in with LINE (lib/labels/order/account.ts) -->
+  {orderConfig && (
+    <p class="account" data-send-account hidden>
+      <Icon name="check" size={18} />
+      <span>เข้าสู่ระบบ LINE แล้ว<span data-send-account-name></span></span>
+      <button type="button" data-send-logout>ออกจากระบบ</button>
+    </p>
+  )}
   <button class="btn btn-solid" type="submit" data-send-button>ยืนยันสั่งทำฉลาก <Icon name="arrow" /></button>
   {orderConfig ? (
     <>
-      <p data-send-note>กดยืนยันแล้วระบบจะให้เข้าสู่ระบบด้วย LINE ก่อนส่งคำสั่ง เพื่อให้ทีมงานติดต่อกลับได้ถูกคน ส่งแล้วทีมงานจะตรวจไฟล์และส่งแบบให้ดูก่อนผลิต</p>
+      <p data-send-note>
+        <span data-send-note-login>กดยืนยันแล้วระบบจะให้เข้าสู่ระบบด้วย LINE ก่อนส่งคำสั่ง เพื่อให้ทีมงานติดต่อกลับได้ถูกคน</span>
+        <span data-send-note-ready hidden>กดยืนยันแล้วคำสั่งจะส่งด้วยบัญชี LINE ที่เข้าสู่ระบบอยู่</span>
+        {' '}ส่งแล้วทีมงานจะตรวจไฟล์และส่งแบบให้ดูก่อนผลิต
+      </p>
       <p class="status" data-send-status role="status" hidden></p>
       <p class="problem" data-send-problem role="alert" hidden></p>
       <p data-send-help hidden>ถ้ายังส่งไม่ได้ สั่งทาง <a href={site.line} target="_blank" rel="noopener">LINE</a> หรือโทร <a href={telHref(site.mobile)}>{site.mobile}</a> ได้เลย</p>
@@ -22,6 +34,7 @@ const site = await getSite();
         <Icon name="check" size={22} />
         <p>
           <strong>ส่งคำสั่งแล้ว เลขที่ <span data-send-code></span></strong>
+          <span class="as" data-send-sent-as hidden></span>
           ทีมงานจะตรวจไฟล์ แล้วติดต่อกลับเพื่อยืนยันแบบและราคาก่อนผลิต
           <a class="more-link" href={LABEL_ORDER_URL}>สั่งอีกรายการ&nbsp;›</a>
         </p>
@@ -39,6 +52,11 @@ const site = await getSite();
 <style>
   .submit .btn { height: 56px; padding: 0 32px; font-size: 20px; }
   .submit .btn:disabled { opacity: .5; cursor: default; }
+  .submit .account { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; width: fit-content; max-width: 100%; margin: 0 0 14px; padding: 10px 16px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 16px; overflow-wrap: anywhere; }
+  .submit .account :global(svg) { flex: none; color: var(--orange-text); }
+  .submit .account button { padding: 0; border: 0; background: none; color: var(--orange-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .submit .account button:hover { text-decoration: underline; }
+  .submit .account button:disabled { opacity: .5; cursor: default; text-decoration: none; }
   .submit p { margin: 12px 0 0; font-size: 15.5px; line-height: 1.6; color: var(--muted); }
   .submit a { color: var(--orange-text); font-weight: 600; }
   .submit .status { color: var(--ink); font-size: 17px; }
@@ -46,8 +64,10 @@ const site = await getSite();
   .submit .sent { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 14px 18px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 17px; }
   .submit .sent :global(svg) { flex: none; margin-top: 3px; }
   .submit .sent p { margin: 0; font-size: inherit; color: inherit; }
-  .submit .sent strong { display: block; font-weight: 600; }
-  .submit .sent .more-link { display: inline-block; margin-top: 6px; }
+  .submit .sent strong, .submit .sent .as { display: block; }
+  .submit .sent strong { font-weight: 600; }
+  /* on a line of its own */
+  .submit .sent .more-link { display: block; width: fit-content; margin-top: 6px; }
 
   @media (max-width: 560px) {
     .submit .btn { width: 100%; }
