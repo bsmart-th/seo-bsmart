@@ -156,10 +156,10 @@ const machines: CollectionDef = {
 const home: SingletonDef = {
   name: 'home', label: 'หน้าแรก', file: 'src/content/settings/home.yml', format: 'yaml', preview: '/',
   fields: [
-    { type: 'video', name: 'heroVideo', label: 'วิดีโอพื้นหลังหน้าแรก', optional: true, hint: 'ไฟล์ MP4 ตัดให้เหลือ 10–20 วินาที ไม่เกิน 15 MB (แนะนำไม่เกิน 8 MB) บนมือถือจะแสดงรูปแรกของสไลด์แทน ถ้าไม่ใส่วิดีโอ หน้าแรกจะใช้สไลด์รูป' },
+    { type: 'video', name: 'heroVideo', label: 'คลิปร้าน (เล่นข้างหัวข้อในหน้าเกี่ยวกับเรา)', optional: true, hint: 'ไฟล์ MP4 ตัดให้เหลือ 10–20 วินาที ไม่เกิน 15 MB (แนะนำไม่เกิน 8 MB) เล่นวนแบบไม่มีเสียง ขอบซ้ายขวาของคลิปจะถูกตัดออกเล็กน้อย ถ้าไม่ใส่คลิป หน้านั้นจะแสดงรูปร้านแทน' },
     {
-      type: 'list', name: 'heroSlides', label: 'สไลด์รูปหน้าแรก', min: 1, bulkImage: 'image',
-      hint: 'ถ้ามีวิดีโอ จะใช้เฉพาะรูปแรกเป็นภาพปก (แสดงตอนวิดีโอกำลังโหลด และบนมือถือ)',
+      type: 'list', name: 'heroSlides', label: 'ภาพปกของคลิปร้าน', min: 1, bulkImage: 'image',
+      hint: 'ใช้เฉพาะรูปแรก แสดงตอนคลิปกำลังโหลด ควรเป็นภาพแรกของคลิป',
       fields: [{ type: 'image', name: 'image', label: 'รูป' }, focusPoint('position', 'จุดโฟกัสของรูป')],
     },
     {
@@ -222,7 +222,7 @@ const home: SingletonDef = {
         },
       ],
     },
-    { type: 'image', name: 'aboutImage', label: 'รูปร้าน (ส่วนติดต่อท้ายทุกหน้า และหน้าเกี่ยวกับเรา)' },
+    { type: 'image', name: 'aboutImage', label: 'รูปร้าน (ส่วนติดต่อท้ายทุกหน้า และหน้าเกี่ยวกับเราเมื่อไม่มีคลิปร้าน)' },
     { type: 'string', name: 'aboutVideo', label: 'ลิงก์ YouTube (แสดงในหน้าเกี่ยวกับเรา)', optional: true, hint: 'ถ้าไม่ใส่ ส่วนวิดีโอจะไม่แสดง' },
     { type: 'image', name: 'ctaImage', label: 'รูปพื้นหลังส่วนท้ายหน้า' },
   ],

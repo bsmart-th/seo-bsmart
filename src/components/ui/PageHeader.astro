@@ -1,8 +1,10 @@
 ---
-// Header of inner pages: breadcrumbs, H1, summary, and optional buttons. With a photo, the photo sits beside the words.
+// Header of inner pages: breadcrumbs, H1, summary, and optional buttons. With a photo, the photo sits beside the words;
+// with a clip as well, the clip plays there and the photo is its cover.
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import Breadcrumbs, { type Crumb } from './Breadcrumbs.astro';
+import LoopClip from './LoopClip.astro';
 
 interface Props {
   title: string;
@@ -11,9 +13,11 @@ interface Props {
   summary?: string;
   breadcrumbs: Crumb[];
   image?: ImageMetadata;
+  /** Address of a short video to play in place of the photo */
+  clip?: string;
 }
 
-const { title, eyebrow, eyebrowHref, summary, breadcrumbs, image } = Astro.props;
+const { title, eyebrow, eyebrowHref, summary, breadcrumbs, image, clip } = Astro.props;
 ---
 <header class:list={['page-header', { 'has-image': image }]}>
   <div class="wrap">
@@ -27,7 +31,10 @@ const { title, eyebrow, eyebrowHref, summary, breadcrumbs, image } = Astro.props
         {summary && <p class="summary">{summary}</p>}
         {Astro.slots.has('default') && <div class="actions"><slot /></div>}
       </div>
-      {image && <Image class="photo" src={image} alt="" widths={[600, 1000]} sizes="(max-width: 900px) 100vw, 520px" loading="eager" />}
+      {image && (clip
+        ? <LoopClip class="photo" src={clip} poster={image} />
+        : <Image class="photo" src={image} alt="" widths={[600, 1000]} sizes="(max-width: 900px) 100vw, 520px" loading="eager" />
+      )}
     </div>
   </div>
 </header>

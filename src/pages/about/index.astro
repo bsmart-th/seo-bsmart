@@ -10,6 +10,7 @@ import MachineGrid from '../../components/about/MachineGrid.astro';
 import ContactPanel from '../../components/shared/ContactPanel.astro';
 import { breadcrumbList } from '../../lib/schema';
 import { getHome, getSite, getPageText } from '../../lib/settings';
+import { videoUrl } from '../../lib/media';
 
 const [home, site] = await Promise.all([getHome(), getSite()]);
 const crumbs = [
@@ -17,13 +18,15 @@ const crumbs = [
   { name: 'เกี่ยวกับเรา', href: '/about/' },
 ];
 const text = await getPageText('about');
+// the shop's clip plays beside the title, with its own cover picture; without a clip the shop photo stands there
+const clip = home.heroVideo ? { src: videoUrl(home.heroVideo), cover: home.heroSlides[0].image } : undefined;
 ---
 <BaseLayout
   title={text.title}
   description={text.description}
   schema={[breadcrumbList(crumbs)]}
 >
-  <PageHeader title={text.h1} eyebrow={site.tagline} summary={site.description} breadcrumbs={crumbs} image={home.aboutImage}>
+  <PageHeader title={text.h1} eyebrow={site.tagline} summary={site.description} breadcrumbs={crumbs} image={clip?.cover ?? home.aboutImage} clip={clip?.src}>
     <ContactButtons />
   </PageHeader>
   <AboutBlock />

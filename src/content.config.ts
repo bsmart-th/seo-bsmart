@@ -141,8 +141,9 @@ const home = defineCollection({
   loader: glob({ pattern: 'home.yml', base: './src/content/settings' }),
   schema: ({ image }) =>
     z.object({
-      /** Optional background video for the hero, e.g. "/videos/hero.mp4" (stored in public/videos) */
+      /** The shop's clip, played beside the title of the about page: "@assets/uploads/<file>.mp4". The name is from when it ran behind the home page. */
       heroVideo: z.string().default(''),
+      /** Only the first picture is used: the cover of the clip until it plays */
       heroSlides: z.array(z.object({ image: image(), position: z.string().default('50% 50%') })).min(1),
       stats: z.array(z.object({ value: z.string(), suffix: z.string().default(''), label: z.string() })),
       /** The shop's picks: the photo on a service's card on the home page (first pick of that service), and the first photos of the work page */
