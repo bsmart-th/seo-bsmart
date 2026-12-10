@@ -57,10 +57,10 @@ export const SHAPES: { id: LabelShape; name: string }[] = [
   { id: 'free', name: 'ตามรูปงาน' },
 ];
 
+// The ERP's product also has "ไม่ไดคัท" (printed sheets, not cut). It is not offered on the website (user's decision, 2026-12-10).
 export const CUTS = [
   { id: 'diecut', name: 'ไดคัทตามแบบ', hint: 'ตัดตามรูปทรง ลอกใช้ได้ทีละดวง' },
   { id: 'pieces', name: 'ตัดเป็นชิ้น', hint: 'ตัดแยกออกมาเป็นดวง' },
-  { id: 'none', name: 'ไม่ไดคัท', hint: 'พิมพ์เต็มแผ่น ไม่ตัด' },
 ] as const;
 
 /** Same limits as the ERP's material calculator */
