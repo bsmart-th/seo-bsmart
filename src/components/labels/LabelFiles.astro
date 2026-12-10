@@ -1,45 +1,37 @@
 ---
 // Step 5 of the label order: the artwork files, or a request for the team to design the label.
-// An order needs one of the two. A customer who asks for a design says what they want and may add example pictures.
-// Files leave the page only with a real order (lib/labels/order/send.ts). lib/labels/files.ts keeps the two lists.
-// The picture chosen in step 2 appears among the artwork files by itself, marked "รูปจากข้อ 2".
+// An order needs one of the two. A customer who asks for a design says what they want; the same drop zone then
+// takes example pictures instead of artwork (its words change with the tick, see the style rules below).
+// Files leave the page only with a real order (lib/labels/order/send.ts). lib/labels/files.ts keeps the list.
+// The picture chosen in step 2 appears here by itself, marked "รูปจากข้อ 2".
 import { ORDER_LIMITS } from '../../lib/labels/order/config';
 ---
+<!-- data-design is set while the "no artwork yet" box is ticked (LabelConfigurator's render) -->
 <section class="step" data-files-step>
   <h2><b>5</b>ไฟล์งาน</h2>
-  <div data-work-files>
-    <label class="drop" data-file-drop>
-      <input class="sr-only" type="file" name="files" accept="image/jpeg,image/png,image/webp,application/pdf" multiple />
-      <strong>เลือกไฟล์งาน หรือลากมาวางตรงนี้</strong>
-      <small>รูป JPG PNG WEBP หรือไฟล์ PDF</small>
-    </label>
-    <p class="warn" data-file-refused data-kinds="รูป JPG PNG WEBP หรือไฟล์ PDF" role="alert" hidden></p>
-    <ul class="files" data-file-list aria-label="ไฟล์งานที่แนบ" hidden></ul>
-  </div>
+  <label class="drop" data-file-drop>
+    <input class="sr-only" type="file" name="files" accept="image/jpeg,image/png,image/webp,application/pdf" multiple />
+    <strong class="if-artwork">เลือกไฟล์งาน หรือลากมาวางตรงนี้</strong>
+    <strong class="if-design">แนบรูปตัวอย่าง (ถ้ามี)</strong>
+    <small class="if-artwork">รูป JPG PNG WEBP หรือไฟล์ PDF</small>
+    <small class="if-design">เช่น สติกเกอร์แนวที่ชอบ โลโก้ หรือรูปสินค้า เป็นรูป JPG PNG WEBP หรือไฟล์ PDF</small>
+  </label>
+  <p class="warn" data-file-refused data-kinds="รูป JPG PNG WEBP หรือไฟล์ PDF" role="alert" hidden></p>
+  <ul class="files" data-file-list aria-label="ไฟล์ที่แนบ" hidden></ul>
   <label class="check"><input type="checkbox" name="design" /> ยังไม่มีแบบ อยากให้ทีมงานช่วยออกแบบ</label>
 
-  <!-- shown while the box above is ticked (LabelConfigurator's render) -->
-  <div class="design" data-design-box hidden>
-    <label class="text">
-      <span>บอกทีมงานว่าอยากได้ฉลากแบบไหน</span>
-      <textarea name="brief" rows="4" maxlength={ORDER_LIMITS.briefLength} placeholder="เช่น ฉลากน้ำพริกเผา โทนสีแดง มีชื่อร้าน ชื่อสินค้า น้ำหนัก และเบอร์โทร"></textarea>
-    </label>
-    <div data-example-files>
-      <label class="drop small" data-file-drop>
-        <input class="sr-only" type="file" name="examples" accept="image/jpeg,image/png,image/webp" multiple />
-        <strong>แนบรูปตัวอย่าง (ถ้ามี)</strong>
-        <small>เช่น สติกเกอร์แนวที่ชอบ โลโก้ หรือรูปสินค้า เป็นรูป JPG PNG หรือ WEBP</small>
-      </label>
-      <p class="warn" data-file-refused data-kinds="รูป JPG PNG หรือ WEBP" role="alert" hidden></p>
-      <ul class="files" data-file-list aria-label="รูปตัวอย่างที่แนบ" hidden></ul>
-    </div>
-  </div>
+  <label class="text brief" data-design-box hidden>
+    <span>บอกทีมงานว่าอยากได้ฉลากแบบไหน</span>
+    <textarea name="brief" rows="4" maxlength={ORDER_LIMITS.briefLength} placeholder="เช่น ฉลากน้ำพริกเผา โทนสีแดง มีชื่อร้าน ชื่อสินค้า น้ำหนัก และเบอร์โทร"></textarea>
+    <small>มีรูปตัวอย่างหรือโลโก้ แนบได้ที่ช่องด้านบน</small>
+  </label>
 </section>
 
 <style>
-  .design { display: grid; gap: 14px; margin-top: 14px; }
-  .drop.small { padding: 18px 16px; }
-  .drop.small strong { font-size: 17px; }
+  /* the drop zone says "artwork" or "example pictures", whichever the tick asks for */
+  .step:not([data-design]) .if-design, .step[data-design] .if-artwork { display: none; }
+  .brief { margin-top: 14px; }
+  .brief small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
 
   .files { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
   /* the rows are made by the script, so they are reached with :global */

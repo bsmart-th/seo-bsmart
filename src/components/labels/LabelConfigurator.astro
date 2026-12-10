@@ -106,9 +106,7 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
 
     const picture = setUpPicture(form.querySelector<HTMLElement>('[data-shape-step]')!, () => render());
     const pointer = setUpPointer(form);
-    // step 5 keeps two lists: the artwork, and the example pictures of a customer who asks for a design
-    const files = setUpFiles(part('work-files'), () => pointer.show(null));
-    const examples = setUpFiles(part('example-files'), () => pointer.show(null));
+    const files = setUpFiles(part('files-step'), () => pointer.show(null));
     const brief = form.querySelector<HTMLTextAreaElement>('[name="brief"]')!;
 
     /**
@@ -138,7 +136,8 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
       const data = new FormData(form);
       const free = data.get('s') === 'free';
       syncShape(form, free && picture.file() !== null);
-      // asking for a design opens the box that says what is wanted
+      // asking for a design opens the box that says what is wanted, and the drop zone asks for example pictures
+      part('files-step').toggleAttribute('data-design', data.has('design'));
       part('design-box').hidden = !data.has('design');
       brief.required = data.has('design');
       // the picture of a label cut along the artwork is an artwork file too: it shows up in step 5 by itself
@@ -250,7 +249,7 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
     );
     render();
     // the real order (LINE login, then the ERP), or the trial page that sends nothing
-    const page = { form, order, picture, files, examples, pointer, render };
+    const page = { form, order, picture, files, pointer, render };
     if (orderConfig) setUpSend(page, orderConfig);
     else setUpTrial(page);
   }
