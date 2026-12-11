@@ -18,6 +18,8 @@ import Icon from '../ui/Icon.astro';
       <small data-sheet-size></small>
     </p>
   </div>
+  <!-- Only while the customer's picture is drawn inside the labels: it shows where the labels sit, not the print -->
+  <p class="art-note" data-art-note hidden>รูปบนแผ่นเป็นภาพตัวอย่างการวาง ทีมงานจะจัดไฟล์จริงและส่งแบบให้ยืนยันก่อนผลิต</p>
   <!-- Only for labels cut along the artwork: the shop measures the real file, so these numbers can move -->
   <p class="estimate" data-estimate hidden><strong>ตัวเลขนี้เป็นค่าประมาณ</strong><span data-estimate-text></span></p>
 
@@ -39,7 +41,7 @@ import Icon from '../ui/Icon.astro';
     <p class="next" data-next hidden></p>
   </div>
 
-  <p class="fine">ราคาจากระบบ ทีมงานตรวจไฟล์งานและยืนยันอีกครั้งก่อนผลิต</p>
+  <p class="fine">ราคาจากระบบ ทีมงานตรวจแบบงานและยืนยันอีกครั้งก่อนผลิต</p>
 </aside>
 
 <dialog class="sheet-view" data-sheet-view aria-label="ภาพการวางฉลากบนวัสดุ 1 แผ่น">
@@ -110,6 +112,7 @@ import Icon from '../ui/Icon.astro';
   .next { margin: 10px 0 0; padding: 8px 12px; border-radius: var(--radius-small); background: var(--orange-soft); color: var(--orange-text); font-size: 14.5px; line-height: 1.6; }
 
   .fine { margin: 16px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+  .art-note { margin: -6px 0 18px; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
 
   @media (max-width: 420px) {
     .label-summary { padding: 22px 18px 18px; }

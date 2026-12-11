@@ -1,11 +1,12 @@
 ---
-// The online label order: pick the material, shape, size and quantity and see at once
+// The online label order: pick the material, give the design, the shape, size and quantity and see at once
 // how many labels fit on a sheet, how many sheets are needed and the price (PROTOTYPE numbers, see catalog.ts).
+// A design given as a picture is drawn on the sheet in the price box, inside every label.
 // The order is really sent only when the site is built with the settings of lib/labels/order/config.ts:
 // the customer then logs in with LINE and the order goes to the ERP. Without them nothing leaves the page.
 // The parts every step shares (step card, choice cards, number boxes, drop zone) are styled in label-order.css.
 import './label-order.css';
-import LabelFiles from './LabelFiles.astro';
+import LabelDesign from './LabelDesign.astro';
 import LabelSend from './LabelSend.astro';
 import LabelShape from './LabelShape.astro';
 import LabelSummary from './LabelSummary.astro';
@@ -29,10 +30,12 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
     </div>
   </section>
 
+  <LabelDesign />
+
   <LabelShape />
 
   <section class="step">
-    <h2><b>3</b>จำนวน</h2>
+    <h2><b>4</b>จำนวน</h2>
     <!-- Order by the label, or by the whole sheet (every label on the sheet is yours) -->
     <div class="segments" role="radiogroup" aria-label="หน่วยที่ใช้สั่ง">
       <label><input class="sr-only" type="radio" name="u" value="label" checked /><span>สั่งเป็นดวง</span></label>
@@ -56,7 +59,7 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
   <LabelSummary />
 
   <section class="step">
-    <h2><b>4</b>การตัด</h2>
+    <h2><b>5</b>การตัด</h2>
     <div class="options">
       {CUTS.map((c, i) => (
         <label class="option">
@@ -66,8 +69,6 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
       ))}
     </div>
   </section>
-
-  <LabelFiles />
 
   <section class="step">
     <h2><b>6</b>ผู้สั่งและที่อยู่จัดส่ง</h2>
@@ -85,13 +86,13 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
 
 <script>
   import { MATERIALS, SHAPES } from '../../lib/labels/catalog';
-  import { setUpFiles } from '../../lib/labels/files';
+  import { setUpDesign } from '../../lib/labels/design';
   import { fillRequest, readRequest, syncShape } from '../../lib/labels/form';
   import { orderConfig } from '../../lib/labels/order/config';
   import { setUpPointer } from '../../lib/labels/order/point';
   import { setUpSend } from '../../lib/labels/order/send';
   import { setUpTrial } from '../../lib/labels/order/trial';
-  import { setUpPicture } from '../../lib/labels/picture';
+  import { setUpCut } from '../../lib/labels/picture';
   import { sheetSvg } from '../../lib/labels/preview';
   import { estimateNote, findMaterial, formatNumber as n, fromQuery, quoteLabel, REASON_TEXT, type LabelQuote, type QuantityUnit, type QuoteResult } from '../../lib/labels/quote';
 
@@ -104,22 +105,24 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
       part(name).textContent = message;
     };
 
-    const picture = setUpPicture(form.querySelector<HTMLElement>('[data-shape-step]')!, () => render());
     const pointer = setUpPointer(form);
-    const files = setUpFiles(part('files-step'), () => pointer.show(null));
-    const design = form.querySelector<HTMLInputElement>('[name="design"]')!;
-    const brief = form.querySelector<HTMLTextAreaElement>('[name="brief"]')!;
+    const design = setUpDesign(part('design-step'), () => {
+      pointer.show(null);
+      render();
+    });
+    const cutter = setUpCut(form.querySelector<HTMLElement>('[data-shape-step]')!);
 
     /**
-     * The order as the form stands. A label cut along the customer's picture takes its size from the cut line
-     * and is laid out by its real outline; until that line is found there is no price.
+     * The order as the form stands. A label cut along the customer's design (a picture) takes its size from the
+     * cut line and is laid out by its real outline; until that line is found there is no price.
      */
     const order = (unit?: QuantityUnit) => {
       const typed = readRequest(form);
       const free = typed.shape === 'free';
-      const cut = picture.update(free, typed.widthCm);
+      const picture = design.picture();
+      const cut = cutter.update(free, picture, typed.widthCm);
       const request = { ...typed, ...(cut && { widthCm: cut.widthCm, heightCm: cut.heightCm }), ...(unit && { unit }) };
-      const waiting = free && picture.file() !== null && !cut;
+      const waiting = free && picture !== null && !cut;
       const result: QuoteResult = waiting ? { ok: false, reason: 'picture' } : quoteLabel(request, cut?.layoutFor);
       return { request, cut, result };
     };
@@ -136,17 +139,10 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
     const render = () => {
       const data = new FormData(form);
       const free = data.get('s') === 'free';
-      // the picture of a label cut along the artwork is the design: step 5 shows it by itself and asks for nothing more
-      const pictured = free && picture.file() !== null;
-      syncShape(form, pictured);
-      files.setPicture(pictured ? picture.file() : null);
-      part('files-step').toggleAttribute('data-pictured', pictured);
-      // a tick that is not on the page takes no part in the order: a disabled box is left out of the form's data
-      design.disabled = pictured;
-      // asking for a design opens the box that says what is wanted
-      const asksDesign = design.checked && !pictured;
-      part('design-box').hidden = !asksDesign;
-      brief.required = asksDesign;
+      const picture = design.picture();
+      // a label cut along a picture takes its height from the picture
+      syncShape(form, free && picture !== null);
+      design.sync();
       const { request, cut, result } = order();
       const material = findMaterial(request.materialId);
       const quote = result.ok ? result.quote : null;
@@ -171,7 +167,10 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
       text('unit', quote ? `${n(quote.pricePerSheet)} บาท` : '–');
       text('total', quote ? `${n(quote.total)} บาท` : '–');
       // typing a name or a quantity that needs the same sheet leaves the drawing alone, so the customer's picture does not flicker
-      const sheetNow = quote && { sheet, layout: quote.layout, shape: request.shape, finish: material.finish, piece: cut ?? undefined };
+      // A rectangle or circle shows the customer's picture inside every label; a label cut along the picture is drawn by its cut line.
+      const art = free ? undefined : picture?.url;
+      const sheetNow = quote && { sheet, layout: quote.layout, shape: request.shape, finish: material.finish, piece: cut ?? undefined, art };
+      part('art-note').hidden = !(quote && art);
       const drawing = sheetNow ? sheetSvg(sheetNow) : '';
       if (drawing !== drawn) part('preview').innerHTML = drawn = drawing;
       (part('sheet-open') as HTMLButtonElement).disabled = !quote;
@@ -185,7 +184,7 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
       };
       show('problem', result.ok ? '' : REASON_TEXT[result.reason]);
       part('estimate').hidden = !(free && quote);
-      text('estimate-text', estimateNote(request.unit ?? 'label', picture.file() !== null));
+      text('estimate-text', estimateNote(request.unit ?? 'label', picture !== null));
 
       renderTiers(material.tiers, quote, bySheet);
     };
@@ -254,7 +253,7 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
     );
     render();
     // the real order (LINE login, then the ERP), or the trial page that sends nothing
-    const page = { form, order, picture, files, pointer, render };
+    const page = { form, order, design, pointer, render };
     if (orderConfig) setUpSend(page, orderConfig);
     else setUpTrial(page);
   }

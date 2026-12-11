@@ -1,12 +1,13 @@
 ---
-// PROTOTYPE. Step 2 of the label order: the shape and size of one label.
-// "ตามรูปงาน" takes the customer's own logo. The picture is read in the browser (lib/labels/picture.ts): its cut line
-// is drawn over it, and the summary lays the real outline out on the sheet, as the ERP's material calculator does.
-// Without a picture the customer types the box round the artwork, as before.
+// PROTOTYPE. Step 3 of the label order: the shape and size of one label.
+// "ตามรูปงาน" cuts along the design the customer gave in step 2. The picture is read in the browser
+// (lib/labels/picture.ts): its cut line is drawn over it, and the summary lays the real outline out on the sheet,
+// as the ERP's material calculator does. Without a picture (no design yet, or a PDF) the customer types the box
+// round the artwork.
 import { SHAPES } from '../../lib/labels/catalog';
 ---
 <section class="step" data-shape-step>
-  <h2><b>2</b>รูปทรงและขนาด</h2>
+  <h2><b>3</b>รูปทรงและขนาด</h2>
   <div class="segments" role="radiogroup" aria-label="รูปทรง">
     {SHAPES.map((s, i) => (
       <label>
@@ -17,24 +18,14 @@ import { SHAPES } from '../../lib/labels/catalog';
   </div>
 
   <div class="picture" data-picture-box hidden>
-    <label class="drop" data-picture-drop>
-      <input class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" />
-      <strong>ใส่รูปโลโก้หรือลายของคุณ</strong>
-      <small>รูป PNG JPG หรือ WEBP ระบบหาเส้นตัดตามรูป แล้ววางบนแผ่นให้ดูทันที</small>
-    </label>
-    <p class="problem" data-picture-unread role="alert" hidden>เปิดรูปนี้ไม่ได้ ใช้ไฟล์ PNG JPG หรือ WEBP</p>
-    <p class="hint" data-picture-none>ยังไม่มีรูป ใส่ขนาดกรอบที่กว้างและสูงที่สุดของลายไว้ก่อนได้ ราคาจะคิดจากกรอบสี่เหลี่ยม</p>
+    <p class="hint" data-picture-none>ยังไม่ได้ใส่แบบเป็นรูปในข้อ 2 ใส่ขนาดกรอบที่กว้างและสูงที่สุดของลายไว้ก่อนได้ ราคาจะคิดจากกรอบสี่เหลี่ยม</p>
 
     <div class="chosen" data-picture-chosen hidden>
       <div class="view" data-picture-view></div>
       <div class="about">
-        <strong data-picture-name></strong>
+        <strong>เส้นตัดตามแบบของคุณ</strong>
         <span data-picture-size></span>
-        <small>ใช้เป็นแบบงานในข้อ 5 ให้แล้ว</small>
-        <p class="actions">
-          <button type="button" data-picture-change>เปลี่ยนรูป</button>
-          <button type="button" data-picture-remove>เอารูปออก</button>
-        </p>
+        <small>เปลี่ยนรูปได้ที่ข้อ 2</small>
       </div>
     </div>
   </div>
@@ -70,10 +61,7 @@ import { SHAPES } from '../../lib/labels/catalog';
 </section>
 
 <style>
-  .picture { margin-bottom: 18px; transition: opacity .15s; }
-  .picture[aria-busy="true"] { opacity: .5; cursor: progress; }
-  .picture[aria-busy="true"] > * { pointer-events: none; }
-  .picture .hint { margin-top: 10px; }
+  .picture { margin-bottom: 18px; }
   .problem { margin: 10px 0 0; padding: 10px 14px; border-radius: var(--radius-small); background: #FDECEA; color: #8C1D18; font-size: 15.5px; line-height: 1.6; }
 
   /* ---------- the picture with its cut line ---------- */
@@ -88,9 +76,6 @@ import { SHAPES } from '../../lib/labels/catalog';
   .about strong { font-size: 17px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
   .about span { font-size: 16px; line-height: 1.5; }
   .about small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
-  .actions button { height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 15.5px; cursor: pointer; }
-  .actions button:hover { background: #e8e8ed; }
 
   /* ---------- fine-tuning the cut line ---------- */
   .tune { display: grid; gap: 12px; margin-top: 16px; }

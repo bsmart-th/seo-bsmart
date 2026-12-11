@@ -7,10 +7,10 @@ export type Fields = Record<string, string | boolean>;
 
 export interface Draft {
   fields: Fields;
-  /** Files attached by hand in step 5 */
+  /** Files added by hand in step 2: example pictures, or more files beside the design */
   files: File[];
-  /** The picture chosen in step 2 */
-  picture: File | null;
+  /** The design chosen in step 2: a picture or a PDF */
+  design: File | null;
   /** The browser could not keep the files: the customer has to attach them again */
   filesLost: boolean;
   savedAt: number;
@@ -27,7 +27,7 @@ interface KeptFile {
   lastModified: number;
   bytes: ArrayBuffer;
 }
-type KeptDraft = Omit<Draft, 'files' | 'picture'> & { files: KeptFile[]; picture: KeptFile | null };
+type KeptDraft = Omit<Draft, 'files' | 'design'> & { files: KeptFile[]; design: KeptFile | null };
 
 const pack = async (file: File): Promise<KeptFile> => ({ name: file.name, type: file.type, lastModified: file.lastModified, bytes: await file.arrayBuffer() });
 const unpack = ({ name, type, lastModified, bytes }: KeptFile) => new File([bytes], name, { type, lastModified });
@@ -88,7 +88,7 @@ export async function keepDraft(draft: Omit<Draft, 'filesLost' | 'savedAt'>): Pr
     const kept: KeptDraft = {
       fields: draft.fields,
       files: await Promise.all(draft.files.map(pack)),
-      picture: draft.picture && (await pack(draft.picture)),
+      design: draft.design && (await pack(draft.design)),
       filesLost: false,
       savedAt,
     };
@@ -96,7 +96,7 @@ export async function keepDraft(draft: Omit<Draft, 'filesLost' | 'savedAt'>): Pr
     localStorage.setItem(WAITING, 'db');
   } catch {
     // no room for the files, or a browser that keeps none: what was typed is kept at least
-    const filesLost = draft.files.length > 0 || draft.picture !== null;
+    const filesLost = draft.files.length > 0 || draft.design !== null;
     try {
       localStorage.setItem(WAITING, JSON.stringify({ fields: draft.fields, filesLost, savedAt }));
     } catch {
@@ -113,9 +113,9 @@ export async function readDraft(): Promise<Draft | null> {
     const kept: KeptDraft | null =
       waiting === 'db'
         ? ((await inStore<KeptDraft | undefined>('readonly', (store) => store.get(KEY))) ?? null)
-        : { files: [], picture: null, ...(JSON.parse(waiting) as Pick<Draft, 'fields' | 'filesLost' | 'savedAt'>) };
+        : { files: [], design: null, ...(JSON.parse(waiting) as Pick<Draft, 'fields' | 'filesLost' | 'savedAt'>) };
     if (!kept || Date.now() - kept.savedAt >= MAX_AGE_MS) return null;
-    return { ...kept, files: kept.files.map(unpack), picture: kept.picture && unpack(kept.picture) };
+    return { ...kept, files: kept.files.map(unpack), design: kept.design ? unpack(kept.design) : null };
   } catch {
     return null;
   }

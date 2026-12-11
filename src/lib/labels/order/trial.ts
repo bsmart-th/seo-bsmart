@@ -3,11 +3,11 @@
 import { checkOrder } from './check';
 import type { OrderPage } from './send';
 
-export function setUpTrial({ form, order, files, pointer }: OrderPage): void {
+export function setUpTrial({ form, order, design, pointer }: OrderPage): void {
   const part = (name: string) => form.querySelector<HTMLElement>(`[data-send-${name}]`)!;
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const problem = checkOrder(form, order().result, files.all());
+    const problem = checkOrder(form, order().result, design.all(), design.file() !== null);
     // a problem without a field of its own is said here, by the button
     const here = !pointer.show(problem) && problem !== null;
     part('problem').hidden = !here;

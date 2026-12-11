@@ -4,8 +4,8 @@
 // A customer who is already logged in sees it above the button (account.ts).
 // The trip to LINE's login page reloads this page, so the form is kept first (draft.ts) and the order carries on
 // by itself when the customer comes back.
-import type { OrderFiles } from '../files';
-import type { Picture, PictureCut } from '../picture';
+import type { Design } from '../design';
+import type { PictureCut } from '../picture';
 import type { LabelRequest, QuoteResult } from '../quote';
 import { loggedInBefore, setUpAccount } from './account';
 import { checkOrder, type Problem } from './check';
@@ -21,9 +21,8 @@ export interface OrderPage {
   form: HTMLFormElement;
   /** The order as the form stands */
   order(): { request: LabelRequest; cut: PictureCut | null; result: QuoteResult };
-  picture: Picture;
-  /** The files of step 5 */
-  files: OrderFiles;
+  /** The design of step 2 and the files added beside it */
+  design: Design;
   pointer: Pointer;
   /** Works the page out again after its fields were filled in from here */
   render(): void;
@@ -39,7 +38,7 @@ const TEXT = {
   notLoggedIn: 'ยังไม่ได้เข้าสู่ระบบ LINE กดยืนยันอีกครั้งเพื่อเข้าสู่ระบบ',
   loginRefused: 'ยืนยันตัวตนกับ LINE ไม่ผ่าน กดยืนยันอีกครั้งเพื่อเข้าสู่ระบบใหม่',
   formLost: 'เข้าสู่ระบบ LINE แล้ว แต่ข้อมูลที่กรอกไว้ไม่ได้ตามมาด้วย กรอกอีกครั้งแล้วกดยืนยันได้เลย',
-  filesLost: 'เข้าสู่ระบบ LINE แล้ว แต่เบราว์เซอร์นี้เก็บรูปและไฟล์ไว้ให้ไม่ได้ ใส่อีกครั้งแล้วกดยืนยัน',
+  filesLost: 'เข้าสู่ระบบ LINE แล้ว แต่เบราว์เซอร์นี้เก็บไฟล์แบบงานไว้ให้ไม่ได้ ใส่อีกครั้งที่ข้อ 2 แล้วกดยืนยัน',
   unreachable: 'เชื่อมต่อระบบรับคำสั่งไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่',
   failed: 'ส่งคำสั่งไม่สำเร็จ ลองใหม่อีกครั้ง',
 };
@@ -101,7 +100,7 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
 
   const toLine = async (liff: Liff) => {
     say(TEXT.toLine);
-    await keepDraft({ fields: readFields(form), files: page.files.added(), picture: page.picture.file() });
+    await keepDraft({ fields: readFields(form), files: page.design.added(), design: page.design.file() });
     logIn(liff);
   };
 
@@ -111,15 +110,16 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
   /** `afterLogin`: the customer has just been to LINE's login page, so they are not sent there a second time */
   const send = async (afterLogin: boolean) => {
     const { request, cut, result } = page.order();
-    const files = page.files.all();
-    const problem = checkOrder(form, result, files);
+    const files = page.design.all();
+    const design = page.design.file();
+    const problem = checkOrder(form, result, files, design !== null);
     if (problem) return point(problem);
     page.pointer.show(null);
     if (!result.ok) return;
     const data = new FormData(form);
     const text = (name: string) => String(data.get(name) ?? '').trim();
     const brief = data.has('design') ? text('brief') : null;
-    const facts: OrderFacts = { request, quote: result.quote, cut, cutting: text('cut'), brief, files: files.length, address: text('address') };
+    const facts: OrderFacts = { request, quote: result.quote, cut, cutting: text('cut'), design: design?.name ?? null, brief, files: files.length, address: text('address') };
 
     busy(TEXT.checking);
     try {
@@ -159,8 +159,8 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
 
   const restore = async (draft: Draft) => {
     fillFields(form, draft.fields);
-    if (draft.picture) await page.picture.choose(draft.picture);
-    page.files.add(draft.files);
+    if (draft.design) await page.design.choose(draft.design);
+    page.design.add(draft.files);
     page.render();
   };
 

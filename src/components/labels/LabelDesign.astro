@@ -1,0 +1,106 @@
+---
+// Step 2 of the label order: the customer's design ("แบบงาน"). lib/labels/design.ts runs it.
+// One box takes the design. A picture goes onto the sheet drawing of the price box, and gives the cut line of a
+// label cut along the artwork (step 3). A PDF is sent along with the order but cannot be drawn.
+// A customer without a design ticks "ยังไม่มีแบบ", says what they want and may add example pictures.
+// An order needs one of the two. Files leave the page only with a real order (lib/labels/order/send.ts).
+import { ORDER_LIMITS } from '../../lib/labels/order/config';
+---
+<!-- data-asks is set while the customer asks the team for a design (design.ts) -->
+<section class="step" data-design-step>
+  <h2><b>2</b>แบบงาน</h2>
+
+  <div class="main" data-design-main>
+    <label class="drop" data-design-drop>
+      <input class="sr-only" type="file" name="art" accept="image/png,image/jpeg,image/webp,application/pdf" />
+      <strong>ใส่แบบของคุณ</strong>
+      <small>เลือกไฟล์ หรือลากมาวางตรงนี้</small>
+      <small>รูป PNG JPG WEBP จะขึ้นบนภาพแผ่นให้ดูทันที แนบไฟล์ PDF ก็ได้</small>
+    </label>
+    <p class="warn" data-design-unread role="alert" hidden></p>
+
+    <div class="chosen" data-design-chosen hidden>
+      <span class="thumb" data-design-thumb></span>
+      <div class="about">
+        <strong data-design-name></strong>
+        <span data-design-size></span>
+        <small data-design-note></small>
+        <p class="actions">
+          <button type="button" data-design-change>เปลี่ยนแบบ</button>
+          <button type="button" data-design-remove>เอาแบบออก</button>
+          <button type="button" data-design-more-open>แนบไฟล์เพิ่ม</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <label class="check" data-design-ask><input type="checkbox" name="design" /> ยังไม่มีแบบ อยากให้ทีมงานช่วยออกแบบ</label>
+  <label class="text brief" data-design-box hidden>
+    <span>บอกทีมงานว่าอยากได้ฉลากแบบไหน</span>
+    <textarea name="brief" rows="4" maxlength={ORDER_LIMITS.briefLength} placeholder="เช่น ฉลากน้ำพริกเผา โทนสีแดง มีชื่อร้าน ชื่อสินค้า น้ำหนัก และเบอร์โทร"></textarea>
+  </label>
+
+  <!-- more files (lib/labels/files.ts): example pictures with a design request, or files beside the design -->
+  <div class="more" data-design-more hidden>
+    <label class="drop small" data-file-drop data-design-more-drop>
+      <input class="sr-only" type="file" name="files" accept="image/jpeg,image/png,image/webp,application/pdf" multiple />
+      <strong class="if-asks">แนบรูปตัวอย่าง (ถ้ามี)</strong>
+      <strong class="if-design">แนบไฟล์เพิ่ม</strong>
+      <small class="if-asks">เช่น สติกเกอร์แนวที่ชอบ โลโก้ หรือรูปสินค้า เป็นรูป JPG PNG WEBP หรือไฟล์ PDF</small>
+      <small class="if-design">เช่น ไฟล์ต้นฉบับ หรือแบบอีกด้าน เป็นรูป JPG PNG WEBP หรือไฟล์ PDF</small>
+    </label>
+    <p class="warn" data-file-refused data-kinds="รูป JPG PNG WEBP หรือไฟล์ PDF" role="alert" hidden></p>
+    <ul class="files" data-file-list aria-label="ไฟล์ที่แนบเพิ่ม" hidden></ul>
+  </div>
+</section>
+
+<style>
+  .main { transition: opacity .15s; }
+  .main[aria-busy="true"] { opacity: .5; cursor: progress; }
+  .main[aria-busy="true"] > * { pointer-events: none; }
+
+  /* ---------- the design that was chosen ---------- */
+  .chosen { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 18px; align-items: center; padding: 14px; border-radius: 14px; background: var(--gray); }
+  .thumb { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 10px; background: #fff; overflow: hidden; font-size: 15px; font-weight: 600; color: var(--muted); }
+  .thumb :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  .about { display: grid; gap: 3px; min-width: 0; }
+  .about strong { font-size: 17px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+  .about span { font-size: 15px; line-height: 1.5; color: var(--muted); }
+  .about small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+  .actions button { height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 15.5px; cursor: pointer; }
+  .actions button:hover { background: #e8e8ed; }
+
+  .brief { margin-top: 14px; }
+
+  /* ---------- more files ---------- */
+  .more { margin-top: 14px; }
+  /* the box says "example pictures" or "more files", whichever fits what the customer chose */
+  .step:not([data-asks]) .if-asks, .step[data-asks] .if-design { display: none; }
+  .drop.small { padding: 18px 16px; }
+  .drop.small strong { font-size: 17px; }
+
+  .files { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+  /* the rows are made by the script, so they are reached with :global */
+  .files :global(li) { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 8px 14px 8px 8px; border-radius: 14px; background: var(--gray); animation: arrive .9s ease-out; }
+  .files :global(.thumb) { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 10px; background: #fff; overflow: hidden; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .files :global(.thumb img) { width: 100%; height: 100%; object-fit: contain; }
+  .files :global(.name) { display: grid; font-size: 16.5px; line-height: 1.4; overflow-wrap: anywhere; }
+  .files :global(.name small) { font-size: 14px; color: var(--muted); }
+  .files :global(button) { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #fff; color: var(--muted); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+  .files :global(button:hover) { background: #e8e8ed; color: var(--ink); }
+
+  /* a file that has just arrived lights up for a moment */
+  @keyframes arrive {
+    from { background: var(--orange-soft); box-shadow: inset 0 0 0 2px var(--orange); }
+    60% { background: var(--orange-soft); box-shadow: inset 0 0 0 2px var(--orange); }
+    to { background: var(--gray); box-shadow: inset 0 0 0 2px transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .files :global(li) { animation: none; }
+  }
+  @media (max-width: 560px) {
+    .chosen { grid-template-columns: 72px minmax(0, 1fr); gap: 14px; }
+    .thumb { width: 72px; height: 72px; }
+  }
+</style>

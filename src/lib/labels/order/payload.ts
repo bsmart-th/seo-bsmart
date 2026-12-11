@@ -13,9 +13,11 @@ export interface OrderFacts {
   cut: PictureCut | null;
   /** id of the cutting choice (CUTS) */
   cutting: string;
-  /** What the customer wants designed, in their words. null = they did not ask for a design. */
+  /** Name of the file the customer gave as the design (step 2). null = they ask the team for a design. */
+  design: string | null;
+  /** What the customer wants designed, in their words. null = they have a design. */
   brief: string | null;
-  /** How many files go with the order */
+  /** How many files go with the order, the design among them */
   files: number;
   address: string;
 }
@@ -23,6 +25,8 @@ export interface OrderFacts {
 const ERP_SHAPE = { rect: 'RECT', circle: 'CIRCLE', free: 'FREE' } as const;
 const round2 = (value: number) => Math.round(value * 100) / 100;
 const plain = (text: string) => text.trim().replace(/\s+/g, ' ').toLowerCase();
+/** A file name in the note: a very long one is cut, the ERP's note has room for 2,000 characters */
+const short = (name: string) => (name.length > 80 ? `${name.slice(0, 77)}…` : name);
 
 /**
  * The ERP's product and option for a material. The two are matched by name: a material in catalog.ts must be
@@ -37,7 +41,7 @@ export function findOption(options: LabelOptions, materialName: string): Pick<Er
 }
 
 /** The note the sales team reads with the request: everything the ERP's request has no field for */
-function detail({ request, quote, cut, cutting, brief, files, address }: OrderFacts): string {
+function detail({ request, quote, cut, cutting, design, brief, files, address }: OrderFacts): string {
   const bySheet = request.unit === 'sheet';
   return [
     'สั่งจากหน้าเว็บ (สั่งฉลากออนไลน์)',
@@ -47,11 +51,11 @@ function detail({ request, quote, cut, cutting, brief, files, address }: OrderFa
       ? `ลูกค้าสั่งเป็นแผ่น: ${n(quote.sheets)} แผ่น (หน้าเว็บคิดได้ ${n(quote.capacity)} ดวง)`
       : `ลูกค้าสั่งเป็นดวง: ${n(request.quantity)} ดวง (หน้าเว็บคิดได้ ${n(quote.sheets)} แผ่น)`,
     `ราคาที่หน้าเว็บแสดง: ${n(quote.total)} บาท (${n(quote.sheets)} แผ่น × ${n(quote.pricePerSheet)} บาท)`,
-    request.shape === 'free' && !cut ? 'ตัดตามรูปงาน แต่ลูกค้ายังไม่ได้ใส่รูป ขนาดที่ส่งมาคือกรอบที่ลูกค้าพิมพ์' : '',
+    // the design is the first file of the request; any others were added beside it
+    design === null ? '' : `ไฟล์แบบงาน: ${short(design)}${files > 1 ? ` และไฟล์เพิ่มอีก ${n(files - 1)} ไฟล์` : ''}`,
+    request.shape === 'free' && !cut ? 'ตัดตามรูปงาน แต่ไม่มีรูปให้หาเส้นตัด ขนาดที่ส่งมาคือกรอบที่ลูกค้าพิมพ์' : '',
     brief === null ? '' : `ลูกค้ายังไม่มีแบบ ขอให้ทีมงานช่วยออกแบบ สิ่งที่อยากได้: ${brief}`,
     brief !== null && files > 0 ? `ไฟล์ที่แนบ ${n(files)} ไฟล์เป็นรูปตัวอย่างหรือข้อมูลประกอบการออกแบบ ไม่ใช่ไฟล์งานพร้อมพิมพ์` : '',
-    // the box of step 5 asks for "a design or an example": without a picture from step 2 the files may be either
-    brief === null && !cut && files > 0 ? `ไฟล์ที่แนบ ${n(files)} ไฟล์เป็นแบบหรือรูปตัวอย่างที่ลูกค้าอยากได้ ถามลูกค้าก่อนว่าใช้พิมพ์ได้เลยหรือไม่` : '',
     `ที่อยู่จัดส่ง: ${address}`,
   ].filter(Boolean).join('\n');
 }
