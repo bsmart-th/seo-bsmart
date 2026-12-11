@@ -1,23 +1,24 @@
 ---
-// Step 5 of the label order: the artwork files, or a request for the team to design the label.
-// An order needs one of the two. A customer who asks for a design says what they want; the same drop zone then
-// takes example pictures instead of artwork (its words change with the tick, see the style rules below).
+// Step 5 of the label order: the design of the label.
+// A picture chosen in step 2 (a label cut along the artwork) is the design: it appears here by itself, marked
+// "รูปจากข้อ 2", and the step asks for nothing more. Without one, the customer attaches a design or an example
+// of what they want, or asks the team to design the label and says what they want. An order needs one of these.
 // Files leave the page only with a real order (lib/labels/order/send.ts). lib/labels/files.ts keeps the list.
-// The picture chosen in step 2 appears here by itself, marked "รูปจากข้อ 2".
 import { ORDER_LIMITS } from '../../lib/labels/order/config';
 ---
-<!-- data-design is set while the "no artwork yet" box is ticked (LabelConfigurator's render) -->
+<!-- data-pictured is set while the order has a picture from step 2 (LabelConfigurator's render) -->
 <section class="step" data-files-step>
-  <h2><b>5</b>ไฟล์งาน</h2>
+  <h2><b>5</b>แบบงาน</h2>
   <label class="drop" data-file-drop>
     <input class="sr-only" type="file" name="files" accept="image/jpeg,image/png,image/webp,application/pdf" multiple />
-    <strong class="if-artwork">เลือกไฟล์งาน หรือลากมาวางตรงนี้</strong>
-    <strong class="if-design">แนบรูปตัวอย่าง (ถ้ามี)</strong>
-    <small class="if-artwork">รูป JPG PNG WEBP หรือไฟล์ PDF</small>
-    <small class="if-design">เช่น สติกเกอร์แนวที่ชอบ โลโก้ หรือรูปสินค้า เป็นรูป JPG PNG WEBP หรือไฟล์ PDF</small>
+    <strong>มีแบบหรือตัวอย่างที่อยากได้ไหม</strong>
+    <!-- &#8288; keeps "ไฟล์แบบ" on one line -->
+    <small>เลือกไฟล์ หรือลากมาวางตรงนี้ เช่น ไฟล์&#8288;แบบ โลโก้ หรือสติกเกอร์แนวที่ชอบ</small>
+    <small>รูป JPG PNG WEBP หรือไฟล์ PDF</small>
   </label>
   <p class="warn" data-file-refused data-kinds="รูป JPG PNG WEBP หรือไฟล์ PDF" role="alert" hidden></p>
   <ul class="files" data-file-list aria-label="ไฟล์ที่แนบ" hidden></ul>
+  <p class="hint from-step-2">ใช้รูปจากข้อ 2 เป็นแบบงาน เปลี่ยนรูปได้ที่ข้อ 2</p>
   <label class="check"><input type="checkbox" name="design" /> ยังไม่มีแบบ อยากให้ทีมงานช่วยออกแบบ</label>
 
   <label class="text brief" data-design-box hidden>
@@ -28,8 +29,11 @@ import { ORDER_LIMITS } from '../../lib/labels/order/config';
 </section>
 
 <style>
-  /* the drop zone says "artwork" or "example pictures", whichever the tick asks for */
-  .step:not([data-design]) .if-design, .step[data-design] .if-artwork { display: none; }
+  /* with a picture from step 2 the step only shows that picture; without one it asks for a design or an example */
+  .step[data-pictured] .drop, .step[data-pictured] .check, .step[data-pictured] .brief, .step[data-pictured] .warn,
+  .step:not([data-pictured]) .from-step-2 { display: none; }
+  .step .from-step-2 { margin-top: 10px; text-wrap: balance; }
+  .step[data-pictured] .files { margin-top: 0; }
   .brief { margin-top: 14px; }
   .brief small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
 

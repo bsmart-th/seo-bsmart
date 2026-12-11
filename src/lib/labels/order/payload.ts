@@ -13,7 +13,7 @@ export interface OrderFacts {
   cut: PictureCut | null;
   /** id of the cutting choice (CUTS) */
   cutting: string;
-  /** What the customer wants designed, in their words. null = they have their own artwork. */
+  /** What the customer wants designed, in their words. null = they did not ask for a design. */
   brief: string | null;
   /** How many files go with the order */
   files: number;
@@ -50,6 +50,8 @@ function detail({ request, quote, cut, cutting, brief, files, address }: OrderFa
     request.shape === 'free' && !cut ? 'ตัดตามรูปงาน แต่ลูกค้ายังไม่ได้ใส่รูป ขนาดที่ส่งมาคือกรอบที่ลูกค้าพิมพ์' : '',
     brief === null ? '' : `ลูกค้ายังไม่มีแบบ ขอให้ทีมงานช่วยออกแบบ สิ่งที่อยากได้: ${brief}`,
     brief !== null && files > 0 ? `ไฟล์ที่แนบ ${n(files)} ไฟล์เป็นรูปตัวอย่างหรือข้อมูลประกอบการออกแบบ ไม่ใช่ไฟล์งานพร้อมพิมพ์` : '',
+    // the box of step 5 asks for "a design or an example": without a picture from step 2 the files may be either
+    brief === null && !cut && files > 0 ? `ไฟล์ที่แนบ ${n(files)} ไฟล์เป็นแบบหรือรูปตัวอย่างที่ลูกค้าอยากได้ ถามลูกค้าก่อนว่าใช้พิมพ์ได้เลยหรือไม่` : '',
     `ที่อยู่จัดส่ง: ${address}`,
   ].filter(Boolean).join('\n');
 }

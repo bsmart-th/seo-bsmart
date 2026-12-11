@@ -1,6 +1,6 @@
-// Step 5 of the label order (LabelFiles.astro): the files that go with the order: artwork, or example pictures
-// when the customer asks for a design. The picture chosen in step 2 for a label cut along the artwork is listed
-// here by itself, so the customer never has to attach it a second time.
+// Step 5 of the label order (LabelFiles.astro): the files that go with the order. The picture chosen in step 2
+// for a label cut along the artwork is listed here by itself, so the customer never has to attach it a second
+// time. Without one, the customer attaches designs or example pictures by hand.
 import { formatNumber } from './quote';
 
 /**

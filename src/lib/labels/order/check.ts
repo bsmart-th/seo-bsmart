@@ -1,4 +1,4 @@
-// What must be right before an order leaves the page: every step filled in, artwork or a design request, and the
+// What must be right before an order leaves the page: every step filled in, a design or a design request, and the
 // customer's consent. Checked before the customer is sent to LINE's login page, so nobody logs in only to be told
 // a field is missing. The trial page checks the same. The ERP checks everything again.
 import { formatNumber as n, REASON_TEXT, type QuoteResult } from '../quote';
@@ -30,7 +30,8 @@ export function fileProblem(files: File[]): string {
 
 /**
  * The first thing that stops the order, in the order of the steps. null = ready to send.
- * `files` = every file attached: artwork, or example pictures when the customer asks for a design.
+ * `files` = every file that goes with the order: the picture of step 2, or designs and example pictures.
+ * The tick that asks for a design counts only while it is on the page (no picture from step 2).
  */
 export function checkOrder(form: HTMLFormElement, result: QuoteResult, files: File[]): Problem | null {
   const data = new FormData(form);
@@ -42,7 +43,7 @@ export function checkOrder(form: HTMLFormElement, result: QuoteResult, files: Fi
       result.reason === 'incomplete' ? 'ใส่ขนาดและจำนวนฉลากให้ครบก่อน' : result.reason === 'picture' ? 'ยังไม่มีเส้นตัดจากรูป' : REASON_TEXT[result.reason];
     return { message: `ข้อ 2–3: ${reason}` };
   }
-  if (files.length === 0 && !design) return { message: 'แนบไฟล์งาน หรือติ๊กว่าอยากให้ทีมงานช่วยออกแบบ', field: 'files' };
+  if (files.length === 0 && !design) return { message: 'แนบแบบหรือรูปตัวอย่าง หรือติ๊กว่าอยากให้ทีมงานช่วยออกแบบ', field: 'files' };
   const tooMuch = fileProblem(files);
   if (tooMuch) return { message: tooMuch, field: 'files' };
   if (design && !text('brief')) return { message: 'พิมพ์บอกทีมงานว่าอยากได้ฉลากแบบไหน', field: 'brief' };

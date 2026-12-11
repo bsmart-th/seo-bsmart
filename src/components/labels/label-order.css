@@ -50,7 +50,8 @@
 .label-order .drop:hover, .label-order .drop.is-over { border-color: var(--orange); background: var(--orange-soft); }
 .label-order .drop:focus-within { outline: 3px solid var(--orange); outline-offset: 2px; }
 .label-order .drop strong { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
-.label-order .drop small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+/* balance: a note that needs two lines on a phone breaks in the middle, not one word from its end */
+.label-order .drop small { font-size: 14.5px; line-height: 1.5; color: var(--muted); text-wrap: balance; }
 
 .label-order .check { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; font-size: 16px; line-height: 1.6; cursor: pointer; }
 .label-order .check input { flex: none; width: 20px; height: 20px; margin-top: 3px; accent-color: var(--orange); }

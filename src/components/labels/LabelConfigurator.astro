@@ -107,6 +107,7 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
     const picture = setUpPicture(form.querySelector<HTMLElement>('[data-shape-step]')!, () => render());
     const pointer = setUpPointer(form);
     const files = setUpFiles(part('files-step'), () => pointer.show(null));
+    const design = form.querySelector<HTMLInputElement>('[name="design"]')!;
     const brief = form.querySelector<HTMLTextAreaElement>('[name="brief"]')!;
 
     /**
@@ -135,13 +136,17 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
     const render = () => {
       const data = new FormData(form);
       const free = data.get('s') === 'free';
-      syncShape(form, free && picture.file() !== null);
-      // asking for a design opens the box that says what is wanted, and the drop zone asks for example pictures
-      part('files-step').toggleAttribute('data-design', data.has('design'));
-      part('design-box').hidden = !data.has('design');
-      brief.required = data.has('design');
-      // the picture of a label cut along the artwork is an artwork file too: it shows up in step 5 by itself
-      files.setPicture(free ? picture.file() : null);
+      // the picture of a label cut along the artwork is the design: step 5 shows it by itself and asks for nothing more
+      const pictured = free && picture.file() !== null;
+      syncShape(form, pictured);
+      files.setPicture(pictured ? picture.file() : null);
+      part('files-step').toggleAttribute('data-pictured', pictured);
+      // a tick that is not on the page takes no part in the order: a disabled box is left out of the form's data
+      design.disabled = pictured;
+      // asking for a design opens the box that says what is wanted
+      const asksDesign = design.checked && !pictured;
+      part('design-box').hidden = !asksDesign;
+      brief.required = asksDesign;
       const { request, cut, result } = order();
       const material = findMaterial(request.materialId);
       const quote = result.ok ? result.quote : null;
