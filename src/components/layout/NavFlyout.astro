@@ -68,7 +68,7 @@ const { groups, all, card } = Astro.props.menu;
     .all { grid-column: 1 / span var(--columns); justify-self: start; font-size: 14.5px; font-weight: 600; color: var(--orange-text); }
     .card { grid-column: -2; grid-row: 1 / span 2; padding: 20px 20px 22px; border-radius: 14px; background: var(--gray); }
     .card-title { margin: 0 0 6px; font-size: 16px; font-weight: 700; line-height: 1.45; color: var(--ink); }
-    .card-text { margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #424245; }
+    .card-text { margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: var(--muted); }
     .card :global(.btn) { display: flex; height: 40px; font-size: 15px; }
 
     :global(.has-menu.is-open) .flyout { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
