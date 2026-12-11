@@ -4,7 +4,7 @@
 // fills these parts in). Without them this is the trial page: the button checks the form, then says that nothing
 // was sent (lib/labels/order/trial.ts).
 import Icon from '../ui/Icon.astro';
-import { LABEL_ORDER_URL } from '../../lib/labels/catalog';
+import { LABEL_ORDER_URL, LABEL_REQUESTS_URL } from '../../lib/labels/catalog';
 import { orderConfig } from '../../lib/labels/order/config';
 import { getSite, telHref } from '../../lib/settings';
 
@@ -16,6 +16,7 @@ const site = await getSite();
     <p class="account" data-send-account hidden>
       <Icon name="check" size={18} />
       <span>เข้าสู่ระบบ LINE แล้ว<span data-send-account-name></span></span>
+      <a href={LABEL_REQUESTS_URL}>ดูคำขอของฉัน</a>
       <button type="button" data-send-logout>ออกจากระบบ</button>
     </p>
   )}
@@ -36,6 +37,7 @@ const site = await getSite();
           <strong>ส่งคำสั่งแล้ว เลขที่ <span data-send-code></span></strong>
           <span class="as" data-send-sent-as hidden></span>
           ทีมงานจะตรวจไฟล์ แล้วติดต่อกลับเพื่อยืนยันแบบและราคาก่อนผลิต
+          <a class="more-link" href={LABEL_REQUESTS_URL}>ดูสถานะคำขอ&nbsp;›</a>
           <a class="more-link" href={LABEL_ORDER_URL}>สั่งอีกรายการ&nbsp;›</a>
         </p>
       </div>
@@ -54,6 +56,8 @@ const site = await getSite();
   .submit .btn:disabled { opacity: .5; cursor: default; }
   .submit .account { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; width: fit-content; max-width: 100%; margin: 0 0 14px; padding: 10px 16px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 16px; overflow-wrap: anywhere; }
   .submit .account :global(svg) { flex: none; color: var(--orange-text); }
+  .submit .account a { font-size: 15px; text-decoration: none; }
+  .submit .account a:hover { text-decoration: underline; }
   .submit .account button { padding: 0; border: 0; background: none; color: var(--orange-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
   .submit .account button:hover { text-decoration: underline; }
   .submit .account button:disabled { opacity: .5; cursor: default; text-decoration: none; }

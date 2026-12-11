@@ -23,6 +23,16 @@ export function loggedInBefore(): boolean {
   }
 }
 
+/** Notes whether a LINE login is known in this browser, for the next time the order page opens */
+export function rememberLogin(known: boolean): void {
+  try {
+    if (known) localStorage.setItem(SEEN, '1');
+    else localStorage.removeItem(SEEN);
+  } catch {
+    // a browser that keeps nothing: LINE is asked again when the customer confirms
+  }
+}
+
 export function setUpAccount(form: HTMLFormElement): AccountLine {
   const part = (name: string) => form.querySelector<HTMLElement>(`[data-send-${name}]`)!;
   const logout = part('logout') as HTMLButtonElement;
@@ -37,12 +47,7 @@ export function setUpAccount(form: HTMLFormElement): AccountLine {
     // the note under the button: "you will be asked to log in", or "the order goes out with this account"
     part('note-login').hidden = who !== null;
     part('note-ready').hidden = !who;
-    try {
-      if (who) localStorage.setItem(SEEN, '1');
-      else localStorage.removeItem(SEEN);
-    } catch {
-      // a browser that keeps nothing: LINE is asked again when the customer confirms
-    }
+    rememberLogin(who !== null);
     if (!who) return null;
     part('account-name').textContent = who.name ? ` ในชื่อ ${who.name}` : '';
     logout.textContent = who.name ? 'ไม่ใช่คุณ? ออกจากระบบ' : 'ออกจากระบบ';

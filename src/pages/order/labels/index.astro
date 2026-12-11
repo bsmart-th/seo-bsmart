@@ -7,7 +7,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHeader from '../../../components/ui/PageHeader.astro';
 import ContactPanel from '../../../components/shared/ContactPanel.astro';
 import LabelConfigurator from '../../../components/labels/LabelConfigurator.astro';
-import { LABEL_ORDER_URL } from '../../../lib/labels/catalog';
+import { LABEL_ORDER_URL, LABEL_REQUESTS_URL } from '../../../lib/labels/catalog';
 import { orderConfig } from '../../../lib/labels/order/config';
 import { breadcrumbList } from '../../../lib/schema';
 import { getSite, telHref } from '../../../lib/settings';
@@ -31,6 +31,7 @@ const crumbs = [
     breadcrumbs={crumbs}
   >
     <a class="more-link" href="/services/labels-stickers/">อ่านวิธีเลือกฉลากสินค้า&nbsp;›</a>
+    {orderConfig && <a class="more-link mine" href={LABEL_REQUESTS_URL}>ดูคำขอที่สั่งไว้&nbsp;›</a>}
   </PageHeader>
 
   <section class="order paper">
@@ -58,7 +59,10 @@ const crumbs = [
   .trial { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 0 14px; padding: 14px 20px; border-radius: var(--radius-card); background: var(--orange-soft); color: var(--ink); line-height: 1.6; }
   .trial strong { flex: none; padding: 1px 12px; border-radius: 999px; background: var(--orange); font-size: 15px; font-weight: 600; }
   .trial a { color: var(--orange-text); font-weight: 600; }
+  .mine { margin-left: 28px; }
   @media (max-width: 600px) {
     .order { padding: 24px 0 56px; }
+    /* the two links stand under each other */
+    .mine { display: block; width: fit-content; margin: 8px 0 0; }
   }
 </style>

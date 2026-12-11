@@ -1,0 +1,126 @@
+---
+// The customer's own label requests and how far each has come. Everything here is filled in by
+// lib/labels/order/requests.ts after the customer has logged in with LINE; the card inside <template> is copied
+// once for every request (lib/labels/order/request-card.ts).
+import Icon from '../ui/Icon.astro';
+import { LABEL_ORDER_URL } from '../../lib/labels/catalog';
+import { getSite, telHref } from '../../lib/settings';
+
+const site = await getSite();
+---
+<div class="my-requests" data-requests>
+  <p class="status" data-requests-status role="status">กำลังตรวจสอบการเข้าสู่ระบบ LINE…</p>
+
+  <div class="panel" data-requests-login hidden>
+    <p data-requests-login-text></p>
+    <button class="btn btn-solid" type="button" data-requests-login-button>เข้าสู่ระบบด้วย LINE <Icon name="arrow" /></button>
+  </div>
+
+  <div class="panel" data-requests-problem hidden>
+    <p class="problem" data-requests-problem-text role="alert"></p>
+    <button class="btn btn-solid" type="button" data-requests-retry>ลองใหม่</button>
+  </div>
+
+  <div data-requests-box hidden>
+    <p class="account">
+      <Icon name="check" size={18} />
+      <span>คำขอของบัญชี LINE<span data-requests-account-name></span></span>
+      <span class="count" data-requests-count></span>
+      <button type="button" data-requests-refresh>อัปเดตสถานะ</button>
+      <button type="button" data-requests-logout>ออกจากระบบ</button>
+    </p>
+    <p class="panel" data-requests-empty hidden>
+      ยังไม่มีคำขอจากบัญชี LINE นี้
+      <a class="more-link" href={LABEL_ORDER_URL}>สั่งทำฉลาก&nbsp;›</a>
+    </p>
+    <ol class="list" data-requests-list></ol>
+    <p class="help">
+      สถานะมาจากระบบของร้าน อาจช้ากว่างานจริงเล็กน้อย ถ้ามีข้อสงสัย ถามทีมงานทาง{' '}
+      <a href={site.line} target="_blank" rel="noopener">LINE</a> หรือโทร <a href={telHref(site.mobile)}>{site.mobile}</a> ได้เลย
+    </p>
+  </div>
+
+  <template>
+    <li class="card">
+      <div class="head">
+        <strong data-card-code></strong>
+        <time data-card-date></time>
+        <span class="pill" data-card-stage></span>
+      </div>
+      <p class="what" data-card-what></p>
+      <p class="sheets" data-card-sheets></p>
+      <ol class="track" data-card-track hidden></ol>
+      <p class="note" data-card-note></p>
+    </li>
+  </template>
+</div>
+
+<script>
+  import { orderConfig } from '../../lib/labels/order/config';
+  import { setUpRequests } from '../../lib/labels/order/requests';
+
+  const root = document.querySelector<HTMLElement>('[data-requests]');
+  if (root && orderConfig) setUpRequests(root, orderConfig);
+</script>
+
+<style>
+  .my-requests { max-width: 860px; }
+  /* a part switched off with the `hidden` attribute stays hidden, whatever `display` its class sets */
+  .my-requests [hidden] { display: none !important; }
+  /* :where() keeps this reset weaker than every rule below that sets a margin of its own */
+  .my-requests :where(p) { margin: 0; line-height: 1.6; }
+  .my-requests a { color: var(--orange-text); font-weight: 600; }
+
+  .status { padding: 24px 22px; border-radius: var(--radius-card); background: #fff; font-size: 18px; }
+  .panel { display: grid; justify-items: start; gap: 16px; padding: 24px 22px; border-radius: var(--radius-card); background: #fff; font-size: 18px; }
+  .panel .btn { height: 52px; padding: 0 28px; font-size: 19px; }
+  .problem { width: 100%; padding: 12px 16px; border-radius: var(--radius-small); background: #FDECEA; color: #8C1D18; font-size: 16.5px; }
+
+  .my-requests .account { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 14px; padding: 12px 18px; border-radius: 14px; background: #fff; font-size: 16.5px; overflow-wrap: anywhere; }
+  .account :global(svg) { flex: none; color: var(--orange-text); }
+  .account .count { margin-right: auto; color: var(--muted); }
+  .account button { padding: 0; border: 0; background: none; color: var(--orange-text); font: inherit; font-size: 15.5px; font-weight: 600; cursor: pointer; }
+  .account button:hover { text-decoration: underline; }
+  .account button:disabled { opacity: .5; cursor: default; text-decoration: none; }
+
+  .list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+  .my-requests .help { margin-top: 18px; font-size: 15.5px; color: var(--muted); }
+  /* a phone number broken over two lines is hard to read */
+  .help a[href^="tel:"] { white-space: nowrap; }
+
+  /* the cards are made by the script, so their rules cannot be scoped to this component */
+  .list :global(.card) { padding: 22px 22px 24px; border-radius: var(--radius-card); background: #fff; }
+  .list :global(.head) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+  .list :global(.head strong) { font-size: 21px; font-weight: 700; letter-spacing: .01em; }
+  .list :global(.head time) { color: var(--muted); font-size: 15.5px; }
+  .list :global(.pill) { margin-left: auto; padding: 3px 14px; border-radius: 999px; background: var(--orange-soft); color: var(--orange-text); font-size: 15.5px; font-weight: 600; white-space: nowrap; }
+  .list :global([data-stage='PRODUCED'] .pill) { background: #E6F4EA; color: #1E6B34; }
+  .list :global([data-stage='CLOSED'] .pill), .list :global([data-stage='CANCELLED'] .pill) { background: var(--gray); color: var(--muted); }
+  .list :global(.what) { margin-top: 10px; font-size: 18px; }
+  .list :global(.sheets) { color: var(--muted); font-size: 15.5px; }
+  .list :global(.note) { margin-top: 16px; font-size: 16.5px; }
+
+  /* the stages of an order: a row of dots joined by a line, the words under each dot */
+  .list :global(.track) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 20px 0 0; padding: 0; list-style: none; }
+  .list :global(.track li) { position: relative; padding: 22px 4px 0; text-align: center; font-size: 14.5px; line-height: 1.35; color: var(--muted); }
+  .list :global(.track li::before) { content: ''; position: absolute; top: 0; left: 50%; z-index: 1; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px var(--line); }
+  .list :global(.track li::after) { content: ''; position: absolute; top: 6px; left: -50%; width: 100%; height: 2px; background: var(--line); }
+  .list :global(.track li:first-child::after) { display: none; }
+  .list :global(.track .done), .list :global(.track .now) { color: var(--ink); }
+  .list :global(.track .done::before), .list :global(.track .now::before) { background: var(--orange); box-shadow: none; }
+  .list :global(.track .done::after), .list :global(.track .now::after) { background: var(--orange); }
+  .list :global(.track .now) { font-weight: 600; }
+  .list :global(.track .now::before) { box-shadow: 0 0 0 4px var(--orange-soft); }
+
+  @media (max-width: 560px) {
+    .panel .btn { width: 100%; }
+    .list :global(.card) { padding: 18px 16px 20px; }
+    .list :global(.pill) { margin-left: 0; }
+    /* five words do not fit side by side on a phone: the stages stand under each other */
+    .list :global(.track) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .list :global(.track li) { padding: 0 0 14px 26px; text-align: left; font-size: 15.5px; }
+    .list :global(.track li:last-child) { padding-bottom: 0; }
+    .list :global(.track li::before) { top: 4px; left: 0; margin-left: 0; }
+    .list :global(.track li::after) { top: -100%; left: 6px; width: 2px; height: 100%; margin-top: 10px; }
+  }
+</style>

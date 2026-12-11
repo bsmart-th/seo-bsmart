@@ -35,6 +35,28 @@ export interface ErpRequest {
   label: ErpLabel;
 }
 
+/** A request as the ERP shows it to the customer who sent it: no price, no internal note, no quotation number */
+export interface PortalRequest {
+  /** The request number, LR-… */
+  code: string;
+  status: 'NEW' | 'QUOTED' | 'CLOSED';
+  /** The label as the ERP worked it out when the request came in. null on a request that is not a label. */
+  label: {
+    optionName: string;
+    shape: 'RECT' | 'CIRCLE' | 'FREE';
+    widthCm: number;
+    heightCm: number;
+    quantity: number;
+    piecesPerSheet: number | null;
+    sheetsTotal: number | null;
+  } | null;
+  fileCount: number;
+  /** ISO date and time */
+  createdAt: string;
+  /** How far the order behind the request is (progress.ts). An ERP that does not tell leaves it out. */
+  progress?: { stage: string } | null;
+}
+
 /** status 0 = the ERP could not be reached at all */
 export class OrderError extends Error {
   constructor(readonly status: number, message: string) {
@@ -76,6 +98,8 @@ export function erpClient(api: string) {
     saveProfile: (token: string, body: { contactName: string; phone: string; companyName?: string; consent: true }) =>
       call<Profile>('me', token, json('PUT', body)),
     labelOptions: (token: string) => call<LabelOptions>('label-options', token),
+    /** The requests this LINE account has sent, newest first */
+    requests: (token: string) => call<PortalRequest[]>('requests', token),
     /** `data` carries the request, `files` the artwork. The browser writes the multipart header itself. */
     send(token: string, request: ErpRequest, files: File[]) {
       const body = new FormData();

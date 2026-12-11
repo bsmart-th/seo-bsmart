@@ -8,6 +8,7 @@ export default defineConfig({
   site: 'https://b-smartprint.com',
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [sitemap(), bsmartAdmin()],
+  // a customer's own requests are a private page: not for search engines
+  integrations: [sitemap({ filter: (page) => !page.endsWith('/order/labels/requests/') }), bsmartAdmin()],
   markdown: { remarkPlugins: [remarkVideo] },
 });

@@ -36,6 +36,8 @@ export interface LabelMaterial {
 }
 
 export const LABEL_ORDER_URL = '/order/labels/';
+/** The customer's own requests. Kept under the order page: LINE lets a LIFF app log in only at its endpoint address or below. */
+export const LABEL_REQUESTS_URL = '/order/labels/requests/';
 
 // ERP: วัสดุ → ขนาดวัสดุ / ขอบ / ระยะห่าง, the same for all five materials
 const A3: Sheet = { widthCm: 29.7, lengthCm: 42, marginMm: 0, gapMm: 3 };

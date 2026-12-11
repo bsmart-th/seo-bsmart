@@ -1,0 +1,58 @@
+---
+// "My requests": a customer logs in with LINE and sees the label requests that account has sent, with how far
+// each has come. It needs the two settings of lib/labels/order/config.ts; without them there is nothing to show,
+// because the trial order page sends nothing.
+// A private page: kept out of search engines.
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../../components/ui/PageHeader.astro';
+import LabelRequests from '../../../../components/labels/LabelRequests.astro';
+import { LABEL_ORDER_URL, LABEL_REQUESTS_URL } from '../../../../lib/labels/catalog';
+import { orderConfig } from '../../../../lib/labels/order/config';
+import { breadcrumbList } from '../../../../lib/schema';
+import { getSite, telHref } from '../../../../lib/settings';
+
+const site = await getSite();
+const crumbs = [
+  { name: 'หน้าแรก', href: '/' },
+  { name: 'สั่งฉลากสินค้าออนไลน์', href: LABEL_ORDER_URL },
+  { name: 'คำขอของฉัน', href: LABEL_REQUESTS_URL },
+];
+---
+<BaseLayout
+  title="คำขอสั่งทำฉลากของฉัน | บี-สมาร์ท"
+  description="ดูคำขอสั่งทำฉลากสินค้าที่ส่งไว้กับบี-สมาร์ท และสถานะของแต่ละคำขอ"
+  schema={[breadcrumbList(crumbs)]}
+  noindex
+>
+  <PageHeader
+    title="คำขอของฉัน"
+    eyebrow="สั่งฉลากสินค้าออนไลน์"
+    eyebrowHref={LABEL_ORDER_URL}
+    summary="ดูคำขอสั่งทำฉลากที่คุณส่งไว้ และงานของคุณถึงขั้นไหนแล้ว"
+    breadcrumbs={crumbs}
+  >
+    <a class="more-link" href={LABEL_ORDER_URL}>สั่งทำฉลากรายการใหม่&nbsp;›</a>
+  </PageHeader>
+
+  <section class="requests paper">
+    <div class="wrap">
+      {orderConfig ? (
+        <LabelRequests />
+      ) : (
+        <p class="off" role="note">
+          หน้านี้ยังไม่เปิดใช้ เพราะหน้าสั่งฉลากยังเป็นหน้าทดลองที่ไม่ส่งคำสั่งจริง ถ้าต้องการถามเรื่องงานที่สั่งไว้{' '}
+          <a href={site.line} target="_blank" rel="noopener">แอด LINE</a> หรือโทร <a href={telHref(site.mobile)}>{site.mobile}</a>
+        </p>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .requests { padding: 40px 0 80px; }
+  .off { max-width: 860px; margin: 0; padding: 24px 22px; border-radius: var(--radius-card); background: #fff; font-size: 18px; line-height: 1.6; }
+  .off a { color: var(--orange-text); font-weight: 600; }
+  @media (max-width: 600px) {
+    .requests { padding: 24px 0 56px; }
+  }
+</style>
