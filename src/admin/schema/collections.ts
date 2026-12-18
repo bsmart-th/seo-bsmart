@@ -245,6 +245,7 @@ const site: SingletonDef = {
     { type: 'string', name: 'mobile', label: 'เบอร์มือถือ', hint: 'เช่น 080-419-4562' },
     { type: 'string', name: 'phone', label: 'เบอร์โทรศัพท์' },
     { type: 'string', name: 'line', label: 'ลิงก์ LINE OA', pattern: ['^https?://\\S+$', 'ต้องเป็นลิงก์ที่ขึ้นต้นด้วย https://'] },
+    { type: 'string', name: 'lineId', label: 'LINE ID ของร้าน', optional: true, pattern: ['^@[A-Za-z0-9._-]+$', 'ต้องขึ้นต้นด้วย @ เช่น @bsmart'], hint: 'ขึ้นต้นด้วย @ ดูได้ในหน้าตั้งค่าของ LINE Official Account ใช้เปิดแชทของร้านพร้อมข้อความสรุปงาน หลังลูกค้าสั่งฉลากบนเว็บ ถ้าเว้นว่าง ปุ่มนั้นจะไม่แสดง' },
     { type: 'image', name: 'lineQr', label: 'รูป QR ของ LINE', optional: true, hint: 'แสดงในการ์ด LINE ของหน้าติดต่อเรา (บนคอมและแท็บเล็ต) ใช้รูป QR จาก LINE Official Account ได้ ถ้าเปลี่ยนลิงก์ LINE ต้องเปลี่ยนรูปนี้ด้วย ถ้าไม่ใส่ จะไม่แสดง QR' },
     { type: 'string', name: 'facebook', label: 'ลิงก์ Facebook', pattern: ['^https?://\\S+$', 'ต้องเป็นลิงก์ที่ขึ้นต้นด้วย https://'] },
     { type: 'string', name: 'mapUrl', label: 'ลิงก์ Google Maps', pattern: ['^https?://\\S+$', 'ต้องเป็นลิงก์ที่ขึ้นต้นด้วย https://'] },
