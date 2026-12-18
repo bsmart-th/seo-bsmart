@@ -1,0 +1,67 @@
+---
+// The way to the shop's LINE chat, shown inside the "sent" box once a real order is in
+// (lib/labels/order/chat.ts fills it in and un-hides it).
+// On a phone: one button that opens the chat with a summary of the order ready to send.
+// On a computer LINE's link leads nowhere, so the shop's QR is shown with the request number to quote, and
+// a button that copies the summary for LINE on the computer.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  /** The LINE Official Account's ID, with its "@" */
+  lineId: string;
+  qr?: ImageMetadata;
+}
+
+const { lineId, qr } = Astro.props;
+---
+<div class="chat" data-chat-box data-line-id={lineId} hidden>
+  <p class="lead">
+    <span data-chat-lead-ask hidden>คุยเรื่องแบบกับทีมงานต่อใน LINE</span>
+    <span data-chat-lead-talk hidden>มีคำถาม ทักทีมงานใน LINE ได้เลย</span>
+  </p>
+
+  <div class="on-phone">
+    <a class="btn btn-solid" data-chat-link target="_blank" rel="noopener">คุยกับทีมงานใน LINE <Icon name="arrow" /></a>
+    <p>LINE จะเปิดแชทของร้านพร้อมข้อความสรุปงานที่พิมพ์ไว้ให้แล้ว กดส่งได้เลย</p>
+  </div>
+
+  <div class="on-computer">
+    {qr && <Image class="qr" src={qr} alt="QR สำหรับเปิดแชท LINE ของร้าน" widths={[120, 240, 360]} sizes="120px" />}
+    <div class="how">
+      <p>{qr ? 'สแกน QR ด้วยมือถือ' : `ค้นหา ${lineId} ใน LINE`}เพื่อเปิดแชทของร้าน แล้วแจ้งเลขที่ <strong data-chat-code></strong> ทีมงานจะเห็นรายละเอียดงานทั้งหมด</p>
+      <p>ถ้าใช้ LINE บนคอมพิวเตอร์ ค้นหา {lineId} แล้ววางข้อความสรุปงานในแชทได้</p>
+      <p class="copy">
+        <button class="btn btn-outline btn-small" type="button" data-chat-copy>คัดลอกข้อความสรุป</button>
+        <span data-chat-copied role="status" hidden>คัดลอกแล้ว</span>
+      </p>
+      <!-- shown only when the browser does not let the page copy -->
+      <textarea data-chat-text rows="7" readonly aria-label="ข้อความสรุปงาน" hidden></textarea>
+    </div>
+  </div>
+</div>
+
+<style>
+  .chat { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .chat p { margin: 0; font-size: 15.5px; line-height: 1.6; color: var(--muted); }
+  .chat .lead { font-size: 17px; font-weight: 600; color: var(--ink); }
+  .chat .btn-solid, .chat .btn-outline:not(.btn-small) { margin: 10px 0 8px; }
+
+  .on-computer { display: none; align-items: flex-start; gap: 18px; margin-top: 10px; }
+  .on-computer .qr { flex: none; width: 120px; height: auto; border-radius: var(--radius-small); }
+  .on-computer .how { display: grid; gap: 8px; min-width: 0; }
+  .on-computer strong { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .on-computer .copy { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .on-computer textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-small); background: #fff; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.5; resize: vertical; }
+
+  /* a mouse and no touch screen: a computer, where LINE's link cannot open the chat */
+  @media (hover: hover) and (pointer: fine) {
+    .on-phone { display: none; }
+    .on-computer { display: flex; }
+  }
+
+  @media (max-width: 560px) {
+    .chat .btn-solid, .chat .btn-outline:not(.btn-small) { width: 100%; }
+  }
+</style>

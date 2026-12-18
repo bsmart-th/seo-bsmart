@@ -105,6 +105,8 @@ const site = defineCollection({
     mobile: z.string(),
     phone: z.string(),
     line: z.url(),
+    /** The LINE Official Account's own ID, with its "@". Opens the shop's chat with a message ready to send, after a label order (lib/labels/order/chat.ts). Empty = that button is not shown. */
+    lineId: z.string().regex(/^(@[A-Za-z0-9._-]+)?$/).default(''),
     /** QR picture of the LINE link, shown on the contact page from tablet size up. Replace it when the link changes. */
     lineQr: optional(image()),
     facebook: z.url(),

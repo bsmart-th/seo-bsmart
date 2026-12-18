@@ -4,6 +4,7 @@
 // fills these parts in). Without them this is the trial page: the button checks the form, then says that nothing
 // was sent (lib/labels/order/trial.ts).
 import Icon from '../ui/Icon.astro';
+import LabelChat from './LabelChat.astro';
 import { LABEL_ORDER_URL, LABEL_REQUESTS_URL } from '../../lib/labels/catalog';
 import { orderConfig } from '../../lib/labels/order/config';
 import { getSite, telHref } from '../../lib/settings';
@@ -33,13 +34,20 @@ const site = await getSite();
       <p data-send-help hidden>ถ้ายังส่งไม่ได้ สั่งทาง <a href={site.line} target="_blank" rel="noopener">LINE</a> หรือโทร <a href={telHref(site.mobile)}>{site.mobile}</a> ได้เลย</p>
       <div class="sent" data-send-sent hidden>
         <Icon name="check" size={22} />
-        <p>
-          <strong>ส่งคำสั่งแล้ว เลขที่ <span data-send-code></span></strong>
-          <span class="as" data-send-sent-as hidden></span>
-          ทีมงานจะตรวจไฟล์ แล้วติดต่อกลับเพื่อยืนยันแบบและราคาก่อนผลิต
-          <a class="more-link" href={LABEL_REQUESTS_URL}>ดูสถานะคำขอ&nbsp;›</a>
-          <a class="more-link" href={LABEL_ORDER_URL}>สั่งอีกรายการ&nbsp;›</a>
-        </p>
+        <div class="body">
+          <p>
+            <strong>ส่งคำสั่งแล้ว เลขที่ <span data-send-code></span></strong>
+            <span class="as" data-send-sent-as hidden></span>
+            <span data-send-next-check>ทีมงานจะตรวจไฟล์ แล้วติดต่อกลับเพื่อยืนยันแบบและราคาก่อนผลิต</span>
+            <!-- the customer has no design and asked the team for one -->
+            <span data-send-next-design hidden>ทีมงานจะติดต่อกลับเพื่อคุยเรื่องแบบและราคาก่อนผลิต</span>
+          </p>
+          {site.lineId && <LabelChat lineId={site.lineId} qr={site.lineQr} />}
+          <p>
+            <a class="more-link" href={LABEL_REQUESTS_URL}>ดูสถานะคำขอ&nbsp;›</a>
+            <a class="more-link" href={LABEL_ORDER_URL}>สั่งอีกรายการ&nbsp;›</a>
+          </p>
+        </div>
       </div>
     </>
   ) : (
@@ -66,7 +74,8 @@ const site = await getSite();
   .submit .status { color: var(--ink); font-size: 17px; }
   .submit .problem { padding: 12px 16px; border-radius: var(--radius-small); background: #FDECEA; color: #8C1D18; font-size: 16.5px; }
   .submit .sent { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 14px 18px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 17px; }
-  .submit .sent :global(svg) { flex: none; margin-top: 3px; }
+  .submit .sent > :global(svg) { flex: none; margin-top: 3px; }
+  .submit .sent .body { flex: 1; min-width: 0; }
   .submit .sent p { margin: 0; font-size: inherit; color: inherit; }
   .submit .sent strong, .submit .sent .as { display: block; }
   .submit .sent strong { font-weight: 600; }
