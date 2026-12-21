@@ -20,7 +20,7 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
       {MATERIALS.map((m, i) => (
         <label class="option">
           <input class="sr-only" type="radio" name="m" value={m.id} checked={i === 0} />
-          <span class="box">
+          <span class="box press">
             <strong>{m.name}</strong>
             <small>{m.hint}</small>
             <em>แผ่นละ {m.tiers.at(-1)!.price}–{m.tiers[0].price} บาท</em>
@@ -38,8 +38,8 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
     <h2><b>4</b>จำนวน</h2>
     <!-- Order by the label, or by the whole sheet (every label on the sheet is yours) -->
     <div class="segments" role="radiogroup" aria-label="หน่วยที่ใช้สั่ง">
-      <label><input class="sr-only" type="radio" name="u" value="label" checked /><span>สั่งเป็นดวง</span></label>
-      <label><input class="sr-only" type="radio" name="u" value="sheet" /><span>สั่งเป็นแผ่น</span></label>
+      <label><input class="sr-only" type="radio" name="u" value="label" checked /><span class="press">สั่งเป็นดวง</span></label>
+      <label><input class="sr-only" type="radio" name="u" value="sheet" /><span class="press">สั่งเป็นแผ่น</span></label>
     </div>
     <div class="sizes">
       <label class="number">
@@ -47,10 +47,10 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
         <input name="q" type="text" inputmode="numeric" />
       </label>
       <div class="chips" data-chips="label" aria-label="จำนวนดวงที่สั่งบ่อย">
-        {[100, 300, 500, 1000, 3000].map((q) => <button type="button" data-q={q}>{q.toLocaleString('th-TH')}</button>)}
+        {[100, 300, 500, 1000, 3000].map((q) => <button class="press" type="button" data-q={q}>{q.toLocaleString('th-TH')}</button>)}
       </div>
       <div class="chips" data-chips="sheet" aria-label="จำนวนแผ่นที่สั่งบ่อย" hidden>
-        {[1, 5, 10, 50, 100].map((q) => <button type="button" data-q={q}>{q.toLocaleString('th-TH')}</button>)}
+        {[1, 5, 10, 50, 100].map((q) => <button class="press" type="button" data-q={q}>{q.toLocaleString('th-TH')}</button>)}
       </div>
     </div>
     <p class="amount" data-amount hidden></p>
@@ -64,7 +64,7 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
       {CUTS.map((c, i) => (
         <label class="option">
           <input class="sr-only" type="radio" name="cut" value={c.id} checked={i === 0} />
-          <span class="box"><strong>{c.name}</strong><small>{c.hint}</small></span>
+          <span class="box press"><strong>{c.name}</strong><small>{c.hint}</small></span>
         </label>
       ))}
     </div>

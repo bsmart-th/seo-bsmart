@@ -29,7 +29,7 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && path.
     </nav>
 
     <Button href={site.line} class="cta" variant="ink" small external>ขอใบเสนอราคา</Button>
-    <button class="nav-toggle" aria-label="เปิดเมนู" aria-expanded="false"><span></span><span></span></button>
+    <button class="nav-toggle press" aria-label="เปิดเมนู" aria-expanded="false"><span></span><span></span></button>
   </div>
   <!-- Dims and blurs the page while a menu is open under the header -->
   <div class="curtain"></div>
@@ -115,7 +115,7 @@ const isCurrent = (href: string) => href !== '/' && !href.includes('#') && path.
   /* the small arrow of an item with a menu: down, and up while the menu is open */
   .has-menu > a::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s, margin .2s; }
   .has-menu.is-open > a::after { margin-top: 4px; transform: rotate(-135deg); }
-  .nav-toggle { display: none; padding: 10px 4px; border: 0; background: none; cursor: pointer; }
+  .nav-toggle { display: none; padding: 10px 4px; border: 0; background: none; cursor: pointer; --press-scale: .85; }
   .nav-toggle span { display: block; width: 20px; height: 1.6px; background: var(--ink); transition: .2s; }
   .nav-toggle span + span { margin-top: 6px; }
 

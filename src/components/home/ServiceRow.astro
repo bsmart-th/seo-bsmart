@@ -30,8 +30,8 @@ const titleId = `services-${category.id}`;
       ))}
     </ul>
     <!-- Shown by the script of ServiceRows, each only while there is more of the row its way -->
-    <button type="button" class="arrow back" data-step="-1" aria-label="เลื่อนกลับ" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
-    <button type="button" class="arrow forth" data-step="1" aria-label="เลื่อนไปต่อ" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
+    <button type="button" class="arrow back press" data-step="-1" aria-label="เลื่อนกลับ" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
+    <button type="button" class="arrow forth press" data-step="1" aria-label="เลื่อนไปต่อ" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
   </div>
 </section>
 
@@ -65,7 +65,7 @@ const titleId = `services-${category.id}`;
   .card::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .5) 60%, rgba(0, 0, 0, .8) 100%); }
   .card span { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 12px; font-size: 17px; font-weight: 600; line-height: 1.35; text-shadow: 0 1px 8px rgba(0, 0, 0, .45); }
 
-  .arrow { position: absolute; z-index: 2; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .95); color: var(--ink); box-shadow: 0 4px 16px rgba(0, 0, 0, .24); cursor: pointer; }
+  .arrow { position: absolute; z-index: 2; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .95); color: var(--ink); box-shadow: 0 4px 16px rgba(0, 0, 0, .24); cursor: pointer; --press-scale: .9; }
   .arrow:hover { background: #fff; }
   .arrow[hidden] { display: none; }
   .arrow svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

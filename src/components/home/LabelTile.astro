@@ -37,11 +37,11 @@ const shots = labelShots.map((shot) => ({ ...shot, of: MATERIALS.find((material)
       </div>
       {labelShots.length > 1 && (
         <div class="shot-nav">
-          <button type="button" class="arrow" data-step="-1" aria-label="รูปก่อนหน้า"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
+          <button type="button" class="arrow press" data-step="-1" aria-label="รูปก่อนหน้า"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
           <span class="dots">
             {labelShots.map((_, i) => <button type="button" class:list={['dot', { on: i === 0 }]} aria-label={`รูปที่ ${i + 1}`}></button>)}
           </span>
-          <button type="button" class="arrow" data-step="1" aria-label="รูปถัดไป"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
+          <button type="button" class="arrow press" data-step="1" aria-label="รูปถัดไป"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
         </div>
       )}
     </div>
@@ -124,7 +124,7 @@ const shots = labelShots.map((shot) => ({ ...shot, of: MATERIALS.find((material)
   figcaption strong, figcaption span { display: inline-block; }
   figcaption strong { margin-right: 4px; font-weight: 600; color: var(--ink); }
   .shot-nav { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; align-items: center; justify-content: center; gap: 16px; }
-  .arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .07); color: var(--ink); cursor: pointer; }
+  .arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .07); color: var(--ink); cursor: pointer; --press-scale: .9; }
   .arrow:hover { background: rgba(0, 0, 0, .13); }
   .arrow svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .dots { display: flex; gap: 8px; }

@@ -12,7 +12,7 @@
 
 /* ---------- choice cards ---------- */
 .label-order .options { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-.label-order .box { display: grid; align-content: start; gap: 3px; height: 100%; padding: 14px 16px; border-radius: 14px; background: var(--gray); cursor: pointer; transition: background-color .15s, box-shadow .15s; }
+.label-order .box { display: grid; align-content: start; gap: 3px; height: 100%; padding: 14px 16px; border-radius: 14px; background: var(--gray); cursor: pointer; transition: background-color .15s, box-shadow .15s, scale .12s; --press-scale: .98; }
 .label-order .box:hover { background: #e8e8ed; }
 .label-order .box strong { font-size: 18px; font-weight: 600; line-height: 1.4; }
 .label-order .box small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
@@ -46,8 +46,8 @@
 .label-order .text > .warn { margin-top: 2px; }
 
 /* ---------- file drop zone ---------- */
-.label-order .drop { display: grid; justify-items: center; gap: 4px; padding: 30px 20px; border: 2px dashed var(--line); border-radius: 14px; text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
-.label-order .drop:hover, .label-order .drop.is-over { border-color: var(--orange); background: var(--orange-soft); }
+.label-order .drop { display: grid; justify-items: center; gap: 4px; padding: 30px 20px; border: 2px dashed var(--line); border-radius: 14px; text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; -webkit-tap-highlight-color: transparent; }
+.label-order .drop:hover, .label-order .drop:active, .label-order .drop.is-over { border-color: var(--orange); background: var(--orange-soft); }
 .label-order .drop:focus-within { outline: 3px solid var(--orange); outline-offset: 2px; }
 .label-order .drop strong { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
 /* balance: a note that needs two lines on a phone breaks in the middle, not one word from its end */
