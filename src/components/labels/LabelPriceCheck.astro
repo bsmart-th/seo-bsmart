@@ -68,8 +68,10 @@ const ASK = 'เลือกวัสดุเพื่อดูราคา';
         detail.textContent = '';
       } else if (result.ok) {
         const { quote } = result;
-        total.textContent = `${formatNumber(quote.total)} บาท`;
-        detail.textContent = `${formatNumber(quote.piecesPerSheet)} ดวงต่อแผ่น · ใช้ ${formatNumber(quote.sheets)} แผ่น`;
+        // the same sum as the order page: the labels and their delivery
+        total.textContent = `${formatNumber(quote.totalWithShipping)} บาท`;
+        const delivery = quote.shipping ? `รวมค่าส่ง ${formatNumber(quote.shipping)} บาท` : 'ส่งฟรี';
+        detail.textContent = `${formatNumber(quote.piecesPerSheet)} ดวงต่อแผ่น · ใช้ ${formatNumber(quote.sheets)} แผ่น · ${delivery}`;
       } else {
         total.textContent = '–';
         detail.textContent = result.reason === 'too-large' ? 'ใหญ่กว่าแผ่นวัสดุ ลองลดขนาด' : 'ใส่ขนาดและจำนวน';

@@ -1,6 +1,6 @@
 // Turns the order on the page into the request the ERP takes. The ERP lays the sheet out again by itself and
 // keeps no price from here: what the website showed the customer travels in the note for the sales team.
-import { CUTS } from '../catalog';
+import { CUTS, SHIPPING } from '../catalog';
 import type { PictureCut } from '../picture';
 import { formatNumber as n, type LabelQuote, type LabelRequest } from '../quote';
 import type { ErpLabel, ErpRequest, LabelOptions } from './erp';
@@ -51,6 +51,9 @@ function detail({ request, quote, cut, cutting, design, brief, files, address }:
       ? `ลูกค้าสั่งเป็นแผ่น: ${n(quote.sheets)} แผ่น (หน้าเว็บคิดได้ ${n(quote.capacity)} ดวง)`
       : `ลูกค้าสั่งเป็นดวง: ${n(request.quantity)} ดวง (หน้าเว็บคิดได้ ${n(quote.sheets)} แผ่น)`,
     `ราคาที่หน้าเว็บแสดง: ${n(quote.total)} บาท (${n(quote.sheets)} แผ่น × ${n(quote.pricePerSheet)} บาท)`,
+    quote.shipping
+      ? `ค่าส่งที่หน้าเว็บแสดง: ${n(quote.shipping)} บาท รวมเป็น ${n(quote.totalWithShipping)} บาท`
+      : `ค่าส่งที่หน้าเว็บแสดง: ฟรี (สั่ง ${n(SHIPPING.freeFromSheets)} แผ่นขึ้นไป)`,
     // the design is the first file of the request; any others were added beside it
     design === null ? '' : `ไฟล์แบบงาน: ${short(design)}${files > 1 ? ` และไฟล์เพิ่มอีก ${n(files - 1)} ไฟล์` : ''}`,
     request.shape === 'free' && !cut ? 'ตัดตามรูปงาน แต่ไม่มีรูปให้หาเส้นตัด ขนาดที่ส่งมาคือกรอบที่ลูกค้าพิมพ์' : '',

@@ -29,6 +29,9 @@ import Icon from '../ui/Icon.astro';
     <div><dt>จำนวนที่สั่ง</dt><dd data-quantity>–</dd></div>
     <div><dt>ใช้วัสดุ</dt><dd data-sheets>–</dd></div>
     <div><dt>ราคาต่อแผ่น</dt><dd data-unit>–</dd></div>
+    <div><dt>ค่าฉลาก</dt><dd data-labels-price>–</dd></div>
+    <!-- lib/labels/catalog.ts SHIPPING: one fee, free from a number of sheets. The note says how to get it free. -->
+    <div><dt>ค่าส่ง</dt><dd><span data-shipping>–</span><small data-shipping-note></small></dd></div>
   </dl>
 
   <p class="total"><span>ราคารวมประมาณ</span><strong data-total>–</strong></p>
@@ -86,6 +89,8 @@ import Icon from '../ui/Icon.astro';
   dl div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid #e8e8ed; font-size: 16px; line-height: 1.5; }
   dt { color: var(--muted); white-space: nowrap; }
   dd { margin: 0; text-align: right; }
+  dd small { display: block; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+  dd small:empty { display: none; }
 
   .total { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0; padding: 14px 0 4px; border-top: 2px solid var(--ink); }
   .total span { font-size: 16px; }
