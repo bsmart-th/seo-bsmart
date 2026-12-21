@@ -65,6 +65,12 @@ export const CUTS = [
   { id: 'pieces', name: 'ตัดเป็นชิ้น', hint: 'ตัดแยกออกมาเป็นดวง' },
 ] as const;
 
+/**
+ * Delivery by post, the shop's rule of 2026-12-21: one fee for an order, free from this many sheets.
+ * Not in the ERP: the sales team adds the fee to the quotation by hand.
+ */
+export const SHIPPING = { fee: 200, freeFromSheets: 200 };
+
 /** Same limits as the ERP's material calculator */
 export const LIMITS = { sizeMinCm: 0.1, sizeMaxCm: 10_000, quantityMax: 1_000_000 };
 

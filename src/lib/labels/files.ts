@@ -72,6 +72,7 @@ export function setUpFiles(block: HTMLElement, changed: () => void = () => {}, t
     name.append(size);
     const remove = document.createElement('button');
     remove.type = 'button';
+    remove.className = 'press';
     remove.textContent = '×';
     remove.setAttribute('aria-label', `เอาไฟล์ ${file.name} ออก`);
     remove.addEventListener('click', () => {

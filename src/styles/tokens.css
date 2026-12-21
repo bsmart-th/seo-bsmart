@@ -2,6 +2,7 @@
 :root {
   --orange: #F6921E;       /* sampled from the B-smart logo: buttons and small accents only */
   --orange-hover: #FFA53A;
+  --orange-press: #E7860F; /* an orange button while it is held down */
   --orange-text: #A55700;  /* orange for text on white and on --gray (passes WCAG AA contrast) */
   --orange-soft: #FFF3E4;
   --ink: #1d1d1f;

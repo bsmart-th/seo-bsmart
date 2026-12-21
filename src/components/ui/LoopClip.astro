@@ -17,7 +17,7 @@ const cover = await getImage({ src: poster, width: Math.min(poster.width, 1040) 
 ---
 <div {...rest} class:list={['loop-clip', className]} data-loop-clip>
   <video src={src} poster={cover.src} muted loop playsinline preload="none"></video>
-  <button type="button" aria-label="เล่นคลิป" data-play="เล่นคลิป" data-pause="หยุดคลิป" hidden>
+  <button class="press" type="button" aria-label="เล่นคลิป" data-play="เล่นคลิป" data-pause="หยุดคลิป" hidden>
     <svg class="pause" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" /></svg>
     <svg class="play" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.5 2.2v11.6L13.5 8z" /></svg>
   </button>
@@ -62,7 +62,7 @@ const cover = await getImage({ src: poster, width: Math.min(poster.width, 1040) 
     display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
     border: 0; border-radius: 50%; background: rgb(29 29 31 / .55); color: #fff; cursor: pointer;
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    transition: background .2s;
+    transition: background .2s, scale .12s; --press-scale: .9;
   }
   button[hidden] { display: none; }
   button:hover { background: rgb(29 29 31 / .8); }

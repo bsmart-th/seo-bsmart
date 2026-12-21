@@ -1,5 +1,5 @@
 // Turns what the customer typed into: labels per sheet, sheets needed and the price.
-import { MATERIALS, LIMITS, DEFAULT_REQUEST, type LabelMaterial, type LabelShape, type PriceTier } from './catalog';
+import { MATERIALS, LIMITS, DEFAULT_REQUEST, SHIPPING, type LabelMaterial, type LabelShape, type PriceTier } from './catalog';
 import { circleOnSheet, cmToU, mmToU, rectOnSheet, type SheetLayout } from './layout';
 
 /** What the customer counts the order in: single labels, or whole sheets of labels */
@@ -23,7 +23,12 @@ export interface LabelQuote {
   /** Labels on all the sheets together (when ordering by label, the last sheet is usually not full) */
   capacity: number;
   pricePerSheet: number;
+  /** The labels alone: sheets × price per sheet */
   total: number;
+  /** Delivery of the order (shippingFor). 0 = free. */
+  shipping: number;
+  /** What the customer pays: the labels and their delivery */
+  totalWithShipping: number;
   /** The next cheaper price step and how many more sheets reach it */
   next: { moreSheets: number; price: number } | null;
 }
@@ -40,6 +45,9 @@ export interface SheetArea {
 }
 
 export const findMaterial = (id: string): LabelMaterial => MATERIALS.find((m) => m.id === id) ?? MATERIALS[0];
+
+/** Delivery of an order of this many sheets, in baht (catalog.ts SHIPPING). 0 = free. */
+export const shippingFor = (sheets: number): number => (sheets >= SHIPPING.freeFromSheets ? 0 : SHIPPING.fee);
 
 export function tierFor(tiers: PriceTier[], sheets: number): PriceTier {
   return [...tiers].reverse().find((t) => sheets >= t.minSheets) ?? tiers[0];
@@ -72,6 +80,8 @@ export function quoteLabel(request: LabelRequest, layoutFor?: (area: SheetArea) 
   if (sheets * layout.count > LIMITS.quantityMax + layout.count - 1) return { ok: false, reason: 'quantity' };
   const tier = tierFor(material.tiers, sheets);
   const nextTier = material.tiers.find((t) => t.minSheets > sheets);
+  const total = sheets * tier.price;
+  const shipping = shippingFor(sheets);
   return {
     ok: true,
     quote: {
@@ -81,7 +91,9 @@ export function quoteLabel(request: LabelRequest, layoutFor?: (area: SheetArea) 
       sheets,
       capacity: sheets * layout.count,
       pricePerSheet: tier.price,
-      total: sheets * tier.price,
+      total,
+      shipping,
+      totalWithShipping: total + shipping,
       next: nextTier ? { moreSheets: nextTier.minSheets - sheets, price: nextTier.price } : null,
     },
   };

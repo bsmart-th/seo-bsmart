@@ -1,6 +1,7 @@
 // Runs a real label order from the confirm button to the request number (the markup is LabelSend.astro):
 //   1. check the form  2. ask LINE who the customer is, sending them to LINE's login page when needed
 //   3. save their contact details in the ERP  4. hand over the order with its files  5. show the request number
+//      and the way to the shop's LINE chat (chat.ts)
 // A customer who is already logged in sees it above the button (account.ts).
 // The trip to LINE's login page reloads this page, so the form is kept first (draft.ts) and the order carries on
 // by itself when the customer comes back.
@@ -8,6 +9,7 @@ import type { Design } from '../design';
 import type { PictureCut } from '../picture';
 import type { LabelRequest, QuoteResult } from '../quote';
 import { loggedInBefore, setUpAccount } from './account';
+import { setUpChat } from './chat';
 import { checkOrder, type Problem } from './check';
 import type { OrderConfig } from './config';
 import { dropDraft, fillFields, keepDraft, readDraft, readFields, type Draft } from './draft';
@@ -57,6 +59,7 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
   const part = (name: string) => form.querySelector<HTMLElement>(`[data-send-${name}]`)!;
   const button = part('button') as HTMLButtonElement;
   const who = setUpAccount(form);
+  const chat = setUpChat(form);
   let sending = false;
 
   const say = (status: string, problem = '') => {
@@ -85,7 +88,7 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
   const point = (problem: Problem) => stop(page.pointer.show(problem) ? '' : problem.message);
 
   /** `name` = the LINE display name the order went out with, when LINE gave one */
-  const done = (code: string, name: string | null) => {
+  const done = (code: string, name: string | null, facts: OrderFacts) => {
     sending = false;
     who.lock(false);
     say('');
@@ -94,6 +97,10 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
     part('code').textContent = code;
     part('sent-as').hidden = !name;
     part('sent-as').textContent = name ? `ส่งด้วยบัญชี LINE ${name}` : '';
+    // a customer who asked for a design has no file to be checked
+    part('next-check').hidden = facts.brief !== null;
+    part('next-design').hidden = facts.brief === null;
+    chat.show(code, facts);
     part('sent').hidden = false;
     reveal();
   };
@@ -144,7 +151,7 @@ export function setUpSend(page: OrderPage, config: OrderConfig): void {
         window.addEventListener('beforeunload', holdPage);
         const { code } = await erp.send(token, erpRequest(facts, ids), files);
         void dropDraft();
-        done(code, name);
+        done(code, name, facts);
       } catch (error) {
         // LINE's token was refused (run out, or logged out elsewhere): one fresh login, then the order carries on
         if (error instanceof OrderError && error.status === 401 && !afterLogin) return await toLine(liff);

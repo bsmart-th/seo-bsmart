@@ -10,7 +10,7 @@ import LabelDesign from './LabelDesign.astro';
 import LabelSend from './LabelSend.astro';
 import LabelShape from './LabelShape.astro';
 import LabelSummary from './LabelSummary.astro';
-import { CUTS, MATERIALS } from '../../lib/labels/catalog';
+import { CUTS, MATERIALS, SHIPPING } from '../../lib/labels/catalog';
 import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
 ---
 <form class="label-order" data-label-order novalidate>
@@ -20,7 +20,7 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
       {MATERIALS.map((m, i) => (
         <label class="option">
           <input class="sr-only" type="radio" name="m" value={m.id} checked={i === 0} />
-          <span class="box">
+          <span class="box press">
             <strong>{m.name}</strong>
             <small>{m.hint}</small>
             <em>แผ่นละ {m.tiers.at(-1)!.price}–{m.tiers[0].price} บาท</em>
@@ -38,8 +38,8 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
     <h2><b>4</b>จำนวน</h2>
     <!-- Order by the label, or by the whole sheet (every label on the sheet is yours) -->
     <div class="segments" role="radiogroup" aria-label="หน่วยที่ใช้สั่ง">
-      <label><input class="sr-only" type="radio" name="u" value="label" checked /><span>สั่งเป็นดวง</span></label>
-      <label><input class="sr-only" type="radio" name="u" value="sheet" /><span>สั่งเป็นแผ่น</span></label>
+      <label><input class="sr-only" type="radio" name="u" value="label" checked /><span class="press">สั่งเป็นดวง</span></label>
+      <label><input class="sr-only" type="radio" name="u" value="sheet" /><span class="press">สั่งเป็นแผ่น</span></label>
     </div>
     <div class="sizes">
       <label class="number">
@@ -47,10 +47,10 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
         <input name="q" type="text" inputmode="numeric" />
       </label>
       <div class="chips" data-chips="label" aria-label="จำนวนดวงที่สั่งบ่อย">
-        {[100, 300, 500, 1000, 3000].map((q) => <button type="button" data-q={q}>{q.toLocaleString('th-TH')}</button>)}
+        {[100, 300, 500, 1000, 3000].map((q) => <button class="press" type="button" data-q={q}>{q.toLocaleString('th-TH')}</button>)}
       </div>
       <div class="chips" data-chips="sheet" aria-label="จำนวนแผ่นที่สั่งบ่อย" hidden>
-        {[1, 5, 10, 50, 100].map((q) => <button type="button" data-q={q}>{q.toLocaleString('th-TH')}</button>)}
+        {[1, 5, 10, 50, 100].map((q) => <button class="press" type="button" data-q={q}>{q.toLocaleString('th-TH')}</button>)}
       </div>
     </div>
     <p class="amount" data-amount hidden></p>
@@ -64,7 +64,7 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
       {CUTS.map((c, i) => (
         <label class="option">
           <input class="sr-only" type="radio" name="cut" value={c.id} checked={i === 0} />
-          <span class="box"><strong>{c.name}</strong><small>{c.hint}</small></span>
+          <span class="box press"><strong>{c.name}</strong><small>{c.hint}</small></span>
         </label>
       ))}
     </div>
@@ -77,7 +77,7 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
       <label class="text"><span>เบอร์โทร</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0XX-XXX-XXXX" required /></label>
       <label class="text wide"><span>ที่อยู่จัดส่ง</span><textarea name="address" rows="3" autocomplete="street-address" maxlength={ORDER_LIMITS.addressLength} required></textarea></label>
     </div>
-    <p class="hint">จัดส่งทางไปรษณีย์ ทีมงานแจ้งค่าส่งให้ทราบก่อนผลิต</p>
+    <p class="hint">จัดส่งทางไปรษณีย์ ค่าส่ง {SHIPPING.fee.toLocaleString('th-TH')} บาท สั่ง {SHIPPING.freeFromSheets.toLocaleString('th-TH')} แผ่นขึ้นไปส่งฟรี</p>
     <label class="check"><input type="checkbox" name="consent" required /> ยินยอมให้บี-สมาร์ทเก็บชื่อ เบอร์โทร ที่อยู่{orderConfig && ' บัญชี LINE ที่ใช้เข้าสู่ระบบ'} และข้อมูลงานที่ส่ง เพื่อติดต่อกลับและจัดส่งงานนี้</label>
   </section>
 
@@ -85,7 +85,7 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
 </form>
 
 <script>
-  import { MATERIALS, SHAPES } from '../../lib/labels/catalog';
+  import { MATERIALS, SHAPES, SHIPPING } from '../../lib/labels/catalog';
   import { setUpDesign } from '../../lib/labels/design';
   import { fillRequest, readRequest, syncShape } from '../../lib/labels/form';
   import { orderConfig } from '../../lib/labels/order/config';
@@ -165,7 +165,15 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
       text('pps', quote ? n(quote.piecesPerSheet) : '–');
       text('sheets', !quote ? '–' : bySheet ? `${n(quote.sheets)} แผ่น` : `${n(quote.sheets)} แผ่น (วางได้ถึง ${n(quote.capacity)} ดวง)`);
       text('unit', quote ? `${n(quote.pricePerSheet)} บาท` : '–');
-      text('total', quote ? `${n(quote.total)} บาท` : '–');
+      text('labels-price', quote ? `${n(quote.total)} บาท` : '–');
+      text('shipping', !quote ? '–' : quote.shipping ? `${n(quote.shipping)} บาท` : 'ฟรี');
+      // how to get it free, in the unit the customer orders in
+      const freeFrom = SHIPPING.freeFromSheets;
+      text(
+        'shipping-note',
+        quote && !bySheet ? `สั่ง ${n((freeFrom - 1) * quote.piecesPerSheet + 1)} ดวงขึ้นไป (${n(freeFrom)} แผ่น) ส่งฟรี` : `สั่ง ${n(freeFrom)} แผ่นขึ้นไป ส่งฟรี`,
+      );
+      text('total', quote ? `${n(quote.totalWithShipping)} บาท` : '–');
       // typing a name or a quantity that needs the same sheet leaves the drawing alone, so the customer's picture does not flicker
       // A rectangle or circle shows the customer's picture inside every label; a label cut along the picture is drawn by its cut line.
       const art = free ? undefined : picture?.url;

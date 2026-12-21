@@ -12,7 +12,7 @@ import { SHAPES } from '../../lib/labels/catalog';
     {SHAPES.map((s, i) => (
       <label>
         <input class="sr-only" type="radio" name="s" value={s.id} checked={i === 0} />
-        <span>{s.name}</span>
+        <span class="press">{s.name}</span>
       </label>
     ))}
   </div>

@@ -40,13 +40,13 @@ const tiles = await Promise.all(
               loading={i < 4 ? 'eager' : 'lazy'}
             />
           </a>
-          <figcaption><button type="button" data-kind-pick={tile.kind}>{tile.label}</button></figcaption>
+          <figcaption><button class="press-fade" type="button" data-kind-pick={tile.kind}>{tile.label}</button></figcaption>
         </figure>
       ))}
     </div>
 
     <div class="more">
-      <button type="button" data-more hidden={tiles.length <= FIRST}>ดูผลงานเพิ่ม</button>
+      <button class="press" type="button" data-more hidden={tiles.length <= FIRST}>ดูผลงานเพิ่ม</button>
       <p data-count>แสดง {Math.min(FIRST, tiles.length)} จาก {tiles.length} ภาพ</p>
     </div>
     <!-- Without scripts nothing can be filtered or added: show every photo and leave the controls out -->
@@ -134,7 +134,7 @@ const tiles = await Promise.all(
   .one-kind figcaption { display: none; }
 
   .more { display: grid; justify-items: center; gap: 14px; padding: 60px 0 96px; }
-  .more button { height: 50px; padding: 0 30px; border: 0; border-radius: 999px; background: var(--gray); color: var(--ink); font: inherit; font-size: 17px; cursor: pointer; transition: background-color .2s; }
+  .more button { height: 50px; padding: 0 30px; border: 0; border-radius: 999px; background: var(--gray); color: var(--ink); font: inherit; font-size: 17px; cursor: pointer; transition: background-color .2s, scale .12s; }
   .more button:hover { background: #e8e8ed; }
   .more p { margin: 0; font-size: 14.5px; color: var(--muted); }
 

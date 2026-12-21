@@ -65,5 +65,7 @@ const logoUrl = new URL('/apple-touch-icon.png', Astro.site).href;
     </main>
     <Footer />
     <CallBar />
+    <!-- An iPhone shows a button's pressed look (":active" in base.css) only on a page that listens for touches -->
+    <script is:inline>document.addEventListener('touchstart', function () {}, { passive: true });</script>
   </body>
 </html>
