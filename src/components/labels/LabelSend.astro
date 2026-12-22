@@ -3,13 +3,18 @@
 // With the two settings of lib/labels/order/config.ts the order really goes to the ERP (lib/labels/order/send.ts
 // fills these parts in). Without them this is the trial page: the button checks the form, then says that nothing
 // was sent (lib/labels/order/trial.ts).
+// With the shop's Stripe key as well (lib/pay/site.ts), an order that comes with its design is paid by PromptPay
+// before it is sent (LabelPay.astro).
 import Icon from '../ui/Icon.astro';
 import LabelChat from './LabelChat.astro';
+import LabelPay from './LabelPay.astro';
 import { LABEL_ORDER_URL, LABEL_REQUESTS_URL } from '../../lib/labels/catalog';
 import { orderConfig } from '../../lib/labels/order/config';
+import { takesPayments } from '../../lib/pay/site';
 import { getSite, telHref } from '../../lib/settings';
 
 const site = await getSite();
+const pays = takesPayments();
 ---
 <div class="submit" data-send-box>
   <!-- the first line is shown to a customer who is already logged in with LINE (lib/labels/order/account.ts) -->
@@ -27,9 +32,12 @@ const site = await getSite();
       <p data-send-note>
         <span data-send-note-login>กดยืนยันแล้วระบบจะให้เข้าสู่ระบบด้วย LINE ก่อนส่งคำสั่ง เพื่อให้ทีมงานติดต่อกลับได้ถูกคน</span>
         <span data-send-note-ready hidden>กดยืนยันแล้วคำสั่งจะส่งด้วยบัญชี LINE ที่เข้าสู่ระบบอยู่</span>
+        {/* a customer who asks the team for a design pays nothing yet: the form hides this (label-order.css) */}
+        {pays && <span data-pay-only>{' '}จากนั้นจะมี QR พร้อมเพย์ให้ชำระตามยอดรวม ชำระแล้วคำสั่งจึงส่งถึงทีมงาน</span>}
         {' '}ส่งแล้วทีมงานจะตรวจไฟล์และส่งแบบให้ดูก่อนผลิต
       </p>
       <p class="status" data-send-status role="status" hidden></p>
+      {pays && <LabelPay />}
       <p class="problem" data-send-problem role="alert" hidden></p>
       <p data-send-help hidden>ถ้ายังส่งไม่ได้ สั่งทาง <a href={site.line} target="_blank" rel="noopener">LINE</a> หรือโทร <a href={telHref(site.mobile)}>{site.mobile}</a> ได้เลย</p>
       <div class="sent" data-send-sent hidden>
@@ -38,6 +46,7 @@ const site = await getSite();
           <p>
             <strong>ส่งคำสั่งแล้ว เลขที่ <span data-send-code></span></strong>
             <span class="as" data-send-sent-as hidden></span>
+            <span class="as" data-send-paid hidden></span>
             <span data-send-next-check>ทีมงานจะตรวจไฟล์ แล้วติดต่อกลับเพื่อยืนยันแบบและราคาก่อนผลิต</span>
             <!-- the customer has no design and asked the team for one -->
             <span data-send-next-design hidden>ทีมงานจะติดต่อกลับเพื่อคุยเรื่องแบบและราคาก่อนผลิต</span>

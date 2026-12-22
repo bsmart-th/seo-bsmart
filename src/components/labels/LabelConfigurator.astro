@@ -12,6 +12,11 @@ import LabelShape from './LabelShape.astro';
 import LabelSummary from './LabelSummary.astro';
 import { CUTS, MATERIALS, SHIPPING } from '../../lib/labels/catalog';
 import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
+import { PAY_LIMITS } from '../../lib/pay/shared';
+import { takesPayments } from '../../lib/pay/site';
+
+// with the shop's Stripe key, an order that comes with its design is paid before it is sent (LabelSend.astro)
+const pays = takesPayments();
 ---
 <form class="label-order" data-label-order novalidate>
   <section class="step">
@@ -75,10 +80,16 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
     <div class="contact">
       <label class="text"><span>ชื่อผู้ติดต่อ</span><input name="name" type="text" autocomplete="name" maxlength={ORDER_LIMITS.nameLength} required /></label>
       <label class="text"><span>เบอร์โทร</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0XX-XXX-XXXX" required /></label>
+      {pays && (
+        <label class="text wide" data-pay-only>
+          <span>อีเมล (ใช้ติดต่อเรื่องการชำระเงินและการคืนเงิน)</span>
+          <input name="email" type="email" inputmode="email" autocomplete="email" maxlength={PAY_LIMITS.emailLength} placeholder="name@example.com" />
+        </label>
+      )}
       <label class="text wide"><span>ที่อยู่จัดส่ง</span><textarea name="address" rows="3" autocomplete="street-address" maxlength={ORDER_LIMITS.addressLength} required></textarea></label>
     </div>
     <p class="hint">จัดส่งทางไปรษณีย์ ค่าส่ง {SHIPPING.fee.toLocaleString('th-TH')} บาท สั่ง {SHIPPING.freeFromSheets.toLocaleString('th-TH')} แผ่นขึ้นไปส่งฟรี</p>
-    <label class="check"><input type="checkbox" name="consent" required /> ยินยอมให้บี-สมาร์ทเก็บชื่อ เบอร์โทร ที่อยู่{orderConfig && ' บัญชี LINE ที่ใช้เข้าสู่ระบบ'} และข้อมูลงานที่ส่ง เพื่อติดต่อกลับและจัดส่งงานนี้</label>
+    <label class="check"><input type="checkbox" name="consent" required /> ยินยอมให้บี-สมาร์ทเก็บชื่อ เบอร์โทร{pays && ' อีเมล'} ที่อยู่{orderConfig && ' บัญชี LINE ที่ใช้เข้าสู่ระบบ'} และข้อมูลงานที่ส่ง เพื่อติดต่อกลับและจัดส่งงานนี้</label>
   </section>
 
   <LabelSend />
@@ -143,6 +154,9 @@ import { orderConfig, ORDER_LIMITS } from '../../lib/labels/order/config';
       // a label cut along a picture takes its height from the picture
       syncShape(form, free && picture !== null);
       design.sync();
+      // read after sync(), which takes the tick "the team designs it" out of the form's data once there is a design.
+      // An order with that tick is not paid on the page.
+      form.dataset.paying = new FormData(form).has('design') ? 'no' : 'yes';
       const { request, cut, result } = order();
       const material = findMaterial(request.materialId);
       const quote = result.ok ? result.quote : null;
