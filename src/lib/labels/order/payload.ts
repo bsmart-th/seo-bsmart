@@ -1,5 +1,6 @@
 // Turns the order on the page into the request the ERP takes. The ERP lays the sheet out again by itself and
 // keeps no price from here: what the website showed the customer travels in the note for the sales team.
+import type { Paid } from '../../pay/shared';
 import { CUTS, SHIPPING } from '../catalog';
 import type { PictureCut } from '../picture';
 import { formatNumber as n, type LabelQuote, type LabelRequest } from '../quote';
@@ -20,6 +21,10 @@ export interface OrderFacts {
   /** How many files go with the order, the design among them */
   files: number;
   address: string;
+  /** The PromptPay payment Stripe confirmed for this order (pay.ts). null = not paid on the page. */
+  paid: Paid | null;
+  /** Given for the payment. '' = none. */
+  email: string;
 }
 
 const ERP_SHAPE = { rect: 'RECT', circle: 'CIRCLE', free: 'FREE' } as const;
@@ -41,7 +46,7 @@ export function findOption(options: LabelOptions, materialName: string): Pick<Er
 }
 
 /** The note the sales team reads with the request: everything the ERP's request has no field for */
-function detail({ request, quote, cut, cutting, design, brief, files, address }: OrderFacts): string {
+function detail({ request, quote, cut, cutting, design, brief, files, address, paid, email }: OrderFacts): string {
   const bySheet = request.unit === 'sheet';
   return [
     'สั่งจากหน้าเว็บ (สั่งฉลากออนไลน์)',
@@ -54,6 +59,13 @@ function detail({ request, quote, cut, cutting, design, brief, files, address }:
     quote.shipping
       ? `ค่าส่งที่หน้าเว็บแสดง: ${n(quote.shipping)} บาท รวมเป็น ${n(quote.totalWithShipping)} บาท`
       : `ค่าส่งที่หน้าเว็บแสดง: ฟรี (สั่ง ${n(SHIPPING.freeFromSheets)} แผ่นขึ้นไป)`,
+    // the ERP does not check this line with Stripe: the code is there to look the payment up in the shop's Stripe dashboard
+    paid === null
+      ? ''
+      : paid.test
+        ? `ทดสอบระบบชำระเงิน ยังไม่ใช่เงินจริง: ${n(paid.amount, 2)} บาท รหัส ${paid.id}`
+        : `ชำระแล้วทางพร้อมเพย์ (Stripe): ${n(paid.amount, 2)} บาท รหัสการชำระ ${paid.id}`,
+    email ? `อีเมลลูกค้า: ${email}` : '',
     // the design is the first file of the request; any others were added beside it
     design === null ? '' : `ไฟล์แบบงาน: ${short(design)}${files > 1 ? ` และไฟล์เพิ่มอีก ${n(files - 1)} ไฟล์` : ''}`,
     request.shape === 'free' && !cut ? 'ตัดตามรูปงาน แต่ไม่มีรูปให้หาเส้นตัด ขนาดที่ส่งมาคือกรอบที่ลูกค้าพิมพ์' : '',

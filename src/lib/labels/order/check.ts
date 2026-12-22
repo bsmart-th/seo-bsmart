@@ -1,6 +1,7 @@
 // What must be right before an order leaves the page: every step filled in, a design or a design request, and the
 // customer's consent. Checked before the customer is sent to LINE's login page, so nobody logs in only to be told
 // a field is missing. The trial page checks the same. The ERP checks everything again.
+import { validEmail } from '../../pay/shared';
 import { formatNumber as n, REASON_TEXT, type QuoteResult } from '../quote';
 import { ORDER_LIMITS } from './config';
 
@@ -52,6 +53,8 @@ export function checkOrder(form: HTMLFormElement, result: QuoteResult, files: Fi
   if (!text('name')) return { message: 'กรอกชื่อผู้ติดต่อ', field: 'name' };
   if (text('name').length > ORDER_LIMITS.nameLength) return { message: `ชื่อผู้ติดต่อยาวได้ไม่เกิน ${ORDER_LIMITS.nameLength} ตัวอักษร`, field: 'name' };
   if (!thaiPhone(text('phone'))) return { message: 'กรอกเบอร์โทร 9–10 หลัก เช่น 081 234 5678', field: 'phone' };
+  // the email box is on the page only when the site takes payments; an order that asks for a design is not paid here
+  if (form.elements.namedItem('email') && !asks && !validEmail(text('email'))) return { message: 'กรอกอีเมลให้ถูกต้อง เช่น name@example.com', field: 'email' };
   if (!text('address')) return { message: 'กรอกที่อยู่จัดส่ง', field: 'address' };
   if (text('address').length > ORDER_LIMITS.addressLength) return { message: `ที่อยู่จัดส่งยาวได้ไม่เกิน ${ORDER_LIMITS.addressLength} ตัวอักษร`, field: 'address' };
   if (!data.has('consent')) return { message: 'ติ๊กยินยอมให้ใช้ข้อมูลติดต่อก่อนส่งคำสั่ง', field: 'consent' };

@@ -9,7 +9,7 @@
 //
 // Always on the safe side: a cell the outline only touches counts as part of the piece, and the gap is grown by a
 // little more than a cell's diagonal. The count is what really fits or slightly fewer, never more.
-import { rectOnSheet, type Block, type Placement, type SheetLayout } from './layout';
+import { cmToU, rectOnSheet, type Block, type Placement, type SheetLayout } from './layout';
 import { squaredDistance } from './outline/distance';
 
 /** A point of the outline, with the corner of the outline's box at (0, 0) */
@@ -264,6 +264,9 @@ export function prepareNest(poly: Pt[], gap: number): NestPiece {
   lattices.sort((p, q) => p.area - q.area);
   return { w, h, c, gridW: nx * c, gridH: ny * c, gap, lattices };
 }
+
+/** The same for a cut line in cm, as the order page holds it and the payment check (lib/pay/price.ts) is sent it */
+export const prepareNestCm = (outline: Pt[], gap: number): NestPiece => prepareNest(outline.map(([x, y]) => [cmToU(x), cmToU(y)]), gap);
 
 /** Where to draw a piece so that, once turned, the corner of its box (gw × gh before turning) is at (x, y) */
 function placementAt(x: number, y: number, turn: Turn, gh: number): Placement {

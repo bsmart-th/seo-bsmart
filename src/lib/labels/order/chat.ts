@@ -26,7 +26,7 @@ function briefLine(brief: string): string {
 
 /** What the customer sends to the shop's chat. `code` = the request number the ERP gave. */
 export function chatMessage(code: string, facts: OrderFacts): string {
-  const { request, quote, cutting, brief } = facts;
+  const { request, quote, cutting, brief, paid } = facts;
   return [
     `สั่งฉลากจากหน้าเว็บ เลขที่ ${code}`,
     `วัสดุ: ${quote.material.name}`,
@@ -35,6 +35,7 @@ export function chatMessage(code: string, facts: OrderFacts): string {
     `การตัด: ${CUTS.find((c) => c.id === cutting)?.name ?? '-'}`,
     brief === null ? 'แบบงาน: ส่งไฟล์แบบมากับคำสั่งแล้ว' : 'แบบงาน: ยังไม่มีแบบ ขอให้ทีมงานช่วยออกแบบ',
     brief === null ? '' : briefLine(brief),
+    paid === null ? '' : paid.test ? 'ชำระเงิน: ทดสอบระบบ ยังไม่ใช่เงินจริง' : `ชำระแล้ว: ${n(paid.amount, 2)} บาท ทางพร้อมเพย์`,
   ].filter(Boolean).join('\n');
 }
 

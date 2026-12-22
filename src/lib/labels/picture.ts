@@ -3,7 +3,7 @@
 // (outline/trace.ts) and the real outline is laid out on the sheet (nest.ts), as the ERP's material calculator does.
 import { LIMITS } from './catalog';
 import type { SheetLayout } from './layout';
-import { nestOnSheet, prepareNest, type NestPiece } from './nest';
+import { nestOnSheet, prepareNestCm, type NestPiece } from './nest';
 import type { Point } from './outline/boundary';
 import type { ReadPicture } from './outline/read';
 import { traceImage, type TraceError, type TraceResult } from './outline/trace';
@@ -99,7 +99,7 @@ export function setUpCut(step: HTMLElement): Cutter {
     // the piece is made ready once for each outline and gap, then reused for every quantity typed
     const byGap = pieces.get(outline) ?? new Map<number, NestPiece>();
     pieces.set(outline, byGap);
-    const piece = byGap.get(area.gap) ?? prepareNest(outline.map(([x, y]) => [Math.round(x * 100), Math.round(y * 100)]), area.gap);
+    const piece = byGap.get(area.gap) ?? prepareNestCm(outline, area.gap);
     byGap.set(area.gap, piece);
     return nestOnSheet(piece, area.W, area.H);
   };

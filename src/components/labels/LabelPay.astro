@@ -1,0 +1,35 @@
+---
+// The payment step of a label order: the PromptPay QR code for the order's total, shown between the confirm button
+// and the sending until Stripe says the money is in (lib/labels/order/pay.ts fills these parts in and asks).
+// On the page only when the site takes payments (lib/pay/site.ts).
+---
+<div class="pay" data-pay-box hidden>
+  <p class="test" data-pay-test hidden>โหมดทดสอบ ยังไม่มีการตัดเงินจริง</p>
+  <p class="lead"><strong>สแกนจ่ายด้วยพร้อมเพย์ <span data-pay-amount></span> บาท</strong> ชำระแล้วคำสั่งจะส่งถึงทีมงานทันที</p>
+  <img class="qr" data-pay-qr alt="QR พร้อมเพย์สำหรับชำระค่าสั่งทำฉลาก" width="260" height="260" hidden />
+  <p class="on-computer">เปิดแอปธนาคารในมือถือ แล้วสแกน QR นี้</p>
+  <p class="on-phone">ถ้าแอปธนาคารอยู่ในเครื่องนี้ กดค้างที่รูป QR เพื่อบันทึกรูป เปิดแอปธนาคารแล้วเลือกสแกนจากรูปภาพ จ่ายเสร็จให้กลับมาที่หน้านี้</p>
+  <p class="wait" role="status">กำลังรอการชำระเงิน หน้านี้จะไปต่อเองเมื่อได้รับยอดแล้ว</p>
+  <p data-pay-test-page hidden><a target="_blank" rel="noopener">เปิดหน้าทดสอบการจ่ายของ Stripe</a></p>
+  <p class="problem" data-pay-problem role="alert" hidden></p>
+  <button class="btn btn-outline btn-small" type="button" data-pay-cancel>ยกเลิกการชำระเงิน</button>
+</div>
+
+<style>
+  .pay { display: grid; justify-items: start; gap: 10px; margin-top: 12px; padding: 18px; border-radius: 14px; background: #fff; }
+  .pay p { margin: 0; font-size: 15.5px; line-height: 1.6; color: var(--muted); }
+  .pay a { color: var(--orange-text); font-weight: 600; }
+  .pay .problem { padding: 10px 14px; border-radius: var(--radius-small); background: #FDECEA; color: #8C1D18; }
+  .pay .lead { font-size: 17px; color: var(--ink); }
+  .pay .lead strong { display: block; font-size: 19px; font-weight: 600; }
+  .pay .test { padding: 4px 12px; border-radius: 999px; background: #FFF3D6; color: #7A4D00; font-size: 14.5px; font-weight: 600; }
+  .pay .qr { width: 260px; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-small); background: #fff; }
+  .pay .wait { color: var(--ink); }
+  .pay .on-computer { display: none; }
+
+  /* a mouse and no touch screen: a computer, so the bank app is on another device */
+  @media (hover: hover) and (pointer: fine) {
+    .pay .on-phone { display: none; }
+    .pay .on-computer { display: block; }
+  }
+</style>

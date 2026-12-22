@@ -5,6 +5,8 @@
 .label-order { display: flex; flex-direction: column; gap: 14px; }
 /* a part switched off with the `hidden` attribute stays hidden, whatever `display` its class sets */
 .label-order [hidden] { display: none !important; }
+/* parts about paying: gone while the customer asks the team for a design, which is not paid on the page */
+.label-order[data-paying="no"] [data-pay-only] { display: none; }
 
 .label-order .step { padding: 24px 22px 26px; border-radius: var(--radius-card); background: #fff; }
 .label-order .step > h2 { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; font-size: 24px; font-weight: 700; line-height: 1.2; }
