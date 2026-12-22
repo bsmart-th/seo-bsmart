@@ -4,7 +4,8 @@
 // A design given as a picture is drawn on the sheet in the price box, inside every label.
 // The order is really sent only when the site is built with the settings of lib/labels/order/config.ts:
 // the customer then logs in with LINE and the order goes to the ERP. Without them nothing leaves the page.
-// The parts every step shares (step card, choice cards, number boxes, drop zone) are styled in label-order.css.
+// The parts every step shares (step card, choice cards, number boxes, quick-pick buttons, drop zone) are styled in
+// label-order.css.
 import './label-order.css';
 import LabelDesign from './LabelDesign.astro';
 import LabelSend from './LabelSend.astro';
@@ -104,6 +105,7 @@ const pays = takesPayments();
   import { setUpSend } from '../../lib/labels/order/send';
   import { setUpTrial } from '../../lib/labels/order/trial';
   import { setUpCut } from '../../lib/labels/picture';
+  import { setUpSizeHelp } from '../../lib/labels/size-help';
   import { sheetSvg } from '../../lib/labels/preview';
   import { estimateNote, findMaterial, formatNumber as n, fromQuery, quoteLabel, REASON_TEXT, type LabelQuote, type QuantityUnit, type QuoteResult } from '../../lib/labels/quote';
 
@@ -121,7 +123,9 @@ const pays = takesPayments();
       pointer.show(null);
       render();
     });
-    const cutter = setUpCut(form.querySelector<HTMLElement>('[data-shape-step]')!);
+    const shapeStep = form.querySelector<HTMLElement>('[data-shape-step]')!;
+    const cutter = setUpCut(shapeStep);
+    const sizeHelp = setUpSizeHelp(shapeStep);
 
     /**
      * The order as the form stands. A label cut along the customer's design (a picture) takes its size from the
@@ -135,7 +139,7 @@ const pays = takesPayments();
       const request = { ...typed, ...(cut && { widthCm: cut.widthCm, heightCm: cut.heightCm }), ...(unit && { unit }) };
       const waiting = free && picture !== null && !cut;
       const result: QuoteResult = waiting ? { ok: false, reason: 'picture' } : quoteLabel(request, cut?.layoutFor);
-      return { request, cut, result };
+      return { typed, request, cut, result };
     };
 
     /** The sheet drawing now on the page */
@@ -157,10 +161,11 @@ const pays = takesPayments();
       // read after sync(), which takes the tick "the team designs it" out of the form's data once there is a design.
       // An order with that tick is not paid on the page.
       form.dataset.paying = new FormData(form).has('design') ? 'no' : 'yes';
-      const { request, cut, result } = order();
+      const { typed: asTyped, request, cut, result } = order();
       const material = findMaterial(request.materialId);
       const quote = result.ok ? result.quote : null;
       const { sheet } = material;
+      sizeHelp.update({ shape: asTyped.shape, picture, widthCm: asTyped.widthCm, heightCm: asTyped.heightCm, cut, sheet });
       const shapeName = SHAPES.find((s) => s.id === request.shape)!.name;
       const typed = (value: number) => (Number.isNaN(value) ? '–' : n(value, 2));
 
@@ -287,9 +292,6 @@ const pays = takesPayments();
   .contact + .hint { margin-top: 12px; }
   .amount { margin: 14px 0 0; font-size: 16px; color: var(--muted); }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 7px; }
-  .chips button { height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--gray); color: var(--ink); font: inherit; font-size: 15.5px; cursor: pointer; }
-  .chips button:hover { background: #e8e8ed; }
 
   @media (max-width: 560px) {
     .contact { grid-template-columns: minmax(0, 1fr); }

@@ -4,6 +4,8 @@
 // (lib/labels/picture.ts): its cut line is drawn over it, and the summary lays the real outline out on the sheet,
 // as the ERP's material calculator does. Without a picture (no design yet, or a PDF) the customer types the box
 // round the artwork.
+// A picture also brings help with the size (lib/labels/size-help.ts): sizes that fit it, offered as buttons, and
+// a caution when it has too few pixels for the size typed.
 import { SHAPES } from '../../lib/labels/catalog';
 ---
 <section class="step" data-shape-step>
@@ -48,6 +50,12 @@ import { SHAPES } from '../../lib/labels/catalog';
     </label>
   </div>
 
+  <div class="ideas" data-size-ideas hidden>
+    <span>ขนาดแนะนำจากรูปในข้อ 2 กดเพื่อใช้ขนาดนั้น</span>
+    <div class="chips" role="group" aria-label="ขนาดแนะนำจากรูป" data-size-list></div>
+  </div>
+  <p class="caution" data-size-caution hidden></p>
+
   <div class="tune" data-picture-tune hidden>
     <p class="hint">เส้นประสีชมพูบนรูปคือเส้นตัด เว้นขอบรอบลายคือระยะจากขอบลายถึงเส้นตัด ไม่ใส่ = ตัดชิดลาย</p>
     <label class="slider" data-picture-threshold>
@@ -76,6 +84,13 @@ import { SHAPES } from '../../lib/labels/catalog';
   .about strong { font-size: 17px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
   .about span { font-size: 16px; line-height: 1.5; }
   .about small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+
+  /* ---------- sizes offered from the picture, and the caution about its pixels ---------- */
+  .ideas { display: grid; gap: 8px; margin-top: 16px; }
+  .ideas > span { font-size: 15px; line-height: 1.3; color: var(--muted); }
+  .ideas .chips { padding-bottom: 0; }
+  /* not a problem that stops the order: the same yellow as the note on estimated numbers in the price box */
+  .caution { margin: 14px 0 0; padding: 10px 14px; border-radius: var(--radius-small); background: #FFF4C7; color: #4D3A00; font-size: 15.5px; line-height: 1.6; }
 
   /* ---------- fine-tuning the cut line ---------- */
   .tune { display: grid; gap: 12px; margin-top: 16px; }

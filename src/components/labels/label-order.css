@@ -1,5 +1,6 @@
 /* The building blocks shared by the steps of the label order form (LabelConfigurator.astro and the step
-   components inside it): step cards, choice cards, segment switches, number boxes, the file drop zone.
+   components inside it): step cards, choice cards, segment switches, number boxes, quick-pick buttons, the file
+   drop zone.
    Everything is kept under .label-order .step, so the price box beside the steps is not touched. */
 
 .label-order { display: flex; flex-direction: column; gap: 14px; }
@@ -40,6 +41,13 @@
 .label-order .step textarea { height: auto; min-height: 96px; padding: 11px 14px; line-height: 1.6; resize: vertical; }
 .label-order .step input[type="text"]:focus-visible, .label-order .step input[type="tel"]:focus-visible, .label-order .step textarea:focus-visible { outline: 2px solid var(--orange); outline-offset: 0; border-color: var(--orange); }
 .label-order .step .number input { width: 140px; }
+
+/* ---------- quick-pick buttons beside a number box: usual quantities, sizes that fit the customer's picture ---------- */
+.label-order .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 7px; }
+.label-order .chips button { height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--gray); color: var(--ink); font: inherit; font-size: 15.5px; cursor: pointer; }
+.label-order .chips button:hover { background: #e8e8ed; }
+/* the size in the boxes now */
+.label-order .chips button[aria-pressed="true"] { background: var(--orange-soft); box-shadow: inset 0 0 0 2px var(--orange); }
 
 /* a typed field's label keeps its parts at the top when the field beside it grows taller (a problem note under it) */
 .label-order .text { align-content: start; }
